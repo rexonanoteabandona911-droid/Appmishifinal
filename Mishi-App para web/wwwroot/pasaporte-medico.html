@@ -1,0 +1,517 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mishi · Pasaporte Digital Médico</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ff4d8d;
+            --soft-pink: #ff9ec4;
+            --purple: #7c3aed;
+            --card-border: rgba(255,255,255,.22);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 100px 18px 40px;
+            background: linear-gradient(135deg, #7b2cbf, #3c096c, #10002b, #5b1a9c);
+            background-size: 300% 300%;
+            animation: fondo 16s ease infinite;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes fondo {
+            0%,100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255,255,255,.08) 2px, transparent 2px);
+            background-size: 32px 32px;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background: rgba(18, 3, 46, 0.90);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 36px;
+            z-index: 1000;
+        }
+
+        .brand-logo {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+            .brand-logo i {
+                width: 36px;
+                height: 36px;
+                border-radius: 11px;
+                display: grid;
+                place-items: center;
+                background: linear-gradient(135deg, var(--pink), #b5179e);
+                color: #fff;
+                font-size: 1rem;
+            }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .nav-item a {
+            color: rgba(255,255,255,0.88);
+            text-decoration: none;
+            font-size: 0.86rem;
+            padding: 9px 14px;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .nav-item a i:not(.chevron) {
+                color: var(--soft-pink);
+            }
+
+            .nav-item a:hover, .nav-item a.active {
+                color: #fff;
+                background: rgba(255,255,255,0.14);
+            }
+
+        .nav-toggle {
+            display: none;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background: rgba(20, 4, 52, 0.98);
+            min-width: 265px;
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            list-style: none;
+            padding: 8px;
+            top: calc(100% + 8px);
+            right: 0;
+            z-index: 1000;
+        }
+
+            .dropdown-content.perfil-menu {
+                min-width: 195px;
+            }
+
+        .dropdown-seccion {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--soft-pink);
+            padding: 8px 12px 4px;
+        }
+
+        .dropdown-divisor {
+            height: 1px;
+            background: rgba(255,255,255,0.12);
+            margin: 6px 8px;
+        }
+
+        .dropdown-content li a {
+            color: rgba(255,255,255,0.88);
+            padding: 9px 12px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+            border-radius: 11px;
+        }
+
+            .dropdown-content li a i {
+                width: 16px;
+                text-align: center;
+                color: var(--soft-pink);
+            }
+
+            .dropdown-content li a:hover {
+                background: rgba(255,77,141,0.24);
+                color: #fff;
+            }
+
+        .dropdown:hover > .dropdown-content {
+            display: block;
+        }
+
+        .tarjeta-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 880px;
+            margin: 0 auto;
+            border-radius: 30px;
+        }
+
+            .tarjeta-wrap::before {
+                content: '';
+                position: absolute;
+                inset: -2px;
+                border-radius: 30px;
+                z-index: -1;
+                background: conic-gradient(from var(--ang, 0deg), transparent 0 60%, var(--pink), #b57bff, transparent 95%);
+                animation: borde 5s linear infinite;
+            }
+
+        @property --ang {
+            syntax: '<angle>';
+            inherits: false;
+            initial-value: 0deg;
+        }
+
+        @keyframes borde {
+            to {
+                --ang: 360deg;
+            }
+        }
+
+        .tarjeta {
+            padding: 32px 28px;
+            border-radius: 28px;
+            background: linear-gradient(160deg, rgba(60,9,108,.88), rgba(16,0,43,.94));
+            backdrop-filter: blur(18px);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 30px 60px rgba(0,0,0,.5);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(90deg, #fff, var(--soft-pink), #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lema {
+            font-size: .74rem;
+            font-weight: 600;
+            letter-spacing: 5px;
+            color: var(--soft-pink);
+            text-align: center;
+            margin: 4px 0 22px;
+        }
+
+        .pasaporte-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 0.85fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .campo {
+            margin-bottom: 12px;
+        }
+
+            .campo label {
+                display: block;
+                font-size: .78rem;
+                font-weight: 600;
+                margin-bottom: 5px;
+            }
+
+            .campo input, .campo select, .campo textarea {
+                width: 100%;
+                padding: 10px 12px;
+                border-radius: 14px;
+                border: 1px solid rgba(255,255,255,.22);
+                background: rgba(255,255,255,.08);
+                color: #fff;
+                font-size: .83rem;
+                outline: none;
+            }
+
+                .campo select option {
+                    background: #1b053d;
+                }
+
+        .qr-card {
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.18);
+            border-radius: 18px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .qr-codigo {
+            margin-top: 10px;
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--soft-pink);
+            letter-spacing: 1px;
+        }
+
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .btn {
+            height: 46px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 26px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: .82rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #fff;
+            background: linear-gradient(135deg, var(--pink), #b5179e);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-sec {
+            background: rgba(255,255,255,.09);
+            border: 1px solid rgba(255,255,255,.35);
+        }
+
+        .lista {
+            margin-top: 18px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .fila-evento {
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.14);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: .82rem;
+        }
+
+        .estado {
+            margin-top: 10px;
+            font-size: .8rem;
+            color: var(--soft-pink);
+            min-height: 20px;
+        }
+
+        @media (max-width: 980px) {
+            .nav-toggle {
+                display: block;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 75px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
+                padding: 14px;
+                background: rgba(16,0,43,.98);
+                border-bottom: 1px solid var(--card-border);
+            }
+
+                .nav-menu.abierto {
+                    display: flex;
+                }
+
+            .dropdown-content {
+                position: static;
+                display: block;
+                margin-top: 6px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .pasaporte-grid, .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .tarjeta {
+                padding: 24px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="brand-logo"><i class="fa-solid fa-cat"></i> ADOPTA AMOR</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item"><a href="index.html" class="active"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li class="nav-item"><a href="gatos.html"><i class="fa-solid fa-paw"></i> Catálogo</a></li>
+            <li class="nav-item"><a href="adopcion.html"><i class="fa-solid fa-heart-circle-check"></i> Adopciones</a></li>
+            <li class="nav-item"><a href="ubicacion.html"><i class="fa-solid fa-location-dot"></i> Ubicación</a></li>
+            <li class="nav-item"><a href="detalles.html"><i class="fa-solid fa-circle-info"></i> Información</a></li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn"><i class="fa-solid fa-sliders"></i> Gestión <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content">
+                    <li class="dropdown-seccion"><i class="fa-solid fa-layer-group"></i> Básicos (CRUD)</li>
+                    <li><a href="Adopcion.html"><i class="fa-solid fa-heart"></i> Adopción</a></li>
+                    <li><a href="gestion-gatos.html"><i class="fa-solid fa-cat"></i> Gestión Gatos</a></li>
+                    <li><a href="donaciones.html"><i class="fa-solid fa-hand-holding-heart"></i> Donaciones</a></li>
+                    <li><a href="gestion-usuarios.html"><i class="fa-solid fa-users"></i> Gestión Usuarios</a></li>
+                    <li><a href="gestion-solicitudes.html"><i class="fa-solid fa-clipboard-list"></i> Gestión Solicitudes</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-code-branch"></i> Intermedios (CRUD)</li>
+                    <li><a href="gestion-Adopciones.html"><i class="fa-solid fa-house-chimney-heart"></i> Gestión Adopciones</a></li>
+                    <li><a href="gestion-reportes.html"><i class="fa-solid fa-map-location-dot"></i> Gestión Reportes</a></li>
+                    <li><a href="gestion-vacunas.html"><i class="fa-solid fa-syringe"></i> Gestión Vacunas</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-microchip"></i> Avanzados</li>
+                    <li><a href="gestion-historiales.html"><i class="fa-solid fa-notes-medical"></i> Historial Médico</a></li>
+                    <li><a href="seguimientos.html"><i class="fa-solid fa-clipboard-check"></i> Seguimientos Post-Adopción</a></li>
+                    <li><a href="estadistica-clasificacion.html"><i class="fa-solid fa-chart-pie"></i> Estadística y Control Felino</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-wand-magic-sparkles"></i> Experiencia &amp; Trazabilidad</li>
+                    <li><a href="purrfect-match.html"><i class="fa-solid fa-heart-pulse"></i> Purr-fect Match</a></li>
+                    <li><a href="pasaporte-medico.html"><i class="fa-solid fa-qrcode"></i> Pasaporte Digital Médico</a></li>
+                    <li><a href="historial-navegacion.html"><i class="fa-solid fa-clock-rotate-left"></i> Visto Recientemente</a></li>
+                </ul>
+            </li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn"><i class="fa-solid fa-user-circle"></i> Mi Perfil <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content perfil-menu">
+                    <li><a href="perfil.html"><i class="fa-solid fa-id-card"></i> Perfil</a></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    <li><a href="Registro.html"><i class="fa-solid fa-user-plus"></i> Registro</a></li>
+                    <li class="dropdown-divisor"></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></li>
+                </ul>
+            </li>
+            <li class="nav-item"><a href="acercade.html"><i class="fa-solid fa-circle-question"></i> Ayuda</a></li>
+        </ul>
+    </nav>
+
+    <div class="tarjeta-wrap">
+        <main class="tarjeta">
+            <h1>Pasaporte Digital Médico</h1>
+            <p class="lema">TRAZABILIDAD CLÍNICA Y QR</p>
+
+            <div class="pasaporte-grid">
+                <form id="pasaporteForm">
+                    <div class="grid-2">
+                        <div class="campo">
+                            <label for="gatoPasaporte">Gato</label>
+                            <select id="gatoPasaporte">
+                                <option value="1" data-qr="MISHI-0001-LUNA">Luna (#1)</option>
+                                <option value="2" data-qr="MISHI-0002-SIMON">Simón (#2)</option>
+                                <option value="3" data-qr="MISHI-0003-CANELA">Canela (#3)</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="tipoEvento">Tipo de evento</label>
+                            <select id="tipoEvento">
+                                <option value="Vacuna">Vacuna</option>
+                                <option value="Desparasitacion">Desparasitación</option>
+                                <option value="Esterilizacion">Esterilización</option>
+                                <option value="Prueba">Prueba FeLV / FIV</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="fechaAplicacion">Fecha de aplicación</label>
+                            <input type="date" id="fechaAplicacion" required>
+                        </div>
+                        <div class="campo">
+                            <label for="fechaRefuerzo">Próximo refuerzo</label>
+                            <input type="date" id="fechaRefuerzo">
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="veterinario">Veterinario o clínica</label>
+                        <input type="text" id="veterinario" placeholder="Ej. Clínica Veterinaria Santa María">
+                    </div>
+
+                    <div class="campo">
+                        <label for="observaciones">Observaciones</label>
+                        <textarea id="observaciones" rows="2" placeholder="Detalles médicos o indicaciones..."></textarea>
+                    </div>
+
+                    <div class="acciones">
+                        <button type="submit" class="btn"><i class="fa-solid fa-notes-medical"></i> Guardar registro</button>
+                        <button type="button" class="btn btn-sec" id="btnAlertas"><i class="fa-solid fa-bell"></i> Refuerzos ≤ 7 días</button>
+                    </div>
+                    <div class="estado" id="estadoPasaporte"></div>
+                </form>
+
+                <div class="qr-card">
+                    <p style="font-size:.78rem; font-weight:600; margin-bottom:10px; color:var(--soft-pink);">Código QR del Pasaporte</p>
+                    <canvas id="qrCanvas" width="146" height="146" style="background:#fff; border-radius:12px; padding:6px;"></canvas>
+                    <div class="qr-codigo" id="codigoQR">MISHI-0001-LUNA</div>
+                </div>
+            </div>
+
+            <div class="lista" id="listaEventos"></div>
+        </main>
+    </div>
+
+    <script src="pasaporte-medico.js"></script>
+</body>
+</html>

@@ -1,0 +1,1316 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestión de Reportes - Adopta Amor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Librerías para descarga directa de PDF real -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --pink: #ff4d8d;
+            --accent-pink: #ff4d8d;
+            --soft-pink: #ff9ec4;
+            --purple: #7c3aed;
+            --card-border: rgba(255,255,255,.22);
+            --ok: #4ade80;
+            --err: #ff6b6b;
+            --warn: #fbbf24;
+            --info: #67e8f9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins',sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 100px 16px 50px;
+            background: linear-gradient(135deg,#7b2cbf,#3c096c,#10002b,#5b1a9c);
+            background-size: 300% 300%;
+            animation: fondo 16s ease infinite;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes fondo {
+            0%,100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255,255,255,.08) 2px,transparent 2px);
+            background-size: 32px 32px;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: .38;
+            pointer-events: none;
+            animation: flotar 9s ease-in-out infinite;
+        }
+
+            .orb.a {
+                width: 340px;
+                height: 340px;
+                background: var(--pink);
+                top: -90px;
+                left: -90px;
+            }
+
+            .orb.b {
+                width: 400px;
+                height: 400px;
+                background: #6d28d9;
+                bottom: -130px;
+                right: -110px;
+                animation-delay: -4s;
+            }
+
+        @keyframes flotar {
+            50% {
+                transform: translate(30px,25px);
+            }
+        }
+
+        .huellas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+            .huellas i {
+                position: absolute;
+                bottom: -60px;
+                color: rgba(255,255,255,.12);
+                font-size: 28px;
+                animation: subir linear infinite;
+            }
+
+                .huellas i:nth-child(1) {
+                    left: 8%;
+                    font-size: 26px;
+                    animation-duration: 18s;
+                }
+
+                .huellas i:nth-child(2) {
+                    left: 22%;
+                    font-size: 40px;
+                    animation-duration: 24s;
+                    animation-delay: -6s;
+                }
+
+                .huellas i:nth-child(3) {
+                    left: 40%;
+                    font-size: 22px;
+                    animation-duration: 20s;
+                    animation-delay: -12s;
+                }
+
+                .huellas i:nth-child(4) {
+                    left: 60%;
+                    font-size: 36px;
+                    animation-duration: 26s;
+                    animation-delay: -3s;
+                }
+
+                .huellas i:nth-child(5) {
+                    left: 78%;
+                    font-size: 28px;
+                    animation-duration: 19s;
+                    animation-delay: -9s;
+                }
+
+                .huellas i:nth-child(6) {
+                    left: 92%;
+                    font-size: 34px;
+                    animation-duration: 23s;
+                    animation-delay: -15s;
+                }
+
+        @keyframes subir {
+            from {
+                transform: translateY(0) rotate(0);
+            }
+
+            to {
+                transform: translateY(-115vh) rotate(40deg);
+            }
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background: rgba(16,0,43,.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+        }
+
+        .brand-logo {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .brand-logo i {
+                color: var(--accent-pink);
+                transition: transform .4s;
+            }
+
+            .brand-logo:hover i {
+                transform: rotate(-15deg) scale(1.2);
+            }
+
+        .nav-menu {
+            display: flex;
+            list-style: none !important;
+            gap: 15px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item a {
+            color: rgba(255,255,255,.85);
+            text-decoration: none;
+            font-size: .9rem;
+            padding: 8px 14px;
+            border-radius: 20px;
+            transition: .3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .nav-item a:hover, .nav-item a.active {
+                color: #fff;
+                background: rgba(255,255,255,.18);
+            }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--card-border);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none !important;
+            position: absolute;
+            background: rgba(16,0,43,.95);
+            backdrop-filter: blur(15px);
+            min-width: 220px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.4);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            z-index: 1000;
+            list-style: none !important;
+            padding: 8px 0 !important;
+            margin: 0 !important;
+            top: 100%;
+            left: 0;
+        }
+
+            .dropdown-content li {
+                list-style: none !important;
+            }
+
+                .dropdown-content li a {
+                    color: rgba(255,255,255,.85);
+                    padding: 10px 16px;
+                    text-decoration: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    font-size: .85rem;
+                    transition: .3s;
+                    border-radius: 10px;
+                    margin: 0 6px;
+                }
+
+                    .dropdown-content li a:hover, .dropdown-content li a.active {
+                        background: rgba(255,255,255,.18);
+                        color: #fff;
+                    }
+
+        .dropdown:hover > .dropdown-content {
+            display: block !important;
+            animation: drop .25s ease;
+        }
+
+        @keyframes drop {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        .encabezado {
+            text-align: center;
+            margin-bottom: 26px;
+            animation: entrar .8s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        @keyframes entrar {
+            from {
+                opacity: 0;
+                transform: translateY(28px) scale(.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .encabezado .avatar {
+            position: relative;
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 10px 24px rgba(0,0,0,.4);
+        }
+
+            .encabezado .avatar i {
+                font-size: 2.2rem;
+                color: #10002b;
+            }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            letter-spacing: .5px;
+            background: linear-gradient(90deg,#fff,var(--soft-pink),#fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lema {
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: 6px;
+            color: var(--soft-pink);
+            margin: 4px 0 8px;
+        }
+
+        .sub {
+            font-size: .9rem;
+            color: rgba(255,255,255,.75);
+        }
+
+        .rejilla {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .tarjeta {
+            padding: 28px 26px 24px;
+            border-radius: 28px;
+            background: linear-gradient(160deg,rgba(60,9,108,.9),rgba(16,0,43,.94));
+            backdrop-filter: blur(18px);
+            box-shadow: 0 30px 60px rgba(0,0,0,.5);
+            border: 1px solid rgba(255,255,255,.15);
+        }
+
+        .panel-lista {
+            padding: 24px;
+            border-radius: 28px;
+            border: 1px solid var(--card-border);
+            background: linear-gradient(160deg,rgba(60,9,108,.7),rgba(16,0,43,.85));
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 45px rgba(0,0,0,.4);
+            min-width: 0;
+        }
+
+        .titulo-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+            .titulo-panel h2 {
+                font-size: 1.15rem;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .titulo-panel h2 i {
+                    color: var(--soft-pink);
+                }
+
+        .modo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .72rem;
+            font-weight: 600;
+            padding: 5px 13px;
+            border-radius: 20px;
+            background: rgba(74,222,128,.15);
+            border: 1px solid rgba(74,222,128,.5);
+            color: #b9f7cf;
+        }
+
+            .modo.editando {
+                background: rgba(255,77,141,.18);
+                border-color: rgba(255,77,141,.6);
+                color: var(--soft-pink);
+            }
+
+            .modo .dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: currentColor;
+            }
+
+        /* INNOVACIÓN 1: TRIAJE DE URGENCIA AUTOMÁTICO */
+        .triaje-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 15px;
+            margin-bottom: 14px;
+            border-radius: 18px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.16);
+            font-size: .76rem;
+        }
+
+            .triaje-banner.critico {
+                background: rgba(239,68,68,.2);
+                border-color: rgba(248,113,113,.65);
+                color: #fecaca;
+            }
+
+            .triaje-banner.moderado {
+                background: rgba(251,191,36,.16);
+                border-color: rgba(251,191,36,.55);
+                color: #fde68a;
+            }
+
+            .triaje-banner.preventivo {
+                background: rgba(74,222,128,.14);
+                border-color: rgba(74,222,128,.45);
+                color: #bbf7d0;
+            }
+
+        .campo {
+            position: relative;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+            .campo label {
+                display: block;
+                font-size: .76rem;
+                font-weight: 600;
+                color: rgba(255,255,255,.8);
+                margin: 0 0 5px 16px;
+            }
+
+                .campo label small {
+                    opacity: .6;
+                    font-weight: 400;
+                }
+
+            .campo input, .campo select, .campo textarea {
+                width: 100%;
+                height: 50px;
+                padding: 0 58px 0 20px;
+                border-radius: 30px;
+                border: 2px solid rgba(255,255,255,.12);
+                background: rgba(255,255,255,.08);
+                color: #fff;
+                font-size: .9rem;
+                font-family: inherit;
+                outline: none;
+                transition: .3s;
+                appearance: none;
+            }
+
+            .campo textarea {
+                height: 92px;
+                padding: 14px 58px 14px 20px;
+                border-radius: 24px;
+                resize: none;
+                line-height: 1.4;
+            }
+
+            .campo input[type="date"] {
+                color-scheme: dark;
+            }
+
+            .campo select {
+                cursor: pointer;
+            }
+
+                .campo select option {
+                    background: #2a0a52;
+                    color: #fff;
+                }
+
+            .campo input::placeholder, .campo textarea::placeholder {
+                color: rgba(255,255,255,.5);
+            }
+
+            .campo input:disabled {
+                opacity: .6;
+                cursor: not-allowed;
+            }
+
+            .campo input:focus, .campo select:focus, .campo textarea:focus {
+                border-color: var(--pink);
+                background: rgba(255,255,255,.14);
+                box-shadow: 0 0 0 4px rgba(255,77,141,.25);
+            }
+
+            .campo.invalido input, .campo.invalido select, .campo.invalido textarea {
+                border-color: var(--err);
+            }
+
+        .ico {
+            position: absolute;
+            right: 6px;
+            top: 29px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--purple);
+            pointer-events: none;
+        }
+
+        .campo:focus-within .ico {
+            background: linear-gradient(135deg,var(--pink),#b5179e);
+        }
+
+        .ico i {
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .error-campo {
+            display: none;
+            font-size: .73rem;
+            color: #ffb3b3;
+            margin: 4px 0 0 18px;
+        }
+
+        .campo.invalido .error-campo {
+            display: block;
+        }
+
+        .botones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            height: 48px;
+            border: 0;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: .78rem;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: #fff;
+            font-family: inherit;
+            transition: .3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-agregar {
+            grid-column: 1/-1;
+            height: 52px;
+            background: linear-gradient(135deg,var(--pink),#b5179e);
+            box-shadow: 0 10px 24px rgba(255,77,141,.45);
+        }
+
+        .btn-mod {
+            background: linear-gradient(135deg,#7c3aed,#5b21b6);
+        }
+
+        .btn-del {
+            background: linear-gradient(135deg,#ef4444,#b91c1c);
+        }
+
+        .btn-lim {
+            grid-column: 1/-1;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.2);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+
+        .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 12px 6px;
+            border-radius: 16px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.12);
+            transition: .3s;
+            cursor: pointer;
+            font-family: inherit;
+            color: #fff;
+        }
+
+            .stat:hover, .stat.activo {
+                background: rgba(255,77,141,.16);
+                border-color: var(--pink);
+            }
+
+            .stat b {
+                display: block;
+                font-size: 1.4rem;
+                color: var(--soft-pink);
+            }
+
+            .stat span {
+                font-size: .71rem;
+                color: rgba(255,255,255,.75);
+            }
+
+        .buscador {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+            .buscador input {
+                width: 100%;
+                height: 48px;
+                padding: 0 50px 0 48px;
+                border-radius: 30px;
+                font-size: .9rem;
+                font-family: inherit;
+                color: #fff;
+                outline: none;
+                border: 2px solid rgba(255,255,255,.12);
+                background: rgba(255,255,255,.08);
+            }
+
+                .buscador input::placeholder {
+                    color: rgba(255,255,255,.5);
+                }
+
+                .buscador input:focus {
+                    border-color: var(--pink);
+                }
+
+            .buscador .lupa {
+                position: absolute;
+                left: 18px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--soft-pink);
+            }
+
+            .buscador .x {
+                position: absolute;
+                right: 7px;
+                top: 7px;
+                width: 34px;
+                height: 34px;
+                border: 0;
+                border-radius: 50%;
+                cursor: pointer;
+                background: var(--purple);
+                color: #fff;
+                display: none;
+                place-items: center;
+            }
+
+                .buscador .x.visible {
+                    display: grid;
+                }
+
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chip {
+            border: 1px solid rgba(255,255,255,.2);
+            background: rgba(255,255,255,.07);
+            color: rgba(255,255,255,.85);
+            padding: 7px 14px;
+            border-radius: 22px;
+            font-size: .76rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .chip.activo {
+                background: linear-gradient(135deg,var(--pink),#b5179e);
+                border-color: var(--pink);
+                color: #fff;
+            }
+
+        .contador {
+            margin-left: auto;
+            font-size: .78rem;
+            color: rgba(255,255,255,.7);
+        }
+
+            .contador b {
+                color: var(--soft-pink);
+            }
+        .acciones-exportar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .btn-exp {
+            border: 1px solid var(--card-border);
+            background: rgba(255,255,255,.09);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: .76rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: .25s;
+        }
+
+            .btn-exp:hover {
+                transform: translateY(-2px);
+                background: rgba(255,255,255,.17);
+            }
+
+            .btn-exp.wa {
+                border-color: rgba(74,222,128,.55);
+                color: #bbf7d0;
+            }
+
+            .btn-exp.pdf {
+                border-color: rgba(255,158,196,.55);
+                color: var(--soft-pink);
+            }
+
+            .btn-exp.xls {
+                border-color: rgba(103,232,249,.55);
+                color: var(--info);
+            }
+
+        .tabla-wrap {
+            max-height: 560px;
+            overflow: auto;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,.14);
+            background: rgba(0,0,0,.22);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #2a0a52;
+            text-align: left;
+            padding: 13px 14px;
+            font-size: .75rem;
+            font-weight: 600;
+            color: var(--soft-pink);
+        }
+
+        td {
+            padding: 12px 14px;
+            font-size: .83rem;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            vertical-align: middle;
+        }
+
+        tr.fila {
+            cursor: pointer;
+            transition: background .25s;
+        }
+
+            tr.fila:hover {
+                background: rgba(255,255,255,.08);
+            }
+
+            tr.fila.sel {
+                background: rgba(255,77,141,.18);
+                box-shadow: inset 4px 0 0 var(--pink);
+            }
+
+        .id-num {
+            color: rgba(255,255,255,.65);
+            font-weight: 600;
+        }
+
+        .gatos {
+            font-weight: 600;
+            color: var(--soft-pink);
+        }
+
+        .badge-urgencia {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: .7rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+            .badge-urgencia.critico {
+                background: rgba(239,68,68,.22);
+                border: 1px solid rgba(248,113,113,.7);
+                color: #fecaca;
+            }
+
+            .badge-urgencia.moderado {
+                background: rgba(251,191,36,.18);
+                border: 1px solid rgba(251,191,36,.6);
+                color: #fde68a;
+            }
+
+            .badge-urgencia.preventivo {
+                background: rgba(74,222,128,.16);
+                border: 1px solid rgba(74,222,128,.55);
+                color: #bbf7d0;
+            }
+
+        .estado {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .72rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+            .estado.pend {
+                background: rgba(251,191,36,.16);
+                border: 1px solid rgba(251,191,36,.55);
+                color: #fde68a;
+            }
+
+            .estado.proc {
+                background: rgba(124,58,237,.25);
+                border: 1px solid rgba(167,139,250,.55);
+                color: #d4c4ff;
+            }
+
+            .estado.aten {
+                background: rgba(74,222,128,.15);
+                border: 1px solid rgba(74,222,128,.5);
+                color: #b9f7cf;
+            }
+
+            .estado.canc {
+                background: rgba(255,107,107,.16);
+                border: 1px solid rgba(255,107,107,.55);
+                color: #ffb3b3;
+            }
+
+            .estado.otro {
+                background: rgba(255,255,255,.1);
+                border: 1px solid rgba(255,255,255,.25);
+                color: rgba(255,255,255,.85);
+            }
+
+        .btn-rescate-rapido {
+            border: 1px solid rgba(74,222,128,.55);
+            background: rgba(74,222,128,.16);
+            color: #bbf7d0;
+            padding: 5px 10px;
+            border-radius: 14px;
+            font-size: .71rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+            .btn-rescate-rapido:hover {
+                background: rgba(74,222,128,.3);
+            }
+
+        .vacio {
+            text-align: center;
+            padding: 38px 16px;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: none;
+            place-items: center;
+            padding: 20px;
+            background: rgba(10,0,30,.7);
+            backdrop-filter: blur(7px);
+        }
+
+            .overlay.abierto {
+                display: grid;
+            }
+
+        .modal {
+            width: 100%;
+            max-width: 380px;
+            padding: 36px 28px 26px;
+            text-align: center;
+            border-radius: 28px;
+            background: linear-gradient(160deg,#4a1a85,#1d0540);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 30px 70px rgba(0,0,0,.65);
+        }
+
+        .modal-icono {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        .modal.ok .modal-icono {
+            background: rgba(74,222,128,.15);
+            color: var(--ok);
+        }
+
+        .modal.error .modal-icono {
+            background: rgba(255,107,107,.15);
+            color: var(--err);
+        }
+
+        .modal.warn .modal-icono {
+            background: rgba(251,191,36,.15);
+            color: var(--warn);
+        }
+
+        .modal-icono i {
+            font-size: 2.2rem;
+        }
+
+        .modal h3 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            font-size: .86rem;
+            color: rgba(255,255,255,.82);
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        .modal-botones {
+            display: flex;
+            gap: 10px;
+        }
+
+            .modal-botones button {
+                flex: 1;
+                height: 46px;
+                border-radius: 24px;
+                border: 1px solid var(--card-border);
+                cursor: pointer;
+                background: rgba(255,255,255,.1);
+                color: #fff;
+                font-weight: 700;
+                font-size: .78rem;
+                text-transform: uppercase;
+                font-family: inherit;
+            }
+
+                .modal-botones button.principal {
+                    background: linear-gradient(135deg,var(--pink),#b5179e);
+                    border-color: var(--pink);
+                }
+
+                .modal-botones button.peligro {
+                    background: linear-gradient(135deg,#ef4444,#b91c1c);
+                    border-color: #ef4444;
+                }
+
+        @media (max-width:1050px) {
+            .rejilla {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width:860px) {
+            .navbar {
+                padding: 0 16px;
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 75px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                gap: 4px;
+                padding: 12px 16px 16px;
+                background: rgba(16,0,43,.97);
+            }
+
+                .nav-menu.abierto {
+                    display: flex;
+                }
+
+            .dropdown-content {
+                display: block !important;
+                position: static;
+                background: transparent;
+                border: 0;
+                padding-left: 14px !important;
+            }
+        }
+
+        @media (max-width:560px) {
+            .resumen {
+                grid-template-columns: repeat(2,1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="huellas">
+        <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+        <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+    </div>
+    <nav class="navbar">
+        <a href="index.html" class="brand-logo"><i class="fa-solid fa-cat"></i> ADOPTA AMOR</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item"><a href="index.html" class="active"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li class="nav-item"><a href="gatos.html"><i class="fa-solid fa-paw"></i> Catálogo</a></li>
+            <li class="nav-item"><a href="adopcion.html"><i class="fa-solid fa-heart-circle-check"></i> Adopciones</a></li>
+            <li class="nav-item"><a href="ubicacion.html"><i class="fa-solid fa-location-dot"></i> Ubicación</a></li>
+            <li class="nav-item"><a href="detalles.html"><i class="fa-solid fa-circle-info"></i> Información</a></li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn"><i class="fa-solid fa-sliders"></i> Gestión <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content">
+                    <li class="dropdown-seccion"><i class="fa-solid fa-layer-group"></i> Básicos (CRUD)</li>
+                    <li><a href="Adopcion.html"><i class="fa-solid fa-heart"></i> Adopción</a></li>
+                    <li><a href="gestion-gatos.html"><i class="fa-solid fa-cat"></i> Gestión Gatos</a></li>
+                    <li><a href="donaciones.html"><i class="fa-solid fa-hand-holding-heart"></i> Donaciones</a></li>
+                    <li><a href="gestion-usuarios.html"><i class="fa-solid fa-users"></i> Gestión Usuarios</a></li>
+                    <li><a href="gestion-solicitudes.html"><i class="fa-solid fa-clipboard-list"></i> Gestión Solicitudes</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-code-branch"></i> Intermedios (CRUD)</li>
+                    <li><a href="gestion-Adopciones.html"><i class="fa-solid fa-house-chimney-heart"></i> Gestión Adopciones</a></li>
+                    <li><a href="gestion-reportes.html"><i class="fa-solid fa-map-location-dot"></i> Gestión Reportes</a></li>
+                    <li><a href="gestion-vacunas.html"><i class="fa-solid fa-syringe"></i> Gestión Vacunas</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-microchip"></i> Avanzados</li>
+                    <li><a href="gestion-historiales.html"><i class="fa-solid fa-notes-medical"></i> Historial Médico</a></li>
+                    <li><a href="seguimientos.html"><i class="fa-solid fa-clipboard-check"></i> Seguimientos Post-Adopción</a></li>
+                    <li><a href="estadistica-clasificacion.html"><i class="fa-solid fa-chart-pie"></i> Estadística y Control Felino</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-wand-magic-sparkles"></i> Experiencia &amp; Trazabilidad</li>
+                    <li><a href="purrfect-match.html"><i class="fa-solid fa-heart-pulse"></i> Purr-fect Match</a></li>
+                    <li><a href="pasaporte-medico.html"><i class="fa-solid fa-qrcode"></i> Pasaporte Digital Médico</a></li>
+                    <li><a href="historial-navegacion.html"><i class="fa-solid fa-clock-rotate-left"></i> Visto Recientemente</a></li>
+                </ul>
+            </li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn"><i class="fa-solid fa-user-circle"></i> Mi Perfil <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content perfil-menu">
+                    <li><a href="perfil.html"><i class="fa-solid fa-id-card"></i> Perfil</a></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    <li><a href="Registro.html"><i class="fa-solid fa-user-plus"></i> Registro</a></li>
+                    <li class="dropdown-divisor"></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></li>
+                </ul>
+            </li>
+            <li class="nav-item"><a href="acercade.html"><i class="fa-solid fa-circle-question"></i> Ayuda</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <div class="encabezado">
+            <div class="avatar"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h1>Gestión de reportes y rescate</h1>
+            <div class="lema">ADOPTA AMOR</div>
+            <p class="sub">Clasifica prioridades, coordina rescates y descarga reportes de gatitos en calle.</p>
+        </div>
+
+        <div class="rejilla">
+            <div class="tarjeta">
+                <div class="titulo-panel">
+                    <h2><i class="fa-solid fa-file-pen"></i> Información del reporte</h2>
+                    <span class="modo" id="badgeModo"><span class="dot"></span><span id="txtModo">Nuevo registro</span></span>
+                </div>
+
+                <!-- INNOVACIÓN: TRIAJE AUTOMÁTICO DE URGENCIA -->
+                <div class="triaje-banner preventivo" id="triajeBanner">
+                    <span><i class="fa-solid fa-shield-cat"></i> Prioridad estimada:</span>
+                    <strong id="triajeNivel">Preventivo</strong>
+                </div>
+
+                <form id="formReporte" autocomplete="off" novalidate>
+                    <div class="campo">
+                        <label for="txtId">ID</label>
+                        <input type="text" id="txtId" placeholder="Automático" disabled>
+                        <div class="ico"><i class="fa-solid fa-hashtag"></i></div>
+                    </div>
+
+                    <div class="campo" id="grpUsuario">
+                        <label for="selUsuario">Reportado por (tabla Usuarios)</label>
+                        <select id="selUsuario">
+                            <option value="">Selecciona quién reporta</option>
+                        </select>
+                        <div class="ico"><i class="fa-solid fa-user"></i></div>
+                        <div class="error-campo">Selecciona quién hace el reporte.</div>
+                    </div>
+
+                    <div class="campo" id="grpRescatista">
+                        <label for="selRescatista">Rescatista (tabla Rescatistas) <small>(opcional)</small></label>
+                        <select id="selRescatista">
+                            <option value="">Sin asignar</option>
+                        </select>
+                        <div class="ico"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                    </div>
+
+                    <div class="campo" id="grpDireccion">
+                        <label for="txtDireccion">Dirección</label>
+                        <input type="text" id="txtDireccion" placeholder="Dónde está el gatito" maxlength="200">
+                        <div class="ico"><i class="fa-solid fa-location-dot"></i></div>
+                        <div class="error-campo">Escribe la dirección (mínimo 3 letras).</div>
+                    </div>
+
+                    <div class="campo" id="grpDescripcion">
+                        <label for="txtDescripcion">Descripción <small>(palabras como herida, atropello o cachorro elevan urgencia)</small></label>
+                        <textarea id="txtDescripcion" placeholder="Cómo es, en qué estado se encuentra..." maxlength="500"></textarea>
+                        <div class="ico"><i class="fa-solid fa-comment-dots"></i></div>
+                    </div>
+
+                    <div class="campo" id="grpCantidad">
+                        <label for="txtCantidad">Cantidad de gatos</label>
+                        <input type="number" id="txtCantidad" min="1" max="999" step="1" value="1">
+                        <div class="ico"><i class="fa-solid fa-cat"></i></div>
+                        <div class="error-campo">Escribe un número entero entre 1 y 999.</div>
+                    </div>
+
+                    <div class="campo" id="grpFecha">
+                        <label for="txtFecha">Fecha del reporte</label>
+                        <input type="date" id="txtFecha">
+                        <div class="ico"><i class="fa-solid fa-calendar-days"></i></div>
+                        <div class="error-campo" id="errFecha">Selecciona una fecha válida (no futura).</div>
+                    </div>
+
+                    <div class="campo" id="grpEstado">
+                        <label for="selEstado">Estado</label>
+                        <select id="selEstado">
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="En proceso">En proceso</option>
+                            <option value="Atendido">Atendido</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                        <div class="ico"><i class="fa-solid fa-clipboard-check"></i></div>
+                        <div class="error-campo">Selecciona el estado.</div>
+                    </div>
+
+                    <div class="campo" id="grpAtencion">
+                        <label for="txtAtencion">Fecha de atención <small>(opcional)</small></label>
+                        <input type="date" id="txtAtencion">
+                        <div class="ico"><i class="fa-solid fa-calendar-check"></i></div>
+                        <div class="error-campo" id="errAtencion">La atención debe estar entre la fecha del reporte y hoy.</div>
+                    </div>
+
+                    <div class="botones">
+                        <button type="submit" class="btn btn-agregar" id="btnAgregar"><i class="fa-solid fa-plus"></i> AGREGAR</button>
+                        <button type="button" class="btn btn-mod" id="btnModificar" disabled><i class="fa-solid fa-pen"></i> MODIFICAR</button>
+                        <button type="button" class="btn btn-del" id="btnEliminar" disabled><i class="fa-solid fa-trash-can"></i> ELIMINAR</button>
+                        <button type="button" class="btn btn-lim" id="btnLimpiar"><i class="fa-solid fa-broom"></i> LIMPIAR</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel-lista">
+                <div class="titulo-panel"><h2><i class="fa-solid fa-list-check"></i> Reportes registrados</h2></div>
+
+                <div class="resumen">
+                    <button type="button" class="stat activo" data-filtro="todos"><b id="statTotal">0</b><span>Totales</span></button>
+                    <button type="button" class="stat" data-filtro="urgente"><b id="statUrg">0</b><span>Críticos</span></button>
+                    <button type="button" class="stat" data-filtro="pendiente"><b id="statPend">0</b><span>Pendientes</span></button>
+                    <button type="button" class="stat" data-filtro="atendido"><b id="statAtend">0</b><span>Atendidos</span></button>
+                </div>
+
+                <div class="buscador">
+                    <i class="fa-solid fa-magnifying-glass lupa"></i>
+                    <input type="text" id="txtBuscar" placeholder="Buscar por dirección, rescatista, urgencia, estado o fecha..." autocomplete="off">
+                    <button type="button" class="x" id="btnBorrarBusqueda" aria-label="Borrar búsqueda"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="filtros">
+                    <button type="button" class="chip activo" data-filtro="todos"><i class="fa-solid fa-list"></i> Todos</button>
+                    <button type="button" class="chip" data-filtro="urgente"><i class="fa-solid fa-fire"></i> Críticos</button>
+                    <button type="button" class="chip" data-filtro="pendiente"><i class="fa-solid fa-clock"></i> Pendientes</button>
+                    <button type="button" class="chip" data-filtro="proceso"><i class="fa-solid fa-spinner"></i> En proceso</button>
+                    <button type="button" class="chip" data-filtro="atendido"><i class="fa-solid fa-circle-check"></i> Atendidos</button>
+                    <span class="contador">Mostrando <b id="lblCantMostrada">0</b></span>
+                </div>
+
+                <!-- DESCARGA DIRECTA PDF, EXCEL Y DOCUMENTO PARA WHATSAPP -->
+                <div class="acciones-exportar">
+                    <button type="button" class="btn-exp wa" id="btnExportWhatsApp">
+                        <i class="fa-brands fa-whatsapp"></i> Enviar Documento WhatsApp
+                    </button>
+                    <button type="button" class="btn-exp pdf" id="btnExportPDF">
+                        <i class="fa-solid fa-file-pdf"></i> Descargar PDF
+                    </button>
+                    <button type="button" class="btn-exp xls" id="btnExportExcel">
+                        <i class="fa-solid fa-file-excel"></i> Descargar Excel
+                    </button>
+                </div>
+
+                <div class="tabla-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Urgencia</th>
+                                <th>Dirección / Fecha</th>
+                                <th>Rescatista</th>
+                                <th>Gatos</th>
+                                <th>Estado</th>
+                                <th>Rescate rápido</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyReportes"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+        <div class="modal ok" id="modalCaja">
+            <div class="modal-icono"><i class="fa-solid fa-circle-check" id="modalIcono"></i></div>
+            <h3 id="modalTitulo"></h3>
+            <p id="modalMensaje"></p>
+            <div class="modal-botones" id="modalBotones"></div>
+        </div>
+    </div>
+
+    <script src="gestion-reportes.js"></script>
+    <script src="mishi-historial.js"></script>
+</body>
+</html>

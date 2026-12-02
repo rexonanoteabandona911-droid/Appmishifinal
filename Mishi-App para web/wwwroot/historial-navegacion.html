@@ -1,0 +1,587 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Visto recientemente · Mishi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ff4d8d;
+            --accent-pink: #ff4d8d;
+            --soft-pink: #ff9ec4;
+            --purple: #7c3aed;
+            --violet-soft: #ede9fe;
+            --violet-border: #ddd6fe;
+            --bg-light: #f5f3fa;
+            --surface-light: #ffffff;
+            --text-dark: #18181b;
+            --text-muted: #6b7280;
+            --line-light: #f1f0f6;
+            --nav-bg: rgba(18, 3, 46, 0.94);
+            --card-border: rgba(255,255,255,.22);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 98px 24px 48px;
+            background: var(--bg-light);
+            background-image: radial-gradient(rgba(124, 58, 237, 0.08) 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+            color: var(--text-dark);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* BARRA DE NAVEGACIÓN MISHI */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--card-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 36px;
+            z-index: 1000;
+        }
+
+        .brand-logo {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.4px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+            .brand-logo i {
+                width: 36px;
+                height: 36px;
+                border-radius: 11px;
+                display: grid;
+                place-items: center;
+                background: linear-gradient(135deg, var(--pink), #b5179e);
+                color: #fff;
+                font-size: 1rem;
+                box-shadow: 0 6px 16px rgba(255, 77, 141, 0.35);
+                transition: transform .4s;
+            }
+
+            .brand-logo:hover i {
+                transform: rotate(-15deg) scale(1.12);
+            }
+
+        .nav-menu {
+            display: flex;
+            list-style: none !important;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+        }
+
+        .nav-item a {
+            color: rgba(255,255,255,0.90);
+            text-decoration: none;
+            font-size: 0.86rem;
+            font-weight: 500;
+            padding: 9px 14px;
+            border-radius: 22px;
+            border: 1px solid transparent;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .nav-item a i:not(.chevron) {
+                color: var(--soft-pink);
+                font-size: 0.84rem;
+            }
+
+            .nav-item a:hover, .nav-item a.active {
+                color: #fff;
+                background: rgba(255,255,255,0.14);
+                border-color: rgba(255,255,255,0.18);
+                transform: translateY(-1px);
+            }
+
+        .nav-toggle {
+            display: none;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none !important;
+            position: absolute;
+            background: rgba(20, 4, 52, 0.98);
+            backdrop-filter: blur(18px);
+            min-width: 275px;
+            max-height: calc(100vh - 95px);
+            overflow-y: auto;
+            box-shadow: 0 18px 42px rgba(0,0,0,0.55);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            z-index: 1000;
+            list-style: none !important;
+            padding: 8px !important;
+            margin: 0 !important;
+            top: calc(100% + 8px);
+            right: 0;
+        }
+
+            .dropdown-content.perfil-menu {
+                min-width: 195px;
+            }
+
+        .dropdown-seccion {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--soft-pink);
+            padding: 8px 12px 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none !important;
+        }
+
+        .dropdown-divisor {
+            height: 1px;
+            background: rgba(255,255,255,0.12);
+            margin: 6px 8px;
+            list-style: none !important;
+        }
+
+        .dropdown-content li a {
+            color: rgba(255,255,255,0.90);
+            padding: 9px 12px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+            transition: 0.2s;
+            border-radius: 11px;
+            margin: 1px 0;
+        }
+
+            .dropdown-content li a i {
+                width: 16px;
+                text-align: center;
+                color: var(--soft-pink);
+            }
+
+            .dropdown-content li a:hover, .dropdown-content li a.active {
+                background: linear-gradient(135deg, rgba(255,77,141,0.24), rgba(124,58,237,0.28));
+                color: #fff;
+                padding-left: 15px;
+            }
+
+        .dropdown:hover > .dropdown-content,
+        .dropdown.abierto > .dropdown-content {
+            display: block !important;
+            animation: drop .22s ease;
+        }
+
+        @keyframes drop {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* CONTENEDOR DE VISTA RECIENTE CON ALTA LEGIBILIDAD */
+        .page-container {
+            max-width: 860px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-header {
+            margin-bottom: 22px;
+        }
+
+            .page-header h1 {
+                font-size: 1.85rem;
+                font-weight: 800;
+                color: var(--text-dark);
+                letter-spacing: -0.3px;
+                line-height: 1.25;
+            }
+
+            .page-header p {
+                margin-top: 6px;
+                font-size: 0.92rem;
+                color: var(--text-muted);
+            }
+
+        .historial-card {
+            background: var(--surface-light);
+            border-radius: 18px;
+            border: 1px solid var(--violet-border);
+            box-shadow: 0 10px 30px rgba(30, 20, 60, 0.06);
+            padding: 22px 26px;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .card-title-group h2 {
+                font-size: 1.05rem;
+                font-weight: 700;
+                color: var(--text-dark);
+            }
+
+        .contador-badge {
+            min-width: 24px;
+            height: 24px;
+            padding: 0 7px;
+            border-radius: 999px;
+            background: var(--violet-soft);
+            color: #5b21b6;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-grid;
+            place-items: center;
+        }
+
+        .btn-limpiar {
+            background: var(--surface-light);
+            color: #374151;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+            .btn-limpiar:hover:not(:disabled) {
+                background: #fdf2f8;
+                border-color: var(--pink);
+                color: #be185d;
+            }
+
+            .btn-limpiar:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+        .visitas-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .visita-fila {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--line-light);
+        }
+
+            .visita-fila:last-child {
+                border-bottom: none;
+                padding-bottom: 6px;
+            }
+
+        .visita-izq {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .icono-huella {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            background: var(--violet-soft);
+            color: var(--purple);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            font-size: 0.95rem;
+        }
+
+        .visita-info {
+            min-width: 0;
+        }
+
+        .visita-titulo-linea {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .visita-titulo {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #111827;
+            text-decoration: none;
+        }
+
+            .visita-titulo:hover {
+                color: var(--purple);
+            }
+
+        .etiqueta-pantalla {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #5b21b6;
+            background: #f5f3ff;
+            border: 1px solid var(--violet-border);
+            border-radius: 999px;
+            padding: 2px 9px;
+        }
+
+        .visita-url {
+            margin-top: 2px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .visita-der {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .visita-tiempo {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .btn-quitar {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 6px;
+            line-height: 1;
+            transition: color 0.15s, background 0.15s;
+        }
+
+            .btn-quitar:hover {
+                color: #111827;
+                background: #f3f4f6;
+            }
+
+        .vacio-msg {
+            padding: 28px 12px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid var(--purple);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 980px) {
+            .navbar {
+                padding: 0 16px;
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 75px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                padding: 12px 16px 16px;
+                background: rgba(16,0,43,.98);
+                border-bottom: 1px solid var(--card-border);
+                max-height: calc(100vh - 75px);
+                overflow-y: auto;
+            }
+
+                .nav-menu.abierto {
+                    display: flex;
+                }
+
+            .dropdown {
+                display: block;
+            }
+
+            .dropdown-content {
+                display: block !important;
+                position: static;
+                max-height: none;
+                box-shadow: none;
+                border: 1px solid rgba(255,255,255,0.12);
+                background: rgba(255,255,255,0.04);
+                margin-top: 4px;
+                padding: 6px 8px !important;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 90px 14px 36px;
+            }
+
+            .historial-card {
+                padding: 18px 16px;
+            }
+
+            .visita-fila {
+                align-items: flex-start;
+            }
+
+            .visita-der {
+                gap: 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="brand-logo"><i class="fa-solid fa-cat"></i> ADOPTA AMOR</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item"><a href="index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li class="nav-item"><a href="gatos.html"><i class="fa-solid fa-paw"></i> Catálogo</a></li>
+            <li class="nav-item"><a href="adopcion.html"><i class="fa-solid fa-heart-circle-check"></i> Adopciones</a></li>
+            <li class="nav-item"><a href="ubicacion.html"><i class="fa-solid fa-location-dot"></i> Ubicación</a></li>
+            <li class="nav-item"><a href="detalles.html"><i class="fa-solid fa-circle-info"></i> Información</a></li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn active"><i class="fa-solid fa-sliders"></i> Gestión <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content">
+                    <li class="dropdown-seccion"><i class="fa-solid fa-layer-group"></i> Básicos (CRUD)</li>
+                    <li><a href="Adopcion.html"><i class="fa-solid fa-heart"></i> Adopción</a></li>
+                    <li><a href="gestion-gatos.html"><i class="fa-solid fa-cat"></i> Gestión Gatos</a></li>
+                    <li><a href="donaciones.html"><i class="fa-solid fa-hand-holding-heart"></i> Donaciones</a></li>
+                    <li><a href="gestion-usuarios.html"><i class="fa-solid fa-users"></i> Gestión Usuarios</a></li>
+                    <li><a href="gestion-solicitudes.html"><i class="fa-solid fa-clipboard-list"></i> Gestión Solicitudes</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-code-branch"></i> Intermedios (CRUD)</li>
+                    <li><a href="gestion-Adopciones.html"><i class="fa-solid fa-house-chimney-heart"></i> Gestión Adopciones</a></li>
+                    <li><a href="gestion-reportes.html"><i class="fa-solid fa-map-location-dot"></i> Gestión Reportes</a></li>
+                    <li><a href="gestion-vacunas.html"><i class="fa-solid fa-syringe"></i> Gestión Vacunas</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-microchip"></i> Avanzados</li>
+                    <li><a href="gestion-historiales.html"><i class="fa-solid fa-notes-medical"></i> Historial Médico</a></li>
+                    <li><a href="seguimientos.html"><i class="fa-solid fa-clipboard-check"></i> Seguimientos Post-Adopción</a></li>
+                    <li><a href="estadistica-clasificacion.html"><i class="fa-solid fa-chart-pie"></i> Estadística y Control Felino</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-wand-magic-sparkles"></i> Experiencia &amp; Trazabilidad</li>
+                    <li><a href="purrfect-match.html"><i class="fa-solid fa-heart-pulse"></i> Purr-fect Match</a></li>
+                    <li><a href="pasaporte-medico.html"><i class="fa-solid fa-qrcode"></i> Pasaporte Digital Médico</a></li>
+                    <li><a href="historial-navegacion.html" class="active"><i class="fa-solid fa-clock-rotate-left"></i> Visto Recientemente</a></li>
+                </ul>
+            </li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn"><i class="fa-solid fa-user-circle"></i> Mi Perfil <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content perfil-menu">
+                    <li><a href="perfil.html"><i class="fa-solid fa-id-card"></i> Perfil</a></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    <li><a href="Registro.html"><i class="fa-solid fa-user-plus"></i> Registro</a></li>
+                    <li class="dropdown-divisor"></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></li>
+                </ul>
+            </li>
+            <li class="nav-item"><a href="acercade.html"><i class="fa-solid fa-circle-question"></i> Ayuda</a></li>
+        </ul>
+    </nav>
+
+    <main class="page-container">
+        <header class="page-header">
+            <h1>Visto recientemente</h1>
+            <p>Las últimas pantallas que se visitaron en la app, de la más reciente a la más antigua.</p>
+        </header>
+
+        <section class="historial-card" aria-label="Historial de vistas recientes">
+            <div class="card-top">
+                <div class="card-title-group">
+                    <h2>Historial</h2>
+                    <span class="contador-badge" id="contadorHistorial">0</span>
+                </div>
+                <button type="button" class="btn-limpiar" id="btnLimpiarHistorial">Limpiar historial</button>
+            </div>
+
+            <div class="visitas-list" id="listaVisitas"></div>
+        </section>
+    </main>
+
+    <script src="historial-navegacion.js"></script>
+    <script src="mishi-historial.js"></script>
+</body>
+</html>

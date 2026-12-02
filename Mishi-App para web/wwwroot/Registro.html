@@ -1,0 +1,1278 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crear cuenta - Mishi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ff4d8d;
+            --accent-pink: #ff4d8d;
+            --soft-pink: #ff9ec4;
+            --purple: #7c3aed;
+            --card-border: rgba(255,255,255,.22);
+            --ok: #4ade80;
+            --err: #ff6b6b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 100px 16px 30px;
+            background: linear-gradient(135deg, #7b2cbf, #3c096c, #10002b, #5b1a9c);
+            background-size: 300% 300%;
+            animation: fondo 16s ease infinite;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes fondo {
+            0%,100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255,255,255,.08) 2px, transparent 2px);
+            background-size: 32px 32px;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: .38;
+            pointer-events: none;
+            animation: flotar 9s ease-in-out infinite;
+        }
+
+            .orb.a {
+                width: 340px;
+                height: 340px;
+                background: var(--pink);
+                top: -90px;
+                left: -90px;
+            }
+
+            .orb.b {
+                width: 400px;
+                height: 400px;
+                background: #6d28d9;
+                bottom: -130px;
+                right: -110px;
+                animation-delay: -4s;
+            }
+
+        @keyframes flotar {
+            50% {
+                transform: translate(30px, 25px);
+            }
+        }
+
+        .huellas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+            .huellas i {
+                position: absolute;
+                bottom: -60px;
+                color: rgba(255,255,255,.12);
+                font-size: 28px;
+                animation: subir linear infinite;
+            }
+
+                .huellas i:nth-child(1) {
+                    left: 8%;
+                    font-size: 26px;
+                    animation-duration: 18s;
+                }
+
+                .huellas i:nth-child(2) {
+                    left: 22%;
+                    font-size: 40px;
+                    animation-duration: 24s;
+                    animation-delay: -6s;
+                }
+
+                .huellas i:nth-child(3) {
+                    left: 40%;
+                    font-size: 22px;
+                    animation-duration: 20s;
+                    animation-delay: -12s;
+                }
+
+                .huellas i:nth-child(4) {
+                    left: 60%;
+                    font-size: 36px;
+                    animation-duration: 26s;
+                    animation-delay: -3s;
+                }
+
+                .huellas i:nth-child(5) {
+                    left: 78%;
+                    font-size: 28px;
+                    animation-duration: 19s;
+                    animation-delay: -9s;
+                }
+
+                .huellas i:nth-child(6) {
+                    left: 92%;
+                    font-size: 34px;
+                    animation-duration: 23s;
+                    animation-delay: -15s;
+                }
+
+        @keyframes subir {
+            from {
+                transform: translateY(0) rotate(0);
+            }
+
+            to {
+                transform: translateY(-115vh) rotate(40deg);
+            }
+        }
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background: rgba(16, 0, 43, 0.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+        }
+
+        .brand-logo {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .brand-logo i {
+                color: var(--accent-pink);
+                transition: transform .4s;
+            }
+
+            .brand-logo:hover i {
+                transform: rotate(-15deg) scale(1.2);
+            }
+
+        .nav-menu {
+            display: flex;
+            list-style: none !important;
+            gap: 15px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item a {
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border-radius: 20px;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .nav-item a:hover, .nav-item a.active {
+                color: #fff;
+                background: rgba(255,255,255,0.18);
+            }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--card-border);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none !important;
+            position: absolute;
+            background: rgba(16, 0, 43, 0.95);
+            backdrop-filter: blur(15px);
+            min-width: 210px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            z-index: 1000;
+            list-style: none !important;
+            padding: 8px 0 !important;
+            margin: 0 !important;
+            top: 100%;
+            left: 0;
+        }
+
+            .dropdown-content li {
+                list-style: none !important;
+            }
+
+                .dropdown-content li a {
+                    color: rgba(255,255,255,0.85);
+                    padding: 10px 16px;
+                    text-decoration: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    font-size: 0.85rem;
+                    transition: 0.3s;
+                    border-radius: 10px;
+                    margin: 0 6px;
+                }
+
+                    .dropdown-content li a:hover, .dropdown-content li a.active {
+                        background: rgba(255,255,255,0.18);
+                        color: #fff;
+                    }
+
+        .dropdown:hover > .dropdown-content {
+            display: block !important;
+            animation: drop .25s ease;
+        }
+
+        @keyframes drop {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+        .tarjeta-wrap {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            animation: entrar .8s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        @keyframes entrar {
+            from {
+                opacity: 0;
+                transform: translateY(32px) scale(.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .tarjeta-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 30px;
+            z-index: -1;
+            background: conic-gradient(from var(--ang, 0deg), transparent 0 60%, var(--pink), #b57bff, transparent 95%);
+            animation: borde 5s linear infinite;
+            opacity: .9;
+        }
+
+        @property --ang {
+            syntax: '<angle>';
+            inherits: false;
+            initial-value: 0deg;
+        }
+
+        @keyframes borde {
+            to {
+                --ang: 360deg;
+            }
+        }
+
+        .tarjeta {
+            padding: 34px 34px 26px;
+            text-align: center;
+            border-radius: 28px;
+            background: linear-gradient(160deg, rgba(60,9,108,.88), rgba(16,0,43,.92));
+            backdrop-filter: blur(18px);
+            box-shadow: 0 30px 60px rgba(0,0,0,.5);
+        }
+
+        .logo-circulo {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: #fff;
+            padding: 3px;
+            box-shadow: 0 10px 24px rgba(0,0,0,.4);
+            animation: respirar 4s ease-in-out infinite;
+        }
+
+        @keyframes respirar {
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .logo-circulo::before {
+            content: '';
+            position: absolute;
+            inset: -7px;
+            border-radius: 50%;
+            z-index: -1;
+            background: conic-gradient(var(--pink), #b57bff, transparent 60%, var(--pink));
+            animation: girar 6s linear infinite;
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+        }
+
+        @keyframes girar {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .logo-circulo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: .5px;
+            background: linear-gradient(90deg, #fff, var(--soft-pink), #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: brillo 4s linear infinite;
+        }
+
+        @keyframes brillo {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        .lema {
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: 6px;
+            color: var(--soft-pink);
+            margin: 2px 0 6px;
+        }
+
+        .sub {
+            font-size: .82rem;
+            color: rgba(255,255,255,.7);
+            margin-bottom: 22px;
+        }
+        .campo {
+            position: relative;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+            .campo input {
+                width: 100%;
+                height: 52px;
+                padding: 0 62px 0 22px;
+                border-radius: 30px;
+                border: 2px solid rgba(255,255,255,.12);
+                background: rgba(255,255,255,.08);
+                color: #fff;
+                font-size: .93rem;
+                outline: none;
+                transition: .3s;
+            }
+
+                .campo input::placeholder {
+                    color: rgba(255,255,255,.55);
+                }
+
+                .campo input:hover {
+                    background: rgba(255,255,255,.12);
+                }
+
+                .campo input:focus {
+                    border-color: var(--pink);
+                    background: rgba(255,255,255,.14);
+                    box-shadow: 0 0 0 4px rgba(255,77,141,.25), 0 8px 20px rgba(0,0,0,.25);
+                }
+
+                .campo input:-webkit-autofill {
+                    -webkit-text-fill-color: #fff;
+                    transition: background-color 9999s;
+                }
+
+            .campo.invalido input {
+                border-color: var(--err);
+                animation: temblar .4s;
+            }
+
+        @keyframes temblar {
+            25% {
+                transform: translateX(-6px);
+            }
+
+            75% {
+                transform: translateX(6px);
+            }
+        }
+
+        .ico {
+            position: absolute;
+            right: 7px;
+            top: 7px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--purple);
+            transition: .3s;
+            pointer-events: none;
+        }
+
+        .campo:focus-within .ico {
+            background: linear-gradient(135deg, var(--pink), #b5179e);
+            transform: rotate(-10deg) scale(1.1);
+            box-shadow: 0 4px 12px rgba(255,77,141,.5);
+        }
+
+        .ico svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: #fff;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .error-campo {
+            display: none;
+            font-size: .75rem;
+            color: #ffb3b3;
+            margin: 5px 0 0 20px;
+        }
+
+        .campo.invalido .error-campo {
+            display: block;
+        }
+        .fuerza {
+            display: flex;
+            gap: 5px;
+            margin: -4px 8px 6px;
+        }
+
+            .fuerza i {
+                flex: 1;
+                height: 4px;
+                border-radius: 4px;
+                background: rgba(255,255,255,.15);
+                transition: .3s;
+            }
+
+            .fuerza.n1 i:nth-child(1) {
+                background: var(--err);
+            }
+
+            .fuerza.n2 i:nth-child(-n+2) {
+                background: #fbbf24;
+            }
+
+            .fuerza.n3 i:nth-child(-n+3) {
+                background: #a3e635;
+            }
+
+            .fuerza.n4 i {
+                background: var(--ok);
+            }
+
+        .fuerza-txt {
+            font-size: .72rem;
+            color: rgba(255,255,255,.65);
+            margin: 0 0 8px 10px;
+            min-height: 16px;
+            text-align: left;
+        }
+        .opciones {
+            display: flex;
+            margin: 2px 0 18px 6px;
+        }
+
+        .check {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: .84rem;
+            color: rgba(255,255,255,.9);
+            user-select: none;
+        }
+
+            .check input {
+                position: absolute;
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+        .switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.2);
+            border: 1px solid rgba(255,255,255,.3);
+            transition: .3s;
+        }
+
+            .switch::after {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                background: #fff;
+                box-shadow: 0 2px 6px rgba(0,0,0,.35);
+                transition: .35s cubic-bezier(.3,1.6,.5,1);
+            }
+
+        .check input:checked + .switch {
+            background: linear-gradient(135deg, var(--pink), #b5179e);
+            border-color: var(--pink);
+        }
+
+            .check input:checked + .switch::after {
+                transform: translateX(20px);
+            }
+
+        .check input:focus-visible + .switch {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
+        }
+
+        .check .txt i {
+            margin-right: 6px;
+            color: var(--soft-pink);
+            width: 16px;
+            text-align: center;
+        }
+        .btn {
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            height: 52px;
+            border: 0;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: .95rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff;
+            background: linear-gradient(135deg, var(--pink), #b5179e);
+            box-shadow: 0 10px 24px rgba(255,77,141,.45);
+            transition: .3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+            .btn::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -80%;
+                width: 50%;
+                height: 100%;
+                background: linear-gradient(120deg, transparent, rgba(255,255,255,.35), transparent);
+                transform: skewX(-20deg);
+            }
+
+            .btn:hover:not(:disabled)::after {
+                animation: barrido .8s ease;
+            }
+
+        @keyframes barrido {
+            to {
+                left: 140%;
+            }
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 30px rgba(255,77,141,.6);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: .8;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255,255,255,.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: girar .7s linear infinite;
+        }
+
+        .btn.cargando .spinner {
+            display: block;
+        }
+
+        .separador {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0 14px;
+            font-size: .75rem;
+            color: rgba(255,255,255,.55);
+        }
+
+            .separador::before, .separador::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: rgba(255,255,255,.18);
+            }
+
+        .enlaces {
+            display: grid;
+            gap: 10px;
+        }
+
+        .enlace {
+            color: #fff;
+            font-size: .85rem;
+            text-decoration: none;
+            padding: 10px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,.18);
+            background: rgba(255,255,255,.06);
+            transition: .3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+            .enlace:hover {
+                background: rgba(255,255,255,.16);
+                border-color: var(--soft-pink);
+                transform: translateY(-2px);
+            }
+
+            .enlace.volver {
+                border: 0;
+                background: none;
+                font-size: .8rem;
+                opacity: .75;
+            }
+
+                .enlace.volver:hover {
+                    opacity: 1;
+                    background: none;
+                    color: var(--soft-pink);
+                }
+
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 3px;
+        }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: none;
+            place-items: center;
+            padding: 20px;
+            background: rgba(10,0,30,.7);
+            backdrop-filter: blur(7px);
+        }
+
+            .overlay.abierto {
+                display: grid;
+                animation: fundido .25s ease;
+            }
+
+        @keyframes fundido {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            padding: 36px 28px 26px;
+            text-align: center;
+            border-radius: 28px;
+            background: linear-gradient(160deg, #4a1a85, #1d0540);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 30px 70px rgba(0,0,0,.65);
+            animation: saltar .5s cubic-bezier(.3,1.5,.5,1);
+            overflow: hidden;
+        }
+
+            .modal::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 5px;
+            }
+
+            .modal.ok::before {
+                background: linear-gradient(90deg, var(--ok), #22d3ee);
+            }
+
+            .modal.error::before {
+                background: linear-gradient(90deg, var(--err), var(--pink));
+            }
+
+        @keyframes saltar {
+            from {
+                opacity: 0;
+                transform: scale(.7) translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .modal-icono {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+            .modal-icono::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                border-radius: 50%;
+                border: 2px solid currentColor;
+                animation: onda 1.6s ease-out infinite;
+            }
+
+        @keyframes onda {
+            from {
+                transform: scale(1);
+                opacity: .7;
+            }
+
+            to {
+                transform: scale(1.7);
+                opacity: 0;
+            }
+        }
+
+        .modal-icono svg {
+            width: 40px;
+            height: 40px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 60;
+            stroke-dashoffset: 60;
+            animation: trazo .6s .25s ease forwards;
+        }
+
+        @keyframes trazo {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .modal.ok .modal-icono {
+            color: var(--ok);
+            background: rgba(74,222,128,.18);
+            border: 2px solid var(--ok);
+        }
+
+        .modal.error .modal-icono {
+            color: var(--err);
+            background: rgba(255,107,107,.18);
+            border: 2px solid var(--err);
+        }
+
+        .modal h2 {
+            font-size: 1.35rem;
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            font-size: .88rem;
+            line-height: 1.55;
+            color: rgba(255,255,255,.82);
+        }
+
+        .barra {
+            height: 5px;
+            margin-top: 20px;
+            border-radius: 5px;
+            background: rgba(255,255,255,.15);
+            overflow: hidden;
+        }
+
+            .barra i {
+                display: block;
+                height: 100%;
+                width: 0;
+                animation: llenar 2.2s linear forwards;
+            }
+
+        .modal.ok .barra i {
+            background: linear-gradient(90deg, var(--ok), #22d3ee);
+        }
+
+        .modal.error .barra i {
+            background: linear-gradient(90deg, var(--err), var(--pink));
+        }
+
+        @keyframes llenar {
+            to {
+                width: 100%;
+            }
+        }
+
+        .modal-botones {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+            .modal-botones button {
+                flex: 1;
+                height: 44px;
+                border-radius: 26px;
+                border: 1px solid var(--card-border);
+                cursor: pointer;
+                background: rgba(255,255,255,.1);
+                color: #fff;
+                font-weight: 600;
+                font-size: .82rem;
+                transition: .25s;
+            }
+
+                .modal-botones button.principal {
+                    background: var(--pink);
+                    border-color: var(--pink);
+                }
+
+                .modal-botones button:hover {
+                    transform: translateY(-2px);
+                    filter: brightness(1.15);
+                }
+
+        @media (max-width: 860px) {
+            .navbar {
+                padding: 0 16px;
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 75px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                gap: 4px;
+                padding: 12px 16px 16px;
+                background: rgba(16,0,43,.97);
+                border-bottom: 1px solid var(--card-border);
+                max-height: calc(100vh - 75px);
+                overflow-y: auto;
+            }
+
+                .nav-menu.abierto {
+                    display: flex;
+                }
+
+            .dropdown {
+                display: block;
+            }
+
+            .dropdown-content {
+                display: block !important;
+                position: static;
+                box-shadow: none;
+                border: 0;
+                background: transparent;
+                padding: 0 0 0 14px !important;
+            }
+        }
+
+        @media (max-width: 440px) {
+            .tarjeta {
+                padding: 28px 20px 22px;
+            }
+
+            .modal-botones {
+                flex-direction: column;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="huellas">
+        <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+        <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+    </div>
+    <nav class="navbar">
+        <a href="index.html" class="brand-logo"><i class="fa-solid fa-cat"></i> ADOPTA AMOR</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item"><a href="index.html" class="active"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li class="nav-item"><a href="gatos.html"><i class="fa-solid fa-paw"></i> Catálogo</a></li>
+            <li class="nav-item"><a href="adopcion.html"><i class="fa-solid fa-heart-circle-check"></i> Adopciones</a></li>
+            <li class="nav-item"><a href="ubicacion.html"><i class="fa-solid fa-location-dot"></i> Ubicación</a></li>
+            <li class="nav-item"><a href="detalles.html"><i class="fa-solid fa-circle-info"></i> Información</a></li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn"><i class="fa-solid fa-sliders"></i> Gestión <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content">
+                    <li class="dropdown-seccion"><i class="fa-solid fa-layer-group"></i> Básicos (CRUD)</li>
+                    <li><a href="Adopcion.html"><i class="fa-solid fa-heart"></i> Adopción</a></li>
+                    <li><a href="gestion-gatos.html"><i class="fa-solid fa-cat"></i> Gestión Gatos</a></li>
+                    <li><a href="donaciones.html"><i class="fa-solid fa-hand-holding-heart"></i> Donaciones</a></li>
+                    <li><a href="gestion-usuarios.html"><i class="fa-solid fa-users"></i> Gestión Usuarios</a></li>
+                    <li><a href="gestion-solicitudes.html"><i class="fa-solid fa-clipboard-list"></i> Gestión Solicitudes</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-code-branch"></i> Intermedios (CRUD)</li>
+                    <li><a href="gestion-Adopciones.html"><i class="fa-solid fa-house-chimney-heart"></i> Gestión Adopciones</a></li>
+                    <li><a href="gestion-reportes.html"><i class="fa-solid fa-map-location-dot"></i> Gestión Reportes</a></li>
+                    <li><a href="gestion-vacunas.html"><i class="fa-solid fa-syringe"></i> Gestión Vacunas</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-microchip"></i> Avanzados</li>
+                    <li><a href="gestion-historiales.html"><i class="fa-solid fa-notes-medical"></i> Historial Médico</a></li>
+                    <li><a href="seguimientos.html"><i class="fa-solid fa-clipboard-check"></i> Seguimientos Post-Adopción</a></li>
+                    <li><a href="estadistica-clasificacion.html"><i class="fa-solid fa-chart-pie"></i> Estadística y Control Felino</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-wand-magic-sparkles"></i> Experiencia &amp; Trazabilidad</li>
+                    <li><a href="purrfect-match.html"><i class="fa-solid fa-heart-pulse"></i> Purr-fect Match</a></li>
+                    <li><a href="pasaporte-medico.html"><i class="fa-solid fa-qrcode"></i> Pasaporte Digital Médico</a></li>
+                    <li><a href="historial-navegacion.html"><i class="fa-solid fa-clock-rotate-left"></i> Visto Recientemente</a></li>
+                </ul>
+            </li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn"><i class="fa-solid fa-user-circle"></i> Mi Perfil <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content perfil-menu">
+                    <li><a href="perfil.html"><i class="fa-solid fa-id-card"></i> Perfil</a></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    <li><a href="Registro.html"><i class="fa-solid fa-user-plus"></i> Registro</a></li>
+                    <li class="dropdown-divisor"></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></li>
+                </ul>
+            </li>
+            <li class="nav-item"><a href="acercade.html"><i class="fa-solid fa-circle-question"></i> Ayuda</a></li>
+        </ul>
+    </nav>
+
+    <div class="tarjeta-wrap">
+        <main class="tarjeta">
+            <div class="logo-circulo">
+                <img src="img/mascota.png" alt="Logo Mishi">
+            </div>
+            <h1>Crear cuenta</h1>
+            <p class="lema">ADOPTA AMOR</p>
+            <p class="sub">Únete a Mishi y ayuda a un gatito a encontrar hogar.</p>
+
+            <form id="frmRegistro" novalidate>
+                <div class="campo" id="campoNombre">
+                    <input type="text" id="nombre" placeholder="Nombre completo" autocomplete="name">
+                    <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg></span>
+                    <p class="error-campo">Escribe tu nombre.</p>
+                </div>
+
+                <div class="campo" id="campoCorreo">
+                    <input type="email" id="correo" placeholder="Correo electrónico" autocomplete="email">
+                    <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span>
+                    <p class="error-campo">Escribe un correo válido.</p>
+                </div>
+
+                <div class="campo" id="campoTelefono">
+                    <input type="tel" id="telefono" placeholder="Teléfono (opcional)" autocomplete="tel">
+                    <span class="ico"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg></span>
+                </div>
+
+                <div class="campo" id="campoClave">
+                    <input type="password" id="clave" placeholder="Contraseña (mínimo 4 caracteres)" autocomplete="new-password">
+                    <span class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg></span>
+                    <p class="error-campo">La contraseña debe tener al menos 4 caracteres.</p>
+                </div>
+                <div class="fuerza" id="fuerza"><i></i><i></i><i></i><i></i></div>
+                <p class="fuerza-txt" id="fuerzaTxt"></p>
+
+                <div class="opciones">
+                    <label class="check">
+                        <input type="checkbox" id="verClave">
+                        <span class="switch"></span>
+                        <span class="txt"><i class="fa-solid fa-eye-slash" id="iconoOjo"></i><span id="txtOjo">Mostrar contraseña</span></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn" id="btn"><span class="spinner"></span><span id="btnTexto">Registrarme</span></button>
+            </form>
+
+            <div class="separador">o</div>
+
+            <div class="enlaces">
+                <a class="enlace" href="Login.html"><i class="fa-solid fa-right-to-bracket"></i> ¿Ya tienes cuenta? Inicia sesión</a>
+                <a class="enlace volver" href="index.html"><i class="fa-solid fa-arrow-left"></i> Volver al inicio</a>
+            </div>
+        </main>
+    </div>
+
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+        <div class="modal" id="modal">
+            <div class="modal-icono" id="modalIcono"></div>
+            <h2 id="modalTitulo"></h2>
+            <p id="modalTexto"></p>
+            <div class="barra"><i></i></div>
+            <div class="modal-botones" id="modalBotones"></div>
+        </div>
+    </div>
+
+    <script>
+        // @ts-nocheck
+        window.addEventListener('load', function () {
+            function $(id) { return document.getElementById(id); }
+            function on(el, evento, fn) { if (el) el.addEventListener(evento, fn); }   // si falta un elemento, no se rompe nada
+
+            var form = $('frmRegistro');
+            var inNombre = $('nombre');
+            var inCorreo = $('correo');
+            var inTelefono = $('telefono');
+            var inClave = $('clave');
+            var verClave = $('verClave');
+            var btn = $('btn');
+            var btnTexto = $('btnTexto');
+            var overlay = $('overlay');
+            var modal = $('modal');
+            var timer = null;
+
+            var ICONO_OK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>';
+            var ICONO_ERR = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+            function ir(url) { window.location.href = url; }
+
+            on($('navToggle'), 'click', function () { $('navMenu').classList.toggle('abierto'); });
+
+            on(verClave, 'change', function () {
+                var ver = verClave.checked;
+                inClave.type = ver ? 'text' : 'password';
+                $('iconoOjo').className = ver ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+                $('txtOjo').textContent = ver ? 'Ocultar contraseña' : 'Mostrar contraseña';
+            });
+
+            on(inClave, 'input', function () {
+                var v = inClave.value, n = 0;
+                if (v.length >= 4) n = 1;
+                if (v.length >= 6 && /[A-Za-z]/.test(v) && /\d/.test(v)) n = 2;
+                if (v.length >= 8 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v)) n = 3;
+                if (v.length >= 10 && /[^A-Za-z0-9]/.test(v) && n === 3) n = 4;
+                if ($('fuerza')) $('fuerza').className = 'fuerza' + (n ? ' n' + n : '');
+                if ($('fuerzaTxt')) $('fuerzaTxt').textContent = !v ? '' : ['Muy corta', 'Débil', 'Aceptable', 'Buena', 'Excelente'][n];
+                marcar('campoClave', false);
+            });
+
+            function setCargando(si) {
+                btn.disabled = si;
+                btn.classList.toggle('cargando', si);
+                btnTexto.textContent = si ? 'Creando cuenta...' : 'Registrarme';
+            }
+
+            function cerrarModal() {
+                overlay.classList.remove('abierto');
+                clearTimeout(timer);
+                setCargando(false);
+            }
+            on(document, 'keydown', function (e) { if (e.key === 'Escape' && overlay.classList.contains('abierto')) cerrarModal(); });
+
+            function abrirModal(tipo, titulo, texto, botones, conBarra) {
+                modal.className = 'modal ' + tipo;
+                $('modalIcono').innerHTML = tipo === 'ok' ? ICONO_OK : ICONO_ERR;
+                $('modalTitulo').textContent = titulo;
+                $('modalTexto').textContent = texto;
+                modal.querySelector('.barra').style.display = conBarra ? 'block' : 'none';
+
+                var barra = modal.querySelector('.barra i');
+                barra.style.animation = 'none'; void barra.offsetWidth; barra.style.animation = '';
+
+                var cont = $('modalBotones');
+                cont.innerHTML = '';
+                botones.forEach(function (b) {
+                    var el = document.createElement('button');
+                    el.type = 'button';
+                    el.textContent = b.texto;
+                    if (b.principal) el.className = 'principal';
+                    el.addEventListener('click', b.accion);
+                    cont.appendChild(el);
+                });
+
+                overlay.classList.add('abierto');
+                var primero = cont.querySelector('button.principal') || cont.querySelector('button');
+                if (primero) primero.focus();
+            }
+
+            function marcar(idCampo, invalido) {
+                var c = $(idCampo);
+                if (!c) return;
+                c.classList.remove('invalido');
+                if (invalido) { void c.offsetWidth; c.classList.add('invalido'); }
+            }
+            on(inNombre, 'input', function () { marcar('campoNombre', false); });
+            on(inCorreo, 'input', function () { marcar('campoCorreo', false); });
+            function textoDeError(c, status) {
+                var t = '';
+                if (c && c.mensaje) t = c.mensaje;
+                else if (c && c.errors) {
+                    var m = [];
+                    Object.keys(c.errors).forEach(function (k) { m.push([].concat(c.errors[k]).join(' ')); });
+                    t = m.join(' ');
+                }
+                else if (c && c.title) t = c.title;
+                else t = 'Revisa tus datos e inténtalo de nuevo.';
+                return t + ' (error ' + status + ')';
+            }
+
+            on(form, 'submit', function (e) {
+                e.preventDefault();
+
+                var d = {
+                    nombre: inNombre.value.trim(),
+                    correo: inCorreo.value.trim(),
+                    telefono: inTelefono.value.trim(),
+                    clave: inClave.value
+                };
+
+                var nombreMal = !d.nombre;
+                var correoMal = !d.correo || d.correo.indexOf('@') < 1;
+                var claveMal = d.clave.length < 4;
+                marcar('campoNombre', nombreMal);
+                marcar('campoCorreo', correoMal);
+                marcar('campoClave', claveMal);
+                if (nombreMal || correoMal || claveMal) return;
+
+                setCargando(true);
+
+                fetch('/api/usuarios', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(d)
+                })
+                    .then(function (resp) {
+                        return resp.json().catch(function () { return {}; }).then(function (c) {
+                            if (resp.ok) {
+                                abrirModal('ok', '¡Cuenta creada!',
+                                    'Tu cuenta se registró correctamente. Te llevamos a iniciar sesión...',
+                                    [{ texto: 'Iniciar sesión', principal: true, accion: function () { ir('Login.html'); } }], true);
+                                timer = setTimeout(function () { ir('Login.html'); }, 2200);
+                            } else {
+                                console.error('Registro falló:', resp.status, c);
+                                abrirModal('error', 'No se pudo crear la cuenta', textoDeError(c, resp.status),
+                                    [{ texto: 'Cerrar', principal: true, accion: cerrarModal }], false);
+                            }
+                        });
+                    })
+                    .catch(function (err) {
+                        console.error('Registro sin conexión:', err);
+                        abrirModal('error', 'Sin conexión',
+                            'No se pudo conectar con el servidor. Abre esta página desde la dirección de tu proyecto (por ejemplo https://localhost:5001/Registro.html) y verifica que la API esté en ejecución.',
+                            [{ texto: 'Cerrar', principal: true, accion: cerrarModal }], false);
+                    });
+            });
+        });
+    </script>
+</body>
+</html>

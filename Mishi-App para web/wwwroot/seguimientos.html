@@ -1,0 +1,1572 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seguimientos Post-Adopción - Adopta Amor</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+    <style>
+        :root {
+            --pink: #ff4d8d;
+            --accent-pink: #ff4d8d;
+            --soft-pink: #ff9ec4;
+            --purple: #7c3aed;
+            --border: rgba(255,255,255,.22);
+            --card-border: rgba(255,255,255,.22);
+            --ok: #4ade80;
+            --err: #ff6b6b;
+            --warn: #fbbf24;
+            --info: #67e8f9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            width: 100%;
+            padding: 100px 16px 50px;
+            background: linear-gradient(135deg,#7b2cbf,#3c096c,#10002b,#5b1a9c);
+            background-size: 300% 300%;
+            animation: fondo 16s ease infinite;
+            color: #fff;
+            overflow-x: clip;
+        }
+
+        @keyframes fondo {
+            0%,100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255,255,255,.08) 2px,transparent 2px);
+            background-size: 32px 32px;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: .35;
+            pointer-events: none;
+        }
+
+            .orb.a {
+                width: 340px;
+                height: 340px;
+                background: var(--pink);
+                top: -90px;
+                left: -90px;
+            }
+
+            .orb.b {
+                width: 400px;
+                height: 400px;
+                background: #6d28d9;
+                bottom: -130px;
+                right: -110px;
+            }
+
+        .huellas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+            .huellas i {
+                position: absolute;
+                bottom: -60px;
+                color: rgba(255,255,255,.12);
+                animation: subir 22s linear infinite;
+            }
+
+                .huellas i:nth-child(1) {
+                    left: 8%;
+                    font-size: 26px;
+                }
+
+                .huellas i:nth-child(2) {
+                    left: 22%;
+                    font-size: 40px;
+                    animation-delay: -6s;
+                }
+
+                .huellas i:nth-child(3) {
+                    left: 40%;
+                    font-size: 22px;
+                    animation-delay: -12s;
+                }
+
+                .huellas i:nth-child(4) {
+                    left: 60%;
+                    font-size: 36px;
+                    animation-delay: -3s;
+                }
+
+                .huellas i:nth-child(5) {
+                    left: 78%;
+                    font-size: 28px;
+                    animation-delay: -9s;
+                }
+
+                .huellas i:nth-child(6) {
+                    left: 92%;
+                    font-size: 34px;
+                    animation-delay: -15s;
+                }
+
+        @keyframes subir {
+            to {
+                transform: translateY(-115vh) rotate(40deg);
+            }
+        }
+
+        /* MENÚ PRINCIPAL */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background: rgba(16,0,43,.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+        }
+
+        .brand-logo {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .brand-logo i {
+                color: var(--accent-pink);
+                transition: transform .4s;
+            }
+
+            .brand-logo:hover i {
+                transform: rotate(-15deg) scale(1.2);
+            }
+
+        .nav-menu {
+            display: flex;
+            list-style: none !important;
+            gap: 15px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item a {
+            color: rgba(255,255,255,.85);
+            text-decoration: none;
+            font-size: .9rem;
+            padding: 8px 14px;
+            border-radius: 20px;
+            transition: .3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .nav-item a:hover, .nav-item a.active {
+                color: #fff;
+                background: rgba(255,255,255,.18);
+            }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--card-border);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none !important;
+            position: absolute;
+            background: rgba(16,0,43,.95);
+            backdrop-filter: blur(15px);
+            min-width: 245px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.4);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            z-index: 1000;
+            list-style: none !important;
+            padding: 8px 0 !important;
+            margin: 0 !important;
+            top: 100%;
+            left: 0;
+            max-height: calc(100vh - 95px);
+            overflow-y: auto;
+        }
+
+            .dropdown-content li {
+                list-style: none !important;
+            }
+
+                .dropdown-content li a {
+                    color: rgba(255,255,255,.85);
+                    padding: 9px 16px;
+                    text-decoration: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    font-size: .84rem;
+                    transition: .3s;
+                    border-radius: 10px;
+                    margin: 0 6px;
+                }
+
+                    .dropdown-content li a:hover, .dropdown-content li a.active {
+                        background: rgba(255,255,255,.18);
+                        color: #fff;
+                    }
+
+        .dropdown-seccion {
+            padding: 8px 16px 4px;
+            font-size: .7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--soft-pink);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dropdown-divisor {
+            height: 1px;
+            background: rgba(255,255,255,.14);
+            margin: 6px 12px;
+        }
+
+        .dropdown:hover > .dropdown-content {
+            display: block !important;
+            animation: drop .25s ease;
+        }
+
+        @keyframes drop {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* CONTENIDO */
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1520px;
+            margin: 0 auto;
+            min-width: 0;
+        }
+
+        .encabezado {
+            text-align: center;
+            margin-bottom: 26px;
+        }
+
+        .avatar {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 10px 24px rgba(0,0,0,.4);
+        }
+
+            .avatar i {
+                font-size: 2.2rem;
+                color: #10002b;
+            }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(90deg,#fff,var(--soft-pink),#fff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lema {
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: 6px;
+            color: var(--soft-pink);
+            margin: 4px 0 8px;
+        }
+
+        .sub {
+            font-size: .9rem;
+            color: rgba(255,255,255,.75);
+        }
+
+        .rejilla {
+            display: grid;
+            grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+            width: 100%;
+        }
+
+        .tarjeta {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: 28px 26px 24px;
+            border-radius: 28px;
+            background: linear-gradient(160deg,rgba(60,9,108,.9),rgba(16,0,43,.94));
+            box-shadow: 0 30px 60px rgba(0,0,0,.5);
+            border: 1px solid rgba(255,255,255,.15);
+        }
+
+        .panel-lista {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: 24px;
+            border-radius: 28px;
+            border: 1px solid var(--border);
+            background: linear-gradient(160deg,rgba(60,9,108,.7),rgba(16,0,43,.85));
+            box-shadow: 0 20px 45px rgba(0,0,0,.4);
+        }
+
+        .titulo-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+            .titulo-panel h2 {
+                font-size: 1.1rem;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .titulo-panel h2 i {
+                    color: var(--soft-pink);
+                }
+
+        .modo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .72rem;
+            font-weight: 600;
+            padding: 5px 13px;
+            border-radius: 20px;
+            background: rgba(74,222,128,.15);
+            border: 1px solid rgba(74,222,128,.5);
+            color: #b9f7cf;
+        }
+
+            .modo.editando {
+                background: rgba(255,77,141,.18);
+                border-color: rgba(255,77,141,.6);
+                color: var(--soft-pink);
+            }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        /* CAMPOS */
+        .campo {
+            position: relative;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+            .campo label {
+                display: block;
+                font-size: .76rem;
+                font-weight: 600;
+                color: rgba(255,255,255,.8);
+                margin: 0 0 5px 16px;
+            }
+
+                .campo label small {
+                    opacity: .65;
+                    font-weight: 400;
+                }
+
+            .campo input,
+            .campo select,
+            .campo textarea {
+                width: 100%;
+                padding: 0 58px 0 20px;
+                border-radius: 24px;
+                border: 2px solid rgba(255,255,255,.12);
+                background: rgba(255,255,255,.08);
+                color: #fff;
+                font-size: .85rem;
+                font-family: inherit;
+                outline: none;
+                transition: .3s;
+            }
+
+            .campo input,
+            .campo select {
+                height: 50px;
+            }
+
+            .campo textarea {
+                min-height: 92px;
+                padding-top: 13px;
+                resize: vertical;
+            }
+
+            .campo input[type="date"] {
+                color-scheme: dark;
+            }
+
+            .campo select {
+                cursor: pointer;
+                appearance: none;
+            }
+
+                .campo select option {
+                    background: #2a0a52;
+                    color: #fff;
+                    padding: 4px 8px;
+                }
+
+            .campo input::placeholder,
+            .campo textarea::placeholder {
+                color: rgba(255,255,255,.5);
+            }
+
+            .campo input:focus,
+            .campo select:focus,
+            .campo textarea:focus {
+                border-color: var(--pink);
+                background: rgba(255,255,255,.14);
+                box-shadow: 0 0 0 4px rgba(255,77,141,.25);
+            }
+
+            .campo input:disabled {
+                opacity: .6;
+                cursor: not-allowed;
+            }
+
+        .ico {
+            position: absolute;
+            right: 6px;
+            top: 29px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--purple);
+            pointer-events: none;
+        }
+
+        .campo:focus-within .ico {
+            background: linear-gradient(135deg,var(--pink),#b5179e);
+        }
+
+        .ico i {
+            color: #fff;
+        }
+
+        .error-campo {
+            display: none;
+            font-size: .73rem;
+            color: #ffb3b3;
+            margin: 4px 0 0 18px;
+        }
+
+        .campo.invalido input,
+        .campo.invalido select,
+        .campo.invalido textarea {
+            border-color: var(--err);
+        }
+
+        .campo.invalido .error-campo {
+            display: block;
+        }
+
+        .ayuda {
+            display: none;
+            font-size: .72rem;
+            color: #fde68a;
+            margin: 4px 0 0 18px;
+            line-height: 1.4;
+        }
+
+            .ayuda.visible {
+                display: block;
+            }
+
+        .info-vinculo {
+            display: none;
+            margin: -4px 0 14px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,158,196,.35);
+            font-size: .76rem;
+            line-height: 1.48;
+            color: rgba(255,255,255,.88);
+        }
+
+            .info-vinculo.visible {
+                display: block;
+            }
+
+            .info-vinculo strong {
+                color: var(--soft-pink);
+            }
+
+        /* BOTONES CRUD */
+        .botones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn {
+            height: 48px;
+            border: 0;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: .76rem;
+            letter-spacing: 1px;
+            color: #fff;
+            font-family: inherit;
+            transition: .3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-agregar {
+            grid-column: 1/-1;
+            height: 52px;
+            background: linear-gradient(135deg,var(--pink),#b5179e);
+            box-shadow: 0 10px 24px rgba(255,77,141,.45);
+        }
+
+        .btn-mod {
+            background: linear-gradient(135deg,#7c3aed,#5b21b6);
+        }
+
+        .btn-del {
+            background: linear-gradient(135deg,#ef4444,#b91c1c);
+        }
+
+        .btn-lim {
+            grid-column: 1/-1;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.2);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+        }
+
+        .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255,255,255,.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: girar .7s linear infinite;
+        }
+
+        .btn.cargando .spinner {
+            display: block;
+        }
+
+        @keyframes girar {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ESTADÍSTICAS */
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 12px 6px;
+            border-radius: 16px;
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.12);
+            color: #fff;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+            .stat b {
+                display: block;
+                font-size: 1.45rem;
+                color: var(--soft-pink);
+            }
+
+            .stat span {
+                font-size: .71rem;
+                color: rgba(255,255,255,.75);
+            }
+
+            .stat.activo {
+                border-color: var(--pink);
+                background: rgba(255,77,141,.18);
+            }
+
+        /* BÚSQUEDA */
+        .buscador {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+            .buscador input {
+                width: 100%;
+                height: 48px;
+                padding: 0 50px 0 48px;
+                border-radius: 30px;
+                font-size: .9rem;
+                font-family: inherit;
+                color: #fff;
+                outline: none;
+                border: 2px solid rgba(255,255,255,.12);
+                background: rgba(255,255,255,.08);
+            }
+
+                .buscador input::placeholder {
+                    color: rgba(255,255,255,.5);
+                }
+
+                .buscador input:focus {
+                    border-color: var(--pink);
+                }
+
+            .buscador .lupa {
+                position: absolute;
+                left: 18px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--soft-pink);
+            }
+
+            .buscador .x {
+                position: absolute;
+                right: 7px;
+                top: 7px;
+                width: 34px;
+                height: 34px;
+                border: 0;
+                border-radius: 50%;
+                cursor: pointer;
+                background: var(--purple);
+                color: #fff;
+                display: none;
+            }
+
+                .buscador .x.visible {
+                    display: grid;
+                }
+
+        /* FILTROS */
+        .filtros {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chip {
+            border: 1px solid rgba(255,255,255,.2);
+            background: rgba(255,255,255,.07);
+            color: rgba(255,255,255,.85);
+            padding: 7px 14px;
+            border-radius: 22px;
+            font-size: .76rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: .25s;
+        }
+
+            .chip.activo {
+                background: linear-gradient(135deg,var(--pink),#b5179e);
+                border-color: var(--pink);
+                color: #fff;
+            }
+
+        .contador {
+            margin-left: auto;
+            font-size: .78rem;
+            color: rgba(255,255,255,.7);
+        }
+
+            .contador b {
+                color: var(--soft-pink);
+            }
+
+        .herramientas-barra {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .acciones-exportar,
+        .selector-vistas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-exp,
+        .btn-vista {
+            border: 1px solid var(--border);
+            background: rgba(255,255,255,.09);
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: .76rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: .25s;
+        }
+
+            .btn-exp:hover,
+            .btn-vista:hover {
+                transform: translateY(-2px);
+                background: rgba(255,255,255,.17);
+            }
+
+            .btn-exp.wa {
+                border-color: rgba(74,222,128,.55);
+                color: #bbf7d0;
+            }
+
+            .btn-exp.pdf {
+                border-color: rgba(255,158,196,.55);
+                color: var(--soft-pink);
+            }
+
+            .btn-exp.xls {
+                border-color: rgba(103,232,249,.55);
+                color: var(--info);
+            }
+
+            .btn-vista.activo {
+                background: linear-gradient(135deg,var(--purple),var(--pink));
+                border-color: var(--pink);
+                box-shadow: 0 4px 14px rgba(255,77,141,.35);
+            }
+
+        /* FORMATO 1: TABLA */
+        .tabla-wrap {
+            max-height: 600px;
+            overflow: auto;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,.14);
+            background: rgba(0,0,0,.22);
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1080px;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #2a0a52;
+            text-align: left;
+            padding: 13px 14px;
+            font-size: .75rem;
+            color: var(--soft-pink);
+        }
+
+        td {
+            padding: 12px 14px;
+            font-size: .82rem;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            vertical-align: middle;
+        }
+
+        tr.fila {
+            cursor: pointer;
+        }
+
+            tr.fila:hover {
+                background: rgba(255,255,255,.08);
+            }
+
+            tr.fila.sel {
+                background: rgba(255,77,141,.18);
+                box-shadow: inset 4px 0 0 var(--pink);
+            }
+
+        .celda-usuario {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .av {
+            flex: 0 0 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: .8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg,var(--purple),var(--pink));
+        }
+
+        .suave {
+            color: rgba(255,255,255,.8);
+        }
+
+        .nd {
+            color: rgba(255,255,255,.45);
+        }
+
+        .id-num {
+            color: rgba(255,255,255,.6);
+            font-weight: 600;
+        }
+
+        .etq {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: .74rem;
+            font-weight: 600;
+            background: rgba(124,58,237,.25);
+            border: 1px solid rgba(167,139,250,.55);
+            color: #d4c4ff;
+        }
+
+            .etq.ok {
+                background: rgba(74,222,128,.16);
+                border-color: rgba(74,222,128,.55);
+                color: #bbf7d0;
+            }
+
+            .etq.warn {
+                background: rgba(251,191,36,.16);
+                border-color: rgba(251,191,36,.55);
+                color: #fde68a;
+            }
+
+            .etq.info {
+                background: rgba(103,232,249,.16);
+                border-color: rgba(103,232,249,.55);
+                color: #cffafe;
+            }
+
+            .etq.err {
+                background: rgba(255,107,107,.16);
+                border-color: rgba(255,107,107,.55);
+                color: #fecaca;
+            }
+
+        /* FORMATO 2: TARJETAS DE SEGUIMIENTO */
+        .vista-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 14px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .card-med {
+            padding: 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.15);
+            cursor: pointer;
+            transition: .25s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+            .card-med:hover {
+                transform: translateY(-3px);
+                background: rgba(255,255,255,.11);
+                border-color: var(--soft-pink);
+            }
+
+            .card-med.sel {
+                background: rgba(255,77,141,.18);
+                border-color: var(--pink);
+                box-shadow: 0 8px 22px rgba(255,77,141,.25);
+            }
+
+        .card-med-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-med-desc {
+            font-size: .79rem;
+            color: rgba(255,255,255,.85);
+            line-height: 1.55;
+            background: rgba(0,0,0,.22);
+            padding: 10px 12px;
+            border-radius: 12px;
+        }
+
+        .card-med-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: .74rem;
+            color: rgba(255,255,255,.72);
+            margin-top: auto;
+        }
+
+        /* FORMATO 3: PANEL ESTADÍSTICO */
+        .vista-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .bloque-stat {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.14);
+        }
+
+            .bloque-stat h3 {
+                font-size: .92rem;
+                color: var(--soft-pink);
+                margin-bottom: 12px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+        .barra-item {
+            margin-bottom: 11px;
+        }
+
+        .barra-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: .78rem;
+            margin-bottom: 4px;
+        }
+
+        .barra-pista {
+            width: 100%;
+            height: 9px;
+            border-radius: 10px;
+            background: rgba(255,255,255,.1);
+            overflow: hidden;
+        }
+
+        .barra-relleno {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--purple), var(--pink));
+            transition: width .4s ease;
+        }
+
+        .oculto {
+            display: none !important;
+        }
+
+        .vacio {
+            text-align: center;
+            padding: 38px 16px;
+        }
+
+            .vacio i {
+                font-size: 2.6rem;
+                color: var(--soft-pink);
+                margin-bottom: 10px;
+            }
+
+            .vacio h3 {
+                font-size: 1.05rem;
+                margin-bottom: 4px;
+            }
+
+            .vacio p {
+                font-size: .82rem;
+                color: rgba(255,255,255,.72);
+                margin-bottom: 12px;
+            }
+
+        /* VENTANA MODAL */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: none;
+            place-items: center;
+            padding: 20px;
+            background: rgba(10,0,30,.7);
+            backdrop-filter: blur(7px);
+        }
+
+            .overlay.abierto {
+                display: grid;
+            }
+
+        .modal {
+            width: 100%;
+            max-width: 390px;
+            padding: 36px 28px 26px;
+            text-align: center;
+            border-radius: 28px;
+            background: linear-gradient(160deg,#4a1a85,#1d0540);
+            border: 1px solid var(--border);
+            box-shadow: 0 30px 70px rgba(0,0,0,.65);
+        }
+
+        .modal-icono {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+        }
+
+        .modal.ok .modal-icono {
+            background: rgba(74,222,128,.15);
+            color: var(--ok);
+        }
+
+        .modal.error .modal-icono {
+            background: rgba(255,107,107,.15);
+            color: var(--err);
+        }
+
+        .modal.warn .modal-icono {
+            background: rgba(251,191,36,.15);
+            color: var(--warn);
+        }
+
+        .modal.info .modal-icono {
+            background: rgba(103,232,249,.15);
+            color: var(--info);
+        }
+
+        .modal-icono i {
+            font-size: 2.2rem;
+        }
+
+        .modal h3 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            font-size: .86rem;
+            color: rgba(255,255,255,.82);
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        .modal-botones {
+            display: flex;
+            gap: 10px;
+        }
+
+            .modal-botones button {
+                flex: 1;
+                min-height: 46px;
+                border-radius: 24px;
+                border: 1px solid var(--border);
+                cursor: pointer;
+                background: rgba(255,255,255,.1);
+                color: #fff;
+                font-weight: 700;
+                font-size: .78rem;
+                font-family: inherit;
+            }
+
+                .modal-botones button.principal {
+                    background: linear-gradient(135deg,var(--pink),#b5179e);
+                    border-color: var(--pink);
+                }
+
+                .modal-botones button.peligro {
+                    background: linear-gradient(135deg,#ef4444,#b91c1c);
+                    border-color: #ef4444;
+                }
+
+        @media (max-width:1050px) {
+            .rejilla {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width:860px) {
+            .navbar {
+                padding: 0 16px;
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 75px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                gap: 4px;
+                padding: 12px 16px 16px;
+                background: rgba(16,0,43,.97);
+                max-height: calc(100vh - 75px);
+                overflow-y: auto;
+            }
+
+                .nav-menu.abierto {
+                    display: flex;
+                }
+
+            .dropdown-content {
+                display: block !important;
+                position: static;
+                background: transparent;
+                border: 0;
+                padding-left: 14px !important;
+                max-height: none;
+            }
+        }
+
+        @media (max-width:560px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .resumen {
+                grid-template-columns: repeat(2,1fr);
+            }
+
+            .contador {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .modal-botones {
+                flex-direction: column;
+            }
+
+            .tarjeta {
+                padding: 22px 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+
+    <div class="huellas">
+        <i class="fa-solid fa-paw"></i>
+        <i class="fa-solid fa-paw"></i>
+        <i class="fa-solid fa-paw"></i>
+        <i class="fa-solid fa-paw"></i>
+        <i class="fa-solid fa-paw"></i>
+        <i class="fa-solid fa-paw"></i>
+    </div>
+
+    <!-- MISMO MENÚ -->
+    <nav class="navbar">
+        <a href="index.html" class="brand-logo"><i class="fa-solid fa-cat"></i> ADOPTA AMOR</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item"><a href="index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li class="nav-item"><a href="gatos.html"><i class="fa-solid fa-paw"></i> Catálogo</a></li>
+            <li class="nav-item"><a href="adopcion.html"><i class="fa-solid fa-heart-circle-check"></i> Adopciones</a></li>
+            <li class="nav-item"><a href="ubicacion.html"><i class="fa-solid fa-location-dot"></i> Ubicación</a></li>
+            <li class="nav-item"><a href="detalles.html"><i class="fa-solid fa-circle-info"></i> Información</a></li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn active"><i class="fa-solid fa-sliders"></i> Gestión <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content">
+                    <li class="dropdown-seccion"><i class="fa-solid fa-layer-group"></i> Básicos (CRUD)</li>
+                    <li><a href="Adopcion.html"><i class="fa-solid fa-heart"></i> Adopción</a></li>
+                    <li><a href="gestion-gatos.html"><i class="fa-solid fa-cat"></i> Gestión Gatos</a></li>
+                    <li><a href="donaciones.html"><i class="fa-solid fa-hand-holding-heart"></i> Donaciones</a></li>
+                    <li><a href="gestion-usuarios.html"><i class="fa-solid fa-users"></i> Gestión Usuarios</a></li>
+                    <li><a href="gestion-solicitudes.html"><i class="fa-solid fa-clipboard-list"></i> Gestión Solicitudes</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-code-branch"></i> Intermedios (CRUD)</li>
+                    <li><a href="gestion-Adopciones.html"><i class="fa-solid fa-house-chimney-heart"></i> Gestión Adopciones</a></li>
+                    <li><a href="gestion-reportes.html"><i class="fa-solid fa-map-location-dot"></i> Gestión Reportes</a></li>
+                    <li><a href="gestion-vacunas.html"><i class="fa-solid fa-syringe"></i> Gestión Vacunas</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-microchip"></i> Avanzados</li>
+                    <li><a href="gestion-historiales.html"><i class="fa-solid fa-notes-medical"></i> Historial Médico</a></li>
+                    <li><a href="seguimientos.html" class="active"><i class="fa-solid fa-clipboard-check"></i> Seguimientos Post-Adopción</a></li>
+                    <li><a href="estadistica-clasificacion.html"><i class="fa-solid fa-chart-pie"></i> Estadística y Control Felino</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-wand-magic-sparkles"></i> Experiencia &amp; Trazabilidad</li>
+                    <li><a href="purrfect-match.html"><i class="fa-solid fa-heart-pulse"></i> Purr-fect Match</a></li>
+                    <li><a href="pasaporte-medico.html"><i class="fa-solid fa-qrcode"></i> Pasaporte Digital Médico</a></li>
+                    <li><a href="historial-navegacion.html"><i class="fa-solid fa-clock-rotate-left"></i> Visto Recientemente</a></li>
+                </ul>
+            </li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn"><i class="fa-solid fa-user-circle"></i> Mi Perfil <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content perfil-menu">
+                    <li><a href="perfil.html"><i class="fa-solid fa-id-card"></i> Perfil</a></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    <li><a href="Registro.html"><i class="fa-solid fa-user-plus"></i> Registro</a></li>
+                    <li class="dropdown-divisor"></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></li>
+                </ul>
+            </li>
+            <li class="nav-item"><a href="acercade.html"><i class="fa-solid fa-circle-question"></i> Ayuda</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <div class="encabezado">
+            <div class="avatar"><i class="fa-solid fa-clipboard-check"></i></div>
+            <h1>Seguimientos post-adopción</h1>
+            <div class="lema">ADOPTA AMOR</div>
+            <p class="sub">Registra, filtra y analiza el seguimiento de adopciones vinculando Seguimientos, Adopciones, Usuarios y Gatos.</p>
+        </div>
+
+        <div class="rejilla">
+            <section class="tarjeta">
+                <div class="titulo-panel">
+                    <h2><i class="fa-solid fa-clipboard-list"></i> Ficha de seguimiento</h2>
+                    <span class="modo" id="badgeModo">
+                        <span class="dot"></span>
+                        <span id="txtModo">Nuevo registro</span>
+                    </span>
+                </div>
+
+                <form id="formSeguimiento" autocomplete="off" novalidate>
+
+                    <div class="campo">
+                        <label for="txtId">ID Seguimiento (tabla Seguimientos)</label>
+                        <input type="text" id="txtId" placeholder="Automático" disabled>
+                        <div class="ico"><i class="fa-solid fa-hashtag"></i></div>
+                    </div>
+
+                    <div class="campo" id="grpAdopcion">
+                        <label for="selAdopcion">Adopción (tabla Adopciones)</label>
+                        <select id="selAdopcion" required>
+                            <option value="">Cargando adopciones...</option>
+                        </select>
+                        <div class="ico"><i class="fa-solid fa-heart"></i></div>
+                        <div class="ayuda" id="ayudaAdopcion"></div>
+                        <div class="error-campo">Selecciona una adopción válida.</div>
+                    </div>
+
+                    <div class="info-vinculo" id="infoVinculo">
+                        <div><strong>Gato (Adopciones / Gatos):</strong> <span id="lblGatoVinculado">-</span></div>
+                        <div><strong>Adoptante (Adopciones):</strong> <span id="lblAdoptanteVinculado">-</span></div>
+                        <div><strong>Ficha Gatos (dbo.Gatos):</strong> <span id="lblFichaGato">-</span></div>
+                    </div>
+
+                    <div class="campo" id="grpUsuario">
+                        <label for="selUsuario">Usuario responsable (tabla Usuarios)</label>
+                        <select id="selUsuario" required>
+                            <option value="">Cargando usuarios...</option>
+                        </select>
+                        <div class="ico"><i class="fa-solid fa-user-check"></i></div>
+                        <div class="ayuda" id="ayudaUsuario"></div>
+                        <div class="error-campo">Selecciona un usuario responsable.</div>
+                    </div>
+
+                    <div class="campo" id="grpFecha">
+                        <label for="txtFecha">Fecha de seguimiento</label>
+                        <input type="date" id="txtFecha" min="2000-01-01" required>
+                        <div class="ico"><i class="fa-solid fa-calendar-days"></i></div>
+                        <div class="error-campo" id="errFecha">Selecciona una fecha válida (no futura).</div>
+                    </div>
+
+                    <div class="campo" id="grpTipo">
+                        <label for="selTipo">Tipo de seguimiento</label>
+                        <select id="selTipo" required>
+                            <option value="">Selecciona el tipo</option>
+                            <option value="Llamada">Llamada</option>
+                            <option value="Visita">Visita</option>
+                            <option value="Control veterinario">Control veterinario</option>
+                        </select>
+                        <div class="ico"><i class="fa-solid fa-phone"></i></div>
+                        <div class="error-campo">Selecciona un tipo de seguimiento.</div>
+                    </div>
+
+                    <div class="campo" id="grpEstado">
+                        <label for="selEstado">Estado del gato</label>
+                        <select id="selEstado" required>
+                            <option value="">Selecciona el estado</option>
+                            <option value="Excelente">Excelente</option>
+                            <option value="Regular">Regular</option>
+                            <option value="Requiere atención">Requiere atención</option>
+                        </select>
+                        <div class="ico"><i class="fa-solid fa-heart-pulse"></i></div>
+                        <div class="error-campo">Selecciona el estado del gato.</div>
+                    </div>
+
+                    <div class="campo" id="grpObservaciones">
+                        <label for="txtObservaciones">Observaciones <small>(opcional)</small></label>
+                        <textarea id="txtObservaciones" maxlength="500" placeholder="Describe adaptación, alimentación, conducta o controles..."></textarea>
+                        <div class="ico"><i class="fa-solid fa-comment"></i></div>
+                        <div class="error-campo">Máximo 500 caracteres.</div>
+                    </div>
+
+                    <div class="botones">
+                        <button type="submit" class="btn btn-agregar" id="btnAgregar">
+                            <span class="spinner"></span>
+                            <i class="fa-solid fa-plus"></i> AGREGAR
+                        </button>
+
+                        <button type="button" class="btn btn-mod" id="btnModificar" disabled>
+                            <i class="fa-solid fa-pen"></i> MODIFICAR
+                        </button>
+
+                        <button type="button" class="btn btn-del" id="btnEliminar" disabled>
+                            <i class="fa-solid fa-trash-can"></i> ELIMINAR
+                        </button>
+
+                        <button type="button" class="btn btn-lim" id="btnLimpiar">
+                            <i class="fa-solid fa-broom"></i> LIMPIAR
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel-lista">
+                <div class="titulo-panel">
+                    <h2><i class="fa-solid fa-list-check"></i> Control y estadística de seguimientos</h2>
+                </div>
+
+                <div class="resumen">
+                    <button type="button" class="stat activo" data-filtro="todos">
+                        <b id="statTotal">0</b>
+                        <span>Total seguimientos</span>
+                    </button>
+
+                    <button type="button" class="stat" data-filtro="excelente">
+                        <b id="statExcelente">0</b>
+                        <span>Excelente</span>
+                    </button>
+
+                    <button type="button" class="stat" data-filtro="atencion">
+                        <b id="statAtencion">0</b>
+                        <span>Atención / Regular</span>
+                    </button>
+
+                    <button type="button" class="stat" data-filtro="visita">
+                        <b id="statVisitas">0</b>
+                        <span>Visitas / Control</span>
+                    </button>
+                </div>
+
+                <div class="buscador">
+                    <i class="fa-solid fa-magnifying-glass lupa"></i>
+                    <input type="text" id="txtBuscar"
+                           placeholder="Buscar por gato, ficha Gatos, adoptante, responsable, tipo, estado o fecha..."
+                           autocomplete="off">
+                    <button type="button" class="x" id="btnBorrarBusqueda" aria-label="Borrar búsqueda">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="filtros">
+                    <button type="button" class="chip activo" data-filtro="todos">
+                        <i class="fa-solid fa-clipboard-list"></i> Todos
+                    </button>
+
+                    <button type="button" class="chip" data-filtro="excelente">
+                        <i class="fa-solid fa-circle-check"></i> Excelente
+                    </button>
+
+                    <button type="button" class="chip" data-filtro="regular">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Regular
+                    </button>
+
+                    <button type="button" class="chip" data-filtro="requiere">
+                        <i class="fa-solid fa-kit-medical"></i> Requiere atención
+                    </button>
+
+                    <button type="button" class="chip" data-filtro="llamada">
+                        <i class="fa-solid fa-phone"></i> Llamada
+                    </button>
+
+                    <button type="button" class="chip" data-filtro="visita">
+                        <i class="fa-solid fa-house-user"></i> Visita
+                    </button>
+
+                    <button type="button" class="chip" data-filtro="veterinario">
+                        <i class="fa-solid fa-stethoscope"></i> Control veterinario
+                    </button>
+
+                    <span class="contador">Mostrando <b id="lblCantMostrada">0</b></span>
+                </div>
+
+                <div class="herramientas-barra">
+                    <div class="acciones-exportar">
+                        <button type="button" class="btn-exp wa" id="btnExportWhatsApp">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                        </button>
+                        <button type="button" class="btn-exp pdf" id="btnExportPDF">
+                            <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+                        </button>
+                        <button type="button" class="btn-exp xls" id="btnExportExcel">
+                            <i class="fa-solid fa-file-excel"></i> Exportar Excel
+                        </button>
+                    </div>
+
+                    <div class="selector-vistas" role="group" aria-label="Cambiar formato de vista">
+                        <button type="button" class="btn-vista activo" data-vista="tabla">
+                            <i class="fa-solid fa-table-list"></i> Tabla
+                        </button>
+                        <button type="button" class="btn-vista" data-vista="tarjetas">
+                            <i class="fa-solid fa-grip"></i> Tarjetas
+                        </button>
+                        <button type="button" class="btn-vista" data-vista="estadisticas">
+                            <i class="fa-solid fa-chart-pie"></i> Estadísticas
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tabla-wrap" id="vistaTabla">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Gato</th>
+                                <th>Ficha Gatos</th>
+                                <th>Adoptante</th>
+                                <th>Responsable</th>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Estado</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodySeguimientos"></tbody>
+                    </table>
+                </div>
+                <div class="vista-cards oculto" id="vistaTarjetas"></div>
+                <div class="vista-stats oculto" id="vistaEstadisticas"></div>
+            </section>
+        </div>
+    </main>
+
+    <div class="overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+        <div class="modal ok" id="modalCaja">
+            <div class="modal-icono">
+                <i class="fa-solid fa-circle-check" id="modalIcono"></i>
+            </div>
+            <h3 id="modalTitulo"></h3>
+            <p id="modalMensaje"></p>
+            <div class="modal-botones" id="modalBotones"></div>
+        </div>
+    </div>
+
+    <script src="seguimientos.js"></script>
+    <script src="mishi-historial.js"></script>
+</body>
+</html>

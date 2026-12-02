@@ -1,0 +1,872 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mi Perfil - Adopta Amor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink: #ff4d8d;
+            --accent-pink: #ff4d8d;
+            --soft-pink: #ff9ec4;
+            --purple: #7c3aed;
+            --card-border: rgba(255,255,255,.22);
+            --ok: #4ade80;
+            --err: #ff6b6b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins',sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 100px 16px 30px;
+            background: linear-gradient(135deg,#7b2cbf,#3c096c,#10002b,#5b1a9c);
+            background-size: 300% 300%;
+            animation: fondo 16s ease infinite;
+            color: #fff;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes fondo {
+            0%,100% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255,255,255,.08) 2px,transparent 2px);
+            background-size: 32px 32px;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: .38;
+            pointer-events: none;
+            animation: flotar 9s ease-in-out infinite;
+        }
+
+            .orb.a {
+                width: 340px;
+                height: 340px;
+                background: var(--pink);
+                top: -90px;
+                left: -90px;
+            }
+
+            .orb.b {
+                width: 400px;
+                height: 400px;
+                background: #6d28d9;
+                bottom: -130px;
+                right: -110px;
+                animation-delay: -4s;
+            }
+
+        @keyframes flotar {
+            50% {
+                transform: translate(30px,25px)
+            }
+        }
+
+        .huellas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+            .huellas i {
+                position: absolute;
+                bottom: -60px;
+                color: rgba(255,255,255,.12);
+                font-size: 28px;
+                animation: subir linear infinite;
+            }
+
+                .huellas i:nth-child(1) {
+                    left: 8%;
+                    font-size: 26px;
+                    animation-duration: 18s
+                }
+
+                .huellas i:nth-child(2) {
+                    left: 22%;
+                    font-size: 40px;
+                    animation-duration: 24s;
+                    animation-delay: -6s
+                }
+
+                .huellas i:nth-child(3) {
+                    left: 40%;
+                    font-size: 22px;
+                    animation-duration: 20s;
+                    animation-delay: -12s
+                }
+
+                .huellas i:nth-child(4) {
+                    left: 60%;
+                    font-size: 36px;
+                    animation-duration: 26s;
+                    animation-delay: -3s
+                }
+
+                .huellas i:nth-child(5) {
+                    left: 78%;
+                    font-size: 28px;
+                    animation-duration: 19s;
+                    animation-delay: -9s
+                }
+
+                .huellas i:nth-child(6) {
+                    left: 92%;
+                    font-size: 34px;
+                    animation-duration: 23s;
+                    animation-delay: -15s
+                }
+
+        @keyframes subir {
+            from {
+                transform: translateY(0) rotate(0)
+            }
+
+            to {
+                transform: translateY(-115vh) rotate(40deg)
+            }
+        }
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 75px;
+            background: rgba(16,0,43,.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 1000;
+        }
+
+        .brand-logo {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .brand-logo i {
+                color: var(--accent-pink);
+                transition: transform .4s;
+            }
+
+            .brand-logo:hover i {
+                transform: rotate(-15deg) scale(1.2);
+            }
+
+        .nav-menu {
+            display: flex;
+            list-style: none !important;
+            gap: 15px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item a {
+            color: rgba(255,255,255,.85);
+            text-decoration: none;
+            font-size: .9rem;
+            padding: 8px 14px;
+            border-radius: 20px;
+            transition: .3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .nav-item a:hover, .nav-item a.active {
+                color: #fff;
+                background: rgba(255,255,255,.18);
+            }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--card-border);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none !important;
+            position: absolute;
+            background: rgba(16,0,43,.95);
+            backdrop-filter: blur(15px);
+            min-width: 210px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.4);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            z-index: 1000;
+            list-style: none !important;
+            padding: 8px 0 !important;
+            margin: 0 !important;
+            top: 100%;
+            left: 0;
+        }
+
+            .dropdown-content li {
+                list-style: none !important;
+            }
+
+                .dropdown-content li a {
+                    color: rgba(255,255,255,.85);
+                    padding: 10px 16px;
+                    text-decoration: none;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    font-size: .85rem;
+                    transition: .3s;
+                    border-radius: 10px;
+                    margin: 0 6px;
+                }
+
+                    .dropdown-content li a:hover, .dropdown-content li a.active {
+                        background: rgba(255,255,255,.18);
+                        color: #fff;
+                    }
+
+        .dropdown:hover > .dropdown-content {
+            display: block !important;
+            animation: drop .25s ease;
+        }
+
+        @keyframes drop {
+            from {
+                opacity: 0;
+                transform: translateY(-6px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @media (max-width:860px) {
+            .navbar {
+                padding: 0 18px;
+            }
+
+            .nav-toggle {
+                display: block;
+            }
+
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 75px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                gap: 4px;
+                padding: 14px 18px;
+                background: rgba(16,0,43,.97);
+                border-bottom: 1px solid var(--card-border);
+            }
+
+                .nav-menu.abierto {
+                    display: flex;
+                }
+
+            .dropdown-content {
+                position: static;
+                display: block !important;
+                box-shadow: none;
+                border: 0;
+                background: transparent;
+            }
+        }
+        .tarjeta-wrap {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            animation: entrar .8s cubic-bezier(.2,.8,.2,1) both;
+        }
+
+        @keyframes entrar {
+            from {
+                opacity: 0;
+                transform: translateY(32px) scale(.96)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .tarjeta-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 30px;
+            z-index: -1;
+            background: conic-gradient(from var(--ang,0deg),transparent 0 60%,var(--pink),#b57bff,transparent 95%);
+            animation: borde 5s linear infinite;
+            opacity: .9;
+        }
+
+        @property --ang {
+            syntax: '<angle>';
+            inherits: false;
+            initial-value: 0deg;
+        }
+
+        @keyframes borde {
+            to {
+                --ang: 360deg
+            }
+        }
+
+        .tarjeta {
+            padding: 34px 34px 26px;
+            text-align: center;
+            border-radius: 28px;
+            background: linear-gradient(160deg,rgba(60,9,108,.88),rgba(16,0,43,.92));
+            backdrop-filter: blur(18px);
+            box-shadow: 0 30px 60px rgba(0,0,0,.5);
+        }
+
+        .avatar {
+            position: relative;
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 10px 24px rgba(0,0,0,.35);
+            cursor: pointer;
+        }
+
+            .avatar i {
+                font-size: 2.6rem;
+                color: var(--pink);
+            }
+
+            .avatar.ronronea {
+                animation: ronronea .6s ease;
+            }
+
+        @keyframes ronronea {
+            20% {
+                transform: rotate(-8deg) scale(1.08)
+            }
+
+            50% {
+                transform: rotate(8deg) scale(1.08)
+            }
+
+            80% {
+                transform: rotate(-4deg)
+            }
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        .sub {
+            font-size: .85rem;
+            color: rgba(255,255,255,.7);
+            margin: 4px 0 12px;
+        }
+
+        .rol {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: .75rem;
+            background: rgba(255,255,255,.14);
+            margin-bottom: 10px;
+        }
+
+            .rol:empty {
+                display: none;
+            }
+
+        .estado {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .78rem;
+            padding: 5px 14px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.1);
+            margin-bottom: 18px;
+        }
+
+            .estado::before {
+                content: '';
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: var(--soft-pink);
+            }
+
+            .estado.listo::before {
+                background: var(--ok);
+            }
+
+            .estado.nuevo::before {
+                background: var(--err);
+            }
+
+        .campo {
+            position: relative;
+            text-align: left;
+            margin-bottom: 14px;
+        }
+
+            .campo label {
+                display: block;
+                font-size: .8rem;
+                margin: 0 0 5px 6px;
+                color: rgba(255,255,255,.8);
+            }
+
+            .campo .caja {
+                position: relative;
+            }
+
+                .campo .caja > i {
+                    position: absolute;
+                    left: 16px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    color: var(--soft-pink);
+                    font-size: .9rem;
+                }
+
+            .campo input {
+                width: 100%;
+                padding: 13px 16px 13px 44px;
+                border-radius: 16px;
+                border: 1px solid var(--card-border);
+                background: rgba(255,255,255,.08);
+                color: #fff;
+                font-size: .92rem;
+                outline: none;
+                transition: .25s;
+            }
+
+                .campo input::placeholder {
+                    color: rgba(255,255,255,.4);
+                }
+
+                .campo input:focus {
+                    border-color: var(--pink);
+                    background: rgba(255,255,255,.14);
+                    box-shadow: 0 0 0 4px rgba(255,77,141,.2);
+                }
+
+            .campo.invalido input {
+                border-color: var(--err);
+                animation: sacudir .4s;
+            }
+
+        @keyframes sacudir {
+            25% {
+                transform: translateX(-6px)
+            }
+
+            75% {
+                transform: translateX(6px)
+            }
+        }
+
+        .ayuda {
+            font-size: .72rem;
+            color: rgba(255,255,255,.55);
+            margin: 4px 0 0 6px;
+        }
+
+        .campo.invalido .ayuda {
+            color: #ffb3b3;
+        }
+
+        .ver {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .8rem;
+            margin: 2px 0 16px 6px;
+            cursor: pointer;
+            color: rgba(255,255,255,.8);
+            text-align: left;
+        }
+
+            .ver input {
+                display: none;
+            }
+
+        .btn-guardar {
+            width: 100%;
+            padding: 14px;
+            border: 0;
+            border-radius: 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            background: linear-gradient(135deg,var(--pink),var(--purple));
+            box-shadow: 0 10px 24px rgba(255,77,141,.4);
+            transition: .25s;
+        }
+
+            .btn-guardar:hover:not(:disabled) {
+                transform: translateY(-2px);
+            }
+
+            .btn-guardar:disabled {
+                opacity: .7;
+                cursor: not-allowed;
+            }
+
+            .btn-guardar.cargando #btnTexto::after {
+                content: '';
+                display: inline-block;
+                width: 14px;
+                height: 14px;
+                margin-left: 10px;
+                vertical-align: -2px;
+                border: 2px solid #fff;
+                border-top-color: transparent;
+                border-radius: 50%;
+                animation: giro .7s linear infinite;
+            }
+
+        @keyframes giro {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .pie {
+            margin-top: 16px;
+        }
+
+        .btn-salir {
+            background: none;
+            border: 0;
+            color: rgba(255,255,255,.75);
+            font-size: .85rem;
+            cursor: pointer;
+        }
+
+            .btn-salir:hover {
+                color: #fff;
+            }
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: none;
+            place-items: center;
+            padding: 16px;
+            background: rgba(10,0,30,.65);
+            backdrop-filter: blur(6px);
+        }
+
+            .overlay.abierto {
+                display: grid;
+            }
+
+        .modal {
+            width: 100%;
+            max-width: 380px;
+            padding: 30px;
+            border-radius: 24px;
+            text-align: center;
+            background: linear-gradient(160deg,#3c096c,#10002b);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 30px 60px rgba(0,0,0,.6);
+            animation: entrar .35s ease both;
+        }
+
+            .modal .icono {
+                width: 60px;
+                height: 60px;
+                margin: 0 auto 14px;
+                border-radius: 50%;
+                display: grid;
+                place-items: center;
+            }
+
+            .modal.ok .icono {
+                background: rgba(74,222,128,.18);
+            }
+
+            .modal.error .icono {
+                background: rgba(255,107,107,.18);
+            }
+
+            .modal svg {
+                width: 30px;
+                height: 30px;
+                fill: none;
+                stroke-width: 3;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+
+            .modal.ok svg {
+                stroke: var(--ok);
+            }
+
+            .modal.error svg {
+                stroke: var(--err);
+            }
+
+            .modal h2 {
+                font-size: 1.2rem;
+                margin-bottom: 6px;
+            }
+
+            .modal p {
+                font-size: .88rem;
+                color: rgba(255,255,255,.75);
+                margin-bottom: 18px;
+            }
+
+            .modal .barra {
+                display: none;
+                height: 4px;
+                background: rgba(255,255,255,.15);
+                border-radius: 4px;
+                overflow: hidden;
+                margin-bottom: 14px;
+            }
+
+                .modal .barra i {
+                    display: block;
+                    height: 100%;
+                    background: var(--pink);
+                    animation: llenar 3s linear forwards;
+                }
+
+        @keyframes llenar {
+            from {
+                width: 0
+            }
+
+            to {
+                width: 100%
+            }
+        }
+
+        .modal .botones {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+            .modal .botones button {
+                flex: 1;
+                padding: 11px;
+                border-radius: 14px;
+                border: 1px solid var(--card-border);
+                background: rgba(255,255,255,.08);
+                color: #fff;
+                font-weight: 600;
+                cursor: pointer;
+            }
+
+                .modal .botones button.principal {
+                    background: linear-gradient(135deg,var(--pink),var(--purple));
+                    border: 0;
+                }
+
+        @media (prefers-reduced-motion:reduce) {
+            *, *::before {
+                animation: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="huellas">
+        <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+        <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+    </div>
+    <nav class="navbar">
+        <a href="index.html" class="brand-logo"><i class="fa-solid fa-cat"></i> ADOPTA AMOR</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item"><a href="index.html" class="active"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li class="nav-item"><a href="gatos.html"><i class="fa-solid fa-paw"></i> Catálogo</a></li>
+            <li class="nav-item"><a href="adopcion.html"><i class="fa-solid fa-heart-circle-check"></i> Adopciones</a></li>
+            <li class="nav-item"><a href="ubicacion.html"><i class="fa-solid fa-location-dot"></i> Ubicación</a></li>
+            <li class="nav-item"><a href="detalles.html"><i class="fa-solid fa-circle-info"></i> Información</a></li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn"><i class="fa-solid fa-sliders"></i> Gestión <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content">
+                    <li class="dropdown-seccion"><i class="fa-solid fa-layer-group"></i> Básicos (CRUD)</li>
+                    <li><a href="Adopcion.html"><i class="fa-solid fa-heart"></i> Adopción</a></li>
+                    <li><a href="gestion-gatos.html"><i class="fa-solid fa-cat"></i> Gestión Gatos</a></li>
+                    <li><a href="donaciones.html"><i class="fa-solid fa-hand-holding-heart"></i> Donaciones</a></li>
+                    <li><a href="gestion-usuarios.html"><i class="fa-solid fa-users"></i> Gestión Usuarios</a></li>
+                    <li><a href="gestion-solicitudes.html"><i class="fa-solid fa-clipboard-list"></i> Gestión Solicitudes</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-code-branch"></i> Intermedios (CRUD)</li>
+                    <li><a href="gestion-Adopciones.html"><i class="fa-solid fa-house-chimney-heart"></i> Gestión Adopciones</a></li>
+                    <li><a href="gestion-reportes.html"><i class="fa-solid fa-map-location-dot"></i> Gestión Reportes</a></li>
+                    <li><a href="gestion-vacunas.html"><i class="fa-solid fa-syringe"></i> Gestión Vacunas</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-microchip"></i> Avanzados</li>
+                    <li><a href="gestion-historiales.html"><i class="fa-solid fa-notes-medical"></i> Historial Médico</a></li>
+                    <li><a href="seguimientos.html"><i class="fa-solid fa-clipboard-check"></i> Seguimientos Post-Adopción</a></li>
+                    <li><a href="estadistica-clasificacion.html"><i class="fa-solid fa-chart-pie"></i> Estadística y Control Felino</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-wand-magic-sparkles"></i> Experiencia &amp; Trazabilidad</li>
+                    <li><a href="purrfect-match.html"><i class="fa-solid fa-heart-pulse"></i> Purr-fect Match</a></li>
+                    <li><a href="pasaporte-medico.html"><i class="fa-solid fa-qrcode"></i> Pasaporte Digital Médico</a></li>
+                    <li><a href="historial-navegacion.html"><i class="fa-solid fa-clock-rotate-left"></i> Visto Recientemente</a></li>
+                </ul>
+            </li>
+            <li class="nav-item dropdown">
+                <a href="#" class="dropbtn"><i class="fa-solid fa-user-circle"></i> Mi Perfil <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <ul class="dropdown-content perfil-menu">
+                    <li><a href="perfil.html"><i class="fa-solid fa-id-card"></i> Perfil</a></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
+                    <li><a href="Registro.html"><i class="fa-solid fa-user-plus"></i> Registro</a></li>
+                    <li class="dropdown-divisor"></li>
+                    <li><a href="Login.html"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></li>
+                </ul>
+            </li>
+            <li class="nav-item"><a href="acercade.html"><i class="fa-solid fa-circle-question"></i> Ayuda</a></li>
+        </ul>
+    </nav>
+
+    <div class="tarjeta-wrap">
+        <div class="tarjeta">
+            <div class="avatar" id="avatar" title="Acaríciame"><i class="fa-solid fa-cat"></i></div>
+            <h1 id="titulo">Mi perfil</h1>
+            <p class="sub">Actualiza tus datos de cuenta</p>
+            <span class="rol" id="rol"></span><br>
+            <div class="estado" id="estado"><span id="estadoTxt">Cargando perfil...</span></div>
+
+            <form id="frmPerfil" novalidate>
+                <input type="hidden" id="perfilId">
+
+                <div class="campo" id="campoNombre">
+                    <label for="perfilNombre">Nombre</label>
+                    <div class="caja">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="perfilNombre" placeholder="Tu nombre" autocomplete="name" maxlength="100">
+                    </div>
+                </div>
+
+                <div class="campo" id="campoCorreo">
+                    <label for="perfilCorreo">Correo</label>
+                    <div class="caja">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="perfilCorreo" placeholder="correo@ejemplo.com" autocomplete="email" maxlength="150">
+                    </div>
+                </div>
+
+                <div class="campo" id="campoTelefono">
+                    <label for="perfilTelefono">Teléfono</label>
+                    <div class="caja">
+                        <i class="fa-solid fa-phone"></i>
+                        <input type="tel" id="perfilTelefono" placeholder="Opcional" autocomplete="tel" maxlength="30">
+                    </div>
+                </div>
+
+                <div class="campo" id="campoClave">
+                    <label for="perfilClave">Nueva contraseña</label>
+                    <div class="caja">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="perfilClave" placeholder="Déjala vacía para no cambiarla" autocomplete="new-password">
+                    </div>
+                    <p class="ayuda">Mínimo 4 caracteres.</p>
+                </div>
+
+                <div class="campo" id="campoClaveActual">
+                    <label for="perfilClaveActual">Contraseña actual</label>
+                    <div class="caja">
+                        <i class="fa-solid fa-key"></i>
+                        <input type="password" id="perfilClaveActual" placeholder="Solo si cambias la contraseña" autocomplete="current-password">
+                    </div>
+                    <p class="ayuda">Necesaria únicamente para poner una contraseña nueva.</p>
+                </div>
+
+                <label class="ver">
+                    <input type="checkbox" id="verClave">
+                    <i class="fa-solid fa-eye-slash" id="iconoOjo"></i> <span id="txtOjo">Mostrar contraseña</span>
+                </label>
+
+                <button type="submit" class="btn-guardar" id="btnGuardar"><span id="btnTexto">Guardar cambios</span></button>
+            </form>
+
+            <div class="pie"><button type="button" class="btn-salir" id="btnSalir"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</button></div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay">
+        <div class="modal" id="modal" role="dialog" aria-modal="true">
+            <div class="icono" id="modalIcono"></div>
+            <h2 id="modalTitulo"></h2>
+            <p id="modalTexto"></p>
+            <div class="barra"><i></i></div>
+            <div class="botones" id="modalBotones"></div>
+        </div>
+    </div>
+    <script src="perfil.js"></script>
+</body>
+</html>

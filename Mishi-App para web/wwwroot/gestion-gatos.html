@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Gestión de Gatos - Adopta Amor</title>
+    <title>Gestión de gatos - Adopta Amor</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -41,11 +41,11 @@
 
         @keyframes fondo {
             0%,100% {
-                background-position: 0% 50%
+                background-position: 0% 50%;
             }
 
             50% {
-                background-position: 100% 50%
+                background-position: 100% 50%;
             }
         }
 
@@ -86,7 +86,7 @@
 
         @keyframes flotar {
             50% {
-                transform: translate(30px,25px)
+                transform: translate(30px,25px);
             }
         }
 
@@ -109,51 +109,51 @@
                 .huellas i:nth-child(1) {
                     left: 8%;
                     font-size: 26px;
-                    animation-duration: 18s
+                    animation-duration: 18s;
                 }
 
                 .huellas i:nth-child(2) {
                     left: 22%;
                     font-size: 40px;
                     animation-duration: 24s;
-                    animation-delay: -6s
+                    animation-delay: -6s;
                 }
 
                 .huellas i:nth-child(3) {
                     left: 40%;
                     font-size: 22px;
                     animation-duration: 20s;
-                    animation-delay: -12s
+                    animation-delay: -12s;
                 }
 
                 .huellas i:nth-child(4) {
                     left: 60%;
                     font-size: 36px;
                     animation-duration: 26s;
-                    animation-delay: -3s
+                    animation-delay: -3s;
                 }
 
                 .huellas i:nth-child(5) {
                     left: 78%;
                     font-size: 28px;
                     animation-duration: 19s;
-                    animation-delay: -9s
+                    animation-delay: -9s;
                 }
 
                 .huellas i:nth-child(6) {
                     left: 92%;
                     font-size: 34px;
                     animation-duration: 23s;
-                    animation-delay: -15s
+                    animation-delay: -15s;
                 }
 
         @keyframes subir {
             from {
-                transform: translateY(0) rotate(0)
+                transform: translateY(0) rotate(0);
             }
 
             to {
-                transform: translateY(-115vh) rotate(40deg)
+                transform: translateY(-115vh) rotate(40deg);
             }
         }
 
@@ -163,63 +163,83 @@
             left: 0;
             width: 100%;
             height: 75px;
-            background: rgba(16,0,43,.85);
-            backdrop-filter: blur(15px);
+            background: rgba(18, 3, 46, 0.90);
+            backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--card-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 40px;
+            padding: 0 36px;
             z-index: 1000;
         }
 
         .brand-logo {
             color: #fff;
             text-decoration: none;
-            font-weight: 700;
-            font-size: 1.3rem;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.4px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 11px;
         }
 
             .brand-logo i {
-                color: var(--accent-pink);
+                width: 36px;
+                height: 36px;
+                border-radius: 11px;
+                display: grid;
+                place-items: center;
+                background: linear-gradient(135deg, var(--pink), #b5179e);
+                color: #fff;
+                font-size: 1rem;
+                box-shadow: 0 6px 16px rgba(255, 77, 141, 0.35);
                 transition: transform .4s;
             }
 
             .brand-logo:hover i {
-                transform: rotate(-15deg) scale(1.2);
+                transform: rotate(-15deg) scale(1.12);
             }
 
         .nav-menu {
             display: flex;
             list-style: none !important;
-            gap: 15px;
+            gap: 8px;
             margin: 0;
             padding: 0;
+            align-items: center;
         }
 
         .nav-item a {
-            color: rgba(255,255,255,.85);
+            color: rgba(255,255,255,0.88);
             text-decoration: none;
-            font-size: .9rem;
-            padding: 8px 14px;
-            border-radius: 20px;
-            transition: .3s;
+            font-size: 0.86rem;
+            font-weight: 500;
+            padding: 9px 14px;
+            border-radius: 22px;
+            border: 1px solid transparent;
+            transition: 0.25s;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
+            .nav-item a i:not(.chevron) {
+                color: var(--soft-pink);
+                font-size: 0.84rem;
+            }
+
             .nav-item a:hover, .nav-item a.active {
                 color: #fff;
-                background: rgba(255,255,255,.18);
+                background: rgba(255,255,255,0.14);
+                border-color: rgba(255,255,255,0.18);
+                transform: translateY(-1px);
             }
 
         .nav-toggle {
             display: none;
-            background: none;
+            background: rgba(255,255,255,0.08);
             border: 1px solid var(--card-border);
             color: #fff;
             width: 42px;
@@ -237,63 +257,97 @@
         .dropdown-content {
             display: none !important;
             position: absolute;
-            background: rgba(16,0,43,.95);
-            backdrop-filter: blur(15px);
-            min-width: 210px;
-            box-shadow: 0 10px 25px rgba(0,0,0,.4);
+            background: rgba(20, 4, 52, 0.98);
+            backdrop-filter: blur(18px);
+            min-width: 275px;
+            max-height: calc(100vh - 95px);
+            overflow-y: auto;
+            box-shadow: 0 18px 42px rgba(0,0,0,0.55);
             border: 1px solid var(--card-border);
-            border-radius: 16px;
+            border-radius: 18px;
             z-index: 1000;
             list-style: none !important;
-            padding: 8px 0 !important;
+            padding: 8px !important;
             margin: 0 !important;
-            top: 100%;
-            left: 0;
+            top: calc(100% + 8px);
+            right: 0;
         }
 
-            .dropdown-content li {
-                list-style: none !important;
+            .dropdown-content.perfil-menu {
+                min-width: 195px;
             }
 
-                .dropdown-content li a {
-                    color: rgba(255,255,255,.85);
-                    padding: 10px 16px;
-                    text-decoration: none;
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    font-size: .85rem;
-                    transition: .3s;
-                    border-radius: 10px;
-                    margin: 0 6px;
+        .dropdown-seccion {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--soft-pink);
+            padding: 8px 12px 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none !important;
+        }
+
+        .dropdown-divisor {
+            height: 1px;
+            background: rgba(255,255,255,0.12);
+            margin: 6px 8px;
+            list-style: none !important;
+        }
+
+        .dropdown-content li {
+            list-style: none !important;
+        }
+
+            .dropdown-content li a {
+                color: rgba(255,255,255,0.88);
+                padding: 9px 12px;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 0.82rem;
+                transition: 0.2s;
+                border-radius: 11px;
+                margin: 1px 0;
+            }
+
+                .dropdown-content li a i {
+                    width: 16px;
+                    text-align: center;
+                    color: var(--soft-pink);
                 }
 
-                    .dropdown-content li a:hover, .dropdown-content li a.active {
-                        background: rgba(255,255,255,.18);
-                        color: #fff;
-                    }
+                .dropdown-content li a:hover, .dropdown-content li a.active {
+                    background: linear-gradient(135deg, rgba(255,77,141,0.24), rgba(124,58,237,0.28));
+                    color: #fff;
+                    padding-left: 15px;
+                }
 
-        .dropdown:hover > .dropdown-content {
+        .dropdown:hover > .dropdown-content,
+        .dropdown.abierto > .dropdown-content {
             display: block !important;
-            animation: drop .25s ease;
+            animation: drop .22s ease;
         }
 
         @keyframes drop {
             from {
                 opacity: 0;
-                transform: translateY(-6px)
+                transform: translateY(-6px);
             }
 
             to {
                 opacity: 1;
-                transform: none
+                transform: none;
             }
         }
 
         .container {
             position: relative;
             z-index: 1;
-            max-width: 1280px;
+            max-width: 1440px;
             margin: 0 auto;
         }
 
@@ -306,12 +360,12 @@
         @keyframes entrar {
             from {
                 opacity: 0;
-                transform: translateY(28px) scale(.97)
+                transform: translateY(28px) scale(.97);
             }
 
             to {
                 opacity: 1;
-                transform: none
+                transform: none;
             }
         }
 
@@ -341,7 +395,7 @@
 
         @keyframes girar {
             to {
-                transform: rotate(360deg)
+                transform: rotate(360deg);
             }
         }
 
@@ -364,7 +418,7 @@
 
         @keyframes brillo {
             to {
-                background-position: 200% center
+                background-position: 200% center;
             }
         }
 
@@ -383,7 +437,7 @@
 
         .rejilla {
             display: grid;
-            grid-template-columns: 400px 1fr;
+            grid-template-columns: 390px 1fr;
             gap: 22px;
             align-items: start;
         }
@@ -412,7 +466,7 @@
 
         @keyframes borde {
             to {
-                --ang: 360deg
+                --ang: 360deg;
             }
         }
 
@@ -440,7 +494,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 18px;
             flex-wrap: wrap;
         }
 
@@ -486,45 +540,13 @@
 
         @keyframes pulso {
             0% {
-                box-shadow: 0 0 0 0 currentColor
+                box-shadow: 0 0 0 0 currentColor;
             }
 
             100% {
-                box-shadow: 0 0 0 8px transparent
+                box-shadow: 0 0 0 8px transparent;
             }
         }
-
-        /* INNOVACIÓN 1: BANNER DE ETAPA FELINA */
-        .etapa-gato-banner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
-            border-radius: 18px;
-            background: rgba(255,255,255,.07);
-            border: 1px solid rgba(255,255,255,.16);
-            font-size: .76rem;
-        }
-
-            .etapa-gato-banner.cachorro {
-                background: rgba(255,77,141,.16);
-                border-color: rgba(255,77,141,.55);
-                color: #ffc2da;
-            }
-
-            .etapa-gato-banner.joven {
-                background: rgba(74,222,128,.14);
-                border-color: rgba(74,222,128,.45);
-                color: #bbf7d0;
-            }
-
-            .etapa-gato-banner.senior {
-                background: rgba(103,232,249,.15);
-                border-color: rgba(103,232,249,.5);
-                color: #bae6fd;
-            }
 
         .campo {
             position: relative;
@@ -545,10 +567,11 @@
                     font-weight: 400;
                 }
 
-            .campo input, .campo select {
+            .campo input,
+            .campo select.select-control {
                 width: 100%;
                 height: 50px;
-                padding: 0 58px 0 20px;
+                padding: 0 52px 0 20px;
                 border-radius: 30px;
                 border: 2px solid rgba(255,255,255,.12);
                 background: rgba(255,255,255,.08);
@@ -557,18 +580,21 @@
                 font-family: inherit;
                 outline: none;
                 transition: .3s;
-                appearance: none;
-                -webkit-appearance: none;
             }
 
-            .campo select {
+            .campo select.select-control {
+                appearance: none;
                 cursor: pointer;
             }
 
-                .campo select option {
-                    background: #2a0a52;
+                .campo select.select-control option {
+                    background: #230646;
                     color: #fff;
                 }
+
+            .campo input[type="date"] {
+                color-scheme: dark;
+            }
 
             .campo input::placeholder {
                 color: rgba(255,255,255,.5);
@@ -579,28 +605,31 @@
                 cursor: not-allowed;
             }
 
-            .campo input:hover:not(:disabled), .campo select:hover {
+            .campo input:hover:not(:disabled),
+            .campo select.select-control:hover {
                 background: rgba(255,255,255,.12);
             }
 
-            .campo input:focus, .campo select:focus {
+            .campo input:focus,
+            .campo select.select-control:focus {
                 border-color: var(--pink);
                 background: rgba(255,255,255,.14);
                 box-shadow: 0 0 0 4px rgba(255,77,141,.25),0 8px 20px rgba(0,0,0,.25);
             }
 
-            .campo.invalido input, .campo.invalido select {
+            .campo.invalido input,
+            .campo.invalido select.select-control {
                 border-color: var(--err);
                 animation: temblar .4s;
             }
 
         @keyframes temblar {
             25% {
-                transform: translateX(-6px)
+                transform: translateX(-6px);
             }
 
             75% {
-                transform: translateX(6px)
+                transform: translateX(6px);
             }
         }
 
@@ -640,51 +669,10 @@
             display: block;
         }
 
-        /* INNOVACIÓN 2 & 3: CABECERA CON ATAJOS RÁPIDOS */
-        .campo-cabecera {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            margin: 0 12px 5px 16px;
-            flex-wrap: wrap;
-        }
-
-            .campo-cabecera label {
-                margin: 0 !important;
-            }
-
-        .atajos-campo {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            flex-wrap: wrap;
-        }
-
-        .mini-accion {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            color: var(--soft-pink);
-            border-radius: 14px;
-            padding: 2px 8px;
-            font-size: 0.66rem;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
-            transition: 0.2s;
-        }
-
-            .mini-accion:hover, .mini-accion.activo {
-                background: rgba(255, 77, 141, 0.25);
-                border-color: var(--pink);
-                color: #fff;
-            }
-
         .botones {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
-            margin-top: 6px;
         }
 
         .btn {
@@ -731,7 +719,7 @@
 
         @keyframes barrido {
             to {
-                left: 140%
+                left: 140%;
             }
         }
 
@@ -930,15 +918,24 @@
                 color: var(--soft-pink);
             }
 
-        /* BOTONES DE EXPORTACIÓN WHATSAPP, PDF Y EXCEL */
-        .acciones-exportar {
+        .herramientas-barra {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
             margin-bottom: 14px;
         }
 
-        .btn-exp {
+        .acciones-exportar,
+        .selector-vistas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-exp,
+        .btn-vista {
             border: 1px solid var(--card-border);
             background: rgba(255,255,255,.09);
             color: #fff;
@@ -954,7 +951,8 @@
             transition: .25s;
         }
 
-            .btn-exp:hover {
+            .btn-exp:hover,
+            .btn-vista:hover {
                 transform: translateY(-2px);
                 background: rgba(255,255,255,.17);
             }
@@ -972,6 +970,12 @@
             .btn-exp.xls {
                 border-color: rgba(103,232,249,.55);
                 color: var(--info);
+            }
+
+            .btn-vista.activo {
+                background: linear-gradient(135deg,var(--pink),#b5179e);
+                border-color: var(--pink);
+                box-shadow: 0 4px 14px rgba(255,77,141,.35);
             }
 
         .tabla-wrap {
@@ -1001,8 +1005,8 @@
 
         table {
             width: 100%;
+            min-width: 1060px;
             border-collapse: collapse;
-            min-width: 660px;
         }
 
         th {
@@ -1011,15 +1015,16 @@
             z-index: 1;
             background: #2a0a52;
             text-align: left;
-            padding: 13px 14px;
+            padding: 13px 12px;
             font-size: .75rem;
             font-weight: 600;
             color: var(--soft-pink);
+            white-space: nowrap;
         }
 
         td {
-            padding: 12px 14px;
-            font-size: .85rem;
+            padding: 12px 12px;
+            font-size: .84rem;
             border-bottom: 1px solid rgba(255,255,255,.08);
             vertical-align: middle;
         }
@@ -1033,12 +1038,12 @@
         @keyframes aparecer {
             from {
                 opacity: 0;
-                transform: translateX(-10px)
+                transform: translateX(-10px);
             }
 
             to {
                 opacity: 1;
-                transform: none
+                transform: none;
             }
         }
 
@@ -1054,12 +1059,23 @@
         .celda-usuario {
             display: flex;
             align-items: center;
-            gap: 11px;
+            gap: 10px;
+            min-width: 0;
+        }
+
+            .celda-usuario b {
+                word-break: break-word;
+            }
+
+        .sub-dato {
+            font-size: .74rem;
+            color: rgba(255,255,255,.68);
+            margin-top: 2px;
         }
 
         .av {
-            flex: 0 0 36px;
-            height: 36px;
+            flex: 0 0 34px;
+            height: 34px;
             border-radius: 50%;
             display: grid;
             place-items: center;
@@ -1068,58 +1084,200 @@
             background: linear-gradient(135deg,var(--purple),var(--pink));
         }
 
-        .desc {
-            display: block;
-            font-size: .72rem;
-            color: rgba(255,255,255,.6);
-            margin-top: 3px;
-            font-weight: 400;
+        .suave {
+            color: rgba(255,255,255,.85);
+            white-space: nowrap;
         }
 
-        .suave {
-            color: rgba(255,255,255,.8);
+        .dir-txt {
+            color: rgba(255,255,255,.86);
+            font-size: .8rem;
+            line-height: 1.38;
+            max-width: 240px;
+            white-space: normal;
+            word-break: break-word;
         }
 
         .id-num {
-            color: rgba(255,255,255,.6);
-            font-weight: 600;
+            color: var(--soft-pink);
+            font-weight: 700;
+            white-space: nowrap;
         }
 
         .etq {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 12px;
+            padding: 4px 10px;
             border-radius: 20px;
             font-size: .75rem;
             font-weight: 600;
             background: rgba(124,58,237,.25);
             border: 1px solid rgba(167,139,250,.55);
             color: #d4c4ff;
-        }
-
-        .estado {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: .72rem;
-            font-weight: 600;
-            padding: 4px 12px;
-            border-radius: 20px;
             white-space: nowrap;
         }
 
-            .estado.disp {
-                background: rgba(74,222,128,.16);
-                border: 1px solid rgba(74,222,128,.55);
-                color: #b9f7cf;
+        .etq-rep {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: .74rem;
+            font-weight: 600;
+            background: rgba(103,232,249,.14);
+            border: 1px solid rgba(103,232,249,.45);
+            color: #cffafe;
+            white-space: nowrap;
+        }
+
+        .etq.estado-ok {
+            background: rgba(74,222,128,.16);
+            border-color: rgba(74,222,128,.5);
+            color: #bbf7d0;
+        }
+
+        .etq.estado-proceso {
+            background: rgba(103,232,249,.16);
+            border-color: rgba(103,232,249,.5);
+            color: #cffafe;
+        }
+
+        .etq.estado-adoptado {
+            background: rgba(255,77,141,.18);
+            border-color: rgba(255,158,196,.55);
+            color: #ffe4ef;
+        }
+
+        .etq.estado-tratamiento {
+            background: rgba(251,191,36,.16);
+            border-color: rgba(251,191,36,.55);
+            color: #fde68a;
+        }
+
+        .vista-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 14px;
+            max-height: 560px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .card-adop {
+            padding: 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.15);
+            cursor: pointer;
+            transition: .25s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+            .card-adop:hover {
+                transform: translateY(-3px);
+                background: rgba(255,255,255,.11);
+                border-color: var(--soft-pink);
             }
 
-            .estado.adop {
-                background: rgba(251,191,36,.16);
-                border: 1px solid rgba(251,191,36,.55);
-                color: #fde68a;
+            .card-adop.sel {
+                background: rgba(255,77,141,.18);
+                border-color: var(--pink);
+                box-shadow: 0 8px 22px rgba(255,77,141,.25);
             }
+
+        .card-adop-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-adop-desc {
+            font-size: .79rem;
+            color: rgba(255,255,255,.85);
+            line-height: 1.55;
+            background: rgba(0,0,0,.22);
+            padding: 10px 12px;
+            border-radius: 12px;
+        }
+
+        .card-adop-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: .74rem;
+            color: rgba(255,255,255,.72);
+            margin-top: auto;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .vista-timeline {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 560px;
+            overflow-y: auto;
+            padding-left: 22px;
+            border-left: 2px solid rgba(255,158,196,.4);
+            margin-left: 8px;
+        }
+
+        .tl-item {
+            position: relative;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.15);
+            cursor: pointer;
+            transition: .25s;
+        }
+
+            .tl-item::before {
+                content: '';
+                position: absolute;
+                left: -30px;
+                top: 18px;
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: var(--pink);
+                box-shadow: 0 0 0 4px rgba(255,77,141,.25);
+            }
+
+            .tl-item:hover {
+                background: rgba(255,255,255,.11);
+                border-color: var(--soft-pink);
+            }
+
+            .tl-item.sel {
+                background: rgba(255,77,141,.18);
+                border-color: var(--pink);
+            }
+
+        .tl-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tl-fecha {
+            font-size: .76rem;
+            font-weight: 600;
+            color: var(--soft-pink);
+        }
+
+        .oculto {
+            display: none !important;
+        }
 
         .esq td div {
             height: 14px;
@@ -1131,13 +1289,14 @@
 
         @keyframes shimmer {
             to {
-                background-position: -200% 0
+                background-position: -200% 0;
             }
         }
 
         .vacio {
             text-align: center;
             padding: 38px 16px;
+            white-space: normal;
         }
 
             .vacio i {
@@ -1149,7 +1308,7 @@
 
         @keyframes rebote {
             50% {
-                transform: translateY(-6px)
+                transform: translateY(-6px);
             }
         }
 
@@ -1187,11 +1346,11 @@
 
         @keyframes fundido {
             from {
-                opacity: 0
+                opacity: 0;
             }
 
             to {
-                opacity: 1
+                opacity: 1;
             }
         }
 
@@ -1212,12 +1371,12 @@
         @keyframes saltar {
             from {
                 opacity: 0;
-                transform: scale(.7) translateY(24px)
+                transform: scale(.7) translateY(24px);
             }
 
             to {
                 opacity: 1;
-                transform: none
+                transform: none;
             }
         }
 
@@ -1242,10 +1401,6 @@
             background: linear-gradient(90deg,var(--warn),var(--pink));
         }
 
-        .modal.info::before {
-            background: linear-gradient(90deg,#22d3ee,var(--purple));
-        }
-
         .modal-icono {
             position: relative;
             width: 80px;
@@ -1268,12 +1423,12 @@
         @keyframes onda {
             from {
                 transform: scale(1);
-                opacity: .7
+                opacity: .7;
             }
 
             to {
                 transform: scale(1.7);
-                opacity: 0
+                opacity: 0;
             }
         }
 
@@ -1290,11 +1445,6 @@
         .modal.warn .modal-icono {
             background: rgba(251,191,36,.15);
             color: var(--warn);
-        }
-
-        .modal.info .modal-icono {
-            background: rgba(103,232,249,.15);
-            color: var(--info);
         }
 
         .modal-icono i {
@@ -1357,7 +1507,7 @@
             }
         }
 
-        @media (max-width:860px) {
+        @media (max-width: 980px) {
             .navbar {
                 padding: 0 16px;
             }
@@ -1373,9 +1523,10 @@
                 left: 0;
                 right: 0;
                 flex-direction: column;
+                align-items: stretch;
                 gap: 4px;
                 padding: 12px 16px 16px;
-                background: rgba(16,0,43,.97);
+                background: rgba(16,0,43,.98);
                 border-bottom: 1px solid var(--card-border);
                 max-height: calc(100vh - 75px);
                 overflow-y: auto;
@@ -1392,10 +1543,12 @@
             .dropdown-content {
                 display: block !important;
                 position: static;
+                max-height: none;
                 box-shadow: none;
-                border: 0;
-                background: transparent;
-                padding: 0 0 0 14px !important;
+                border: 1px solid rgba(255,255,255,0.12);
+                background: rgba(255,255,255,0.04);
+                margin-top: 4px;
+                padding: 6px 8px !important;
             }
         }
 
@@ -1417,13 +1570,6 @@
                 padding: 24px 18px;
             }
         }
-
-        @media (prefers-reduced-motion:reduce) {
-            *, *::before, *::after {
-                animation: none !important;
-                transition: none !important;
-            }
-        }
     </style>
 </head>
 <body>
@@ -1433,23 +1579,24 @@
         <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
         <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
     </div>
+
     <nav class="navbar">
         <a href="index.html" class="brand-logo"><i class="fa-solid fa-cat"></i> ADOPTA AMOR</a>
         <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú">
             <i class="fa-solid fa-bars"></i>
         </button>
         <ul class="nav-menu" id="navMenu">
-            <li class="nav-item"><a href="index.html" class="active"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li class="nav-item"><a href="index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
             <li class="nav-item"><a href="gatos.html"><i class="fa-solid fa-paw"></i> Catálogo</a></li>
             <li class="nav-item"><a href="adopcion.html"><i class="fa-solid fa-heart-circle-check"></i> Adopciones</a></li>
             <li class="nav-item"><a href="ubicacion.html"><i class="fa-solid fa-location-dot"></i> Ubicación</a></li>
             <li class="nav-item"><a href="detalles.html"><i class="fa-solid fa-circle-info"></i> Información</a></li>
             <li class="nav-item dropdown">
-                <a href="#" class="dropbtn"><i class="fa-solid fa-sliders"></i> Gestión <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <a href="#" class="dropbtn active"><i class="fa-solid fa-sliders"></i> Gestión <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
                 <ul class="dropdown-content">
                     <li class="dropdown-seccion"><i class="fa-solid fa-layer-group"></i> Básicos (CRUD)</li>
                     <li><a href="Adopcion.html"><i class="fa-solid fa-heart"></i> Adopción</a></li>
-                    <li><a href="gestion-gatos.html"><i class="fa-solid fa-cat"></i> Gestión Gatos</a></li>
+                    <li><a href="gestion-gatos.html" class="active"><i class="fa-solid fa-cat"></i> Gestión Gatos</a></li>
                     <li><a href="donaciones.html"><i class="fa-solid fa-hand-holding-heart"></i> Donaciones</a></li>
                     <li><a href="gestion-usuarios.html"><i class="fa-solid fa-users"></i> Gestión Usuarios</a></li>
                     <li><a href="gestion-solicitudes.html"><i class="fa-solid fa-clipboard-list"></i> Gestión Solicitudes</a></li>
@@ -1492,84 +1639,70 @@
             <div class="avatar"><i class="fa-solid fa-cat"></i></div>
             <h1>Gestión de gatos</h1>
             <div class="lema">ADOPTA AMOR</div>
-            <p class="sub">Registra, actualiza y administra los gatitos rescatados y su estado de adopción.</p>
+            <p class="sub">Registra, consulta, modifica y elimina los gatitos del refugio y su estado en el sistema.</p>
         </div>
 
         <div class="rejilla">
             <div class="tarjeta-wrap">
                 <div class="tarjeta">
                     <div class="titulo-panel">
-                        <h2><i class="fa-solid fa-paw"></i> Registro felino</h2>
+                        <h2><i class="fa-solid fa-file-pen"></i> Información del gato</h2>
                         <span class="modo" id="badgeModo"><span class="dot"></span><span id="txtModo">Nuevo registro</span></span>
-                    </div>
-
-                    <div class="etapa-gato-banner" id="bannerEtapaGato">
-                        <span><i class="fa-solid fa-sparkles"></i> Etapa felina:</span>
-                        <strong id="txtEtapaGato">Edad no registrada</strong>
                     </div>
 
                     <form id="formGato" autocomplete="off" novalidate>
                         <div class="campo">
-                            <label for="catId">ID</label>
-                            <input type="text" id="catId" placeholder="Automático" disabled>
+                            <label for="txtId">ID</label>
+                            <input type="text" id="txtId" placeholder="Automático" disabled>
                             <div class="ico"><i class="fa-solid fa-hashtag"></i></div>
                         </div>
 
                         <div class="campo" id="grpNombre">
-                            <label for="catNombre">Nombre</label>
-                            <input type="text" id="catNombre" placeholder="Nombre del gatito">
+                            <label for="txtNombre">Nombre del gato</label>
+                            <input type="text" id="txtNombre" placeholder="Ej. Felipe" maxlength="100">
                             <div class="ico"><i class="fa-solid fa-cat"></i></div>
                             <div class="error-campo">Ingresa el nombre del gatito.</div>
                         </div>
 
-                        <div class="campo" id="grpRaza">
-                            <label for="catRaza">Raza</label>
-                            <select id="catRaza">
-                                <option value="">No especificada</option>
-                            </select>
-                            <div class="ico"><i class="fa-solid fa-dna"></i></div>
-                            <div class="error-campo">Selecciona una raza válida.</div>
-                        </div>
-
-                        <div class="campo" id="grpEdad">
-                            <div class="campo-cabecera">
-                                <label for="catEdad">Edad <small>(años)</small></label>
-                                <div class="atajos-campo">
-                                    <button type="button" class="mini-accion" id="btnEdadCachorro" title="Establecer edad 0 (cachorro)">Cachorro (0)</button>
-                                </div>
-                            </div>
-                            <input type="number" id="catEdad" min="0" max="30" step="1" placeholder="Ej. 1">
-                            <div class="ico" style="top: 31px;"><i class="fa-solid fa-cake-candles"></i></div>
-                            <div class="error-campo" id="errEdad">Ingresa una edad válida (0 a 30 años).</div>
-                        </div>
-
-                        <div class="campo" id="grpSexo">
-                            <label for="catSexo">Sexo <small>(opcional)</small></label>
-                            <select id="catSexo">
-                                <option value="">No especificado</option>
-                                <option value="Macho">Macho</option>
-                                <option value="Hembra">Hembra</option>
-                            </select>
-                            <div class="ico"><i class="fa-solid fa-venus-mars"></i></div>
-                        </div>
-
                         <div class="campo" id="grpEstado">
-                            <div class="campo-cabecera">
-                                <label for="catEstado">Estado</label>
-                                <div class="atajos-campo">
-                                    <button type="button" class="mini-accion" data-estado-rapido="Disponible">Disponible</button>
-                                    <button type="button" class="mini-accion" data-estado-rapido="En proceso">En proceso</button>
-                                    <button type="button" class="mini-accion" data-estado-rapido="Adoptado">Adoptado</button>
-                                </div>
-                            </div>
-                            <select id="catEstado">
+                            <label for="selEstado">Estado</label>
+                            <select id="selEstado" class="select-control">
                                 <option value="Disponible">Disponible</option>
                                 <option value="En proceso">En proceso</option>
                                 <option value="Adoptado">Adoptado</option>
                                 <option value="En tratamiento">En tratamiento</option>
                             </select>
-                            <div class="ico" style="top: 31px;"><i class="fa-solid fa-heart"></i></div>
-                            <div class="error-campo">Selecciona un estado.</div>
+                            <div class="ico"><i class="fa-solid fa-heart-pulse"></i></div>
+                        </div>
+
+                        <div class="campo" id="grpRaza">
+                            <label for="txtRaza">Raza <small>(opcional)</small></label>
+                            <input type="text" id="txtRaza" list="listaRazas" placeholder="Ej. Criollo, Siamés, Persa..." maxlength="100">
+                            <datalist id="listaRazas"></datalist>
+                            <div class="ico"><i class="fa-solid fa-paw"></i></div>
+                        </div>
+
+                        <div class="campo" id="grpSexo">
+                            <label for="selSexo">Sexo <small>(opcional)</small></label>
+                            <select id="selSexo" class="select-control">
+                                <option value="">No especificado</option>
+                                <option value="M">Macho</option>
+                                <option value="H">Hembra</option>
+                            </select>
+                            <div class="ico"><i class="fa-solid fa-venus-mars"></i></div>
+                        </div>
+
+                        <div class="campo" id="grpFechaNac">
+                            <label for="txtFechaNac">Fecha de nacimiento <small>(opcional)</small></label>
+                            <input type="date" id="txtFechaNac" min="2000-01-01">
+                            <div class="ico"><i class="fa-solid fa-cake-candles"></i></div>
+                            <div class="error-campo" id="errFechaNac">Selecciona una fecha de nacimiento válida.</div>
+                        </div>
+
+                        <div class="campo" id="grpReporte">
+                            <label for="txtIdReporte">ID de reporte callejero <small>(opcional)</small></label>
+                            <input type="number" id="txtIdReporte" min="1" step="1" placeholder="Ej. 1">
+                            <div class="ico"><i class="fa-solid fa-map-location-dot"></i></div>
                         </div>
 
                         <div class="botones">
@@ -1583,47 +1716,72 @@
             </div>
 
             <div class="panel-lista">
-                <div class="titulo-panel"><h2><i class="fa-solid fa-list-check"></i> Gatitos registrados</h2></div>
+                <div class="titulo-panel"><h2><i class="fa-solid fa-list-check"></i> Listado de gatos</h2></div>
 
                 <div class="resumen">
                     <button type="button" class="stat activo" data-filtro="todos"><b id="statTotal">0</b><span>Totales</span></button>
-                    <button type="button" class="stat" data-filtro="disponible"><b id="statDisp">0</b><span>Disponibles</span></button>
-                    <button type="button" class="stat" data-filtro="adoptado"><b id="statAdop">0</b><span>Adoptados</span></button>
+                    <button type="button" class="stat" data-filtro="disponible"><b id="statDisponible">0</b><span>Disponibles</span></button>
+                    <button type="button" class="stat" data-filtro="adoptado"><b id="statAdoptado">0</b><span>Adoptados</span></button>
                 </div>
 
                 <div class="buscador">
                     <i class="fa-solid fa-magnifying-glass lupa"></i>
-                    <input type="text" id="txtBuscar" placeholder="Buscar por nombre, raza, edad o estado..." autocomplete="off">
+                    <input type="text" id="txtBuscar" placeholder="Buscar por nombre, estado, raza, sexo, reporte o dirección..." autocomplete="off">
                     <button type="button" class="x" id="btnBorrarBusqueda" aria-label="Borrar búsqueda"><i class="fa-solid fa-xmark"></i></button>
                 </div>
 
                 <div class="filtros">
                     <button type="button" class="chip activo" data-filtro="todos"><i class="fa-solid fa-paw"></i> Todos</button>
-                    <button type="button" class="chip" data-filtro="disponible"><i class="fa-solid fa-heart"></i> Disponibles</button>
-                    <button type="button" class="chip" data-filtro="adoptado"><i class="fa-solid fa-house-chimney-heart"></i> Adoptados</button>
+                    <button type="button" class="chip" data-filtro="disponible"><i class="fa-solid fa-circle-check"></i> Disponibles</button>
+                    <button type="button" class="chip" data-filtro="adoptado"><i class="fa-solid fa-heart"></i> Adoptados</button>
                     <span class="contador">Mostrando <b id="lblCantMostrada">0</b></span>
                 </div>
 
-                <div class="acciones-exportar">
-                    <button type="button" class="btn-exp wa" id="btnExportWhatsApp">
-                        <i class="fa-brands fa-whatsapp"></i> Enviar Documento WhatsApp
-                    </button>
-                    <button type="button" class="btn-exp pdf" id="btnExportPDF">
-                        <i class="fa-solid fa-file-pdf"></i> Descargar PDF
-                    </button>
-                    <button type="button" class="btn-exp xls" id="btnExportExcel">
-                        <i class="fa-solid fa-file-excel"></i> Descargar Excel
-                    </button>
+                <div class="herramientas-barra">
+                    <div class="acciones-exportar">
+                        <button type="button" class="btn-exp wa" id="btnExportWhatsApp">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                        </button>
+                        <button type="button" class="btn-exp pdf" id="btnExportPDF">
+                            <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+                        </button>
+                        <button type="button" class="btn-exp xls" id="btnExportExcel">
+                            <i class="fa-solid fa-file-excel"></i> Exportar Excel
+                        </button>
+                    </div>
+
+                    <div class="selector-vistas" role="group" aria-label="Cambiar formato de vista">
+                        <button type="button" class="btn-vista activo" data-vista="tabla">
+                            <i class="fa-solid fa-table-list"></i> Tabla
+                        </button>
+                        <button type="button" class="btn-vista" data-vista="tarjetas">
+                            <i class="fa-solid fa-grip"></i> Tarjetas
+                        </button>
+                        <button type="button" class="btn-vista" data-vista="timeline">
+                            <i class="fa-solid fa-diagram-project"></i> Línea de tiempo
+                        </button>
+                    </div>
                 </div>
 
-                <div class="tabla-wrap">
-                    <table id="tablaGatos">
+                <div class="tabla-wrap" id="vistaTabla">
+                    <table>
                         <thead>
-                            <tr><th>ID</th><th>Nombre</th><th>Raza</th><th>Edad</th><th>Estado</th></tr>
+                            <tr>
+                                <th style="width: 65px;">ID</th>
+                                <th>Nombre del gato</th>
+                                <th>Estado</th>
+                                <th>Raza</th>
+                                <th>Sexo / Edad</th>
+                                <th>Reporte callejero</th>
+                                <th>Dirección</th>
+                            </tr>
                         </thead>
                         <tbody id="tbodyGatos"></tbody>
                     </table>
                 </div>
+
+                <div class="vista-cards oculto" id="vistaTarjetas"></div>
+                <div class="vista-timeline oculto" id="vistaTimeline"></div>
             </div>
         </div>
     </div>
@@ -1637,7 +1795,7 @@
         </div>
     </div>
 
-    <script src="gestion-gatos.js"></script>
-    <script src="mishi-historial.js"></script>
+    <script src="gestion-gatos.js?v=5"></script>
+    <script src="historial-navegacion.js"></script>
 </body>
 </html>

@@ -34,7 +34,15 @@ namespace Mishi_App_para_web.Controllers
         [HttpGet("{id:int}")]
         public async Task<ActionResult<Donacion>> GetDonacion(int id)
         {
-            var donacion = await _context.Donaciones.FindAsync(id);
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "El ID de la donación no es válido." });
+            }
+
+            var donacion = await _context.Donaciones
+                .AsNoTracking()
+                .FirstOrDefaultAsync(d => d.Id == id);
+
             if (donacion == null)
             {
                 return NotFound(new { message = "No se encontró la donación." });
@@ -43,12 +51,43 @@ namespace Mishi_App_para_web.Controllers
             return Ok(donacion);
         }
 
-        [HttpPost]
-        public async Task<ActionResult<Donacion>> PostDonacion([FromBody] Donacion donacion)
+        private async Task<(bool EsValido, int? UsuarioIdNormalizado, string Error)> ValidarUsuarioIdAsync(int? usuarioId)
         {
-            if (!ModelState.IsValid)
+            if (!usuarioId.HasValue || usuarioId.Value <= 0)
             {
-                return BadRequest(ModelState);
+                return (true, null, string.Empty);
+            }
+
+            var existeUsuario = await _context.Usuarios.AnyAsync(u => u.Id == usuarioId.Value);
+            if (!existeUsuario)
+            {
+                return (false, null, $"El usuario con ID {usuarioId.Value} no existe.");
+            }
+
+            return (true, usuarioId.Value, string.Empty);
+        }
+
+        private static string? NormalizarObservaciones(string? obs)
+        {
+            if (string.IsNullOrWhiteSpace(obs))
+                return null;
+
+            var limpio = obs.Trim();
+            return limpio.Length > 200 ? limpio[..200] : limpio;
+        }
+
+        private static string NormalizarTipoInsumo(string tipo)
+        {
+            var limpio = tipo.Trim();
+            return limpio.Length > 60 ? limpio[..60] : limpio;
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<Donacion>> PostDonacion([FromBody] Donacion? donacion)
+        {
+            if (donacion == null)
+            {
+                return BadRequest(new { message = "No se recibieron datos válidos para registrar la donación." });
             }
 
             if (string.IsNullOrWhiteSpace(donacion.TipoInsumo))
@@ -61,35 +100,55 @@ namespace Mishi_App_para_web.Controllers
                 return BadRequest(new { message = "La cantidad debe ser mayor que cero." });
             }
 
+            var validacionUsuario = await ValidarUsuarioIdAsync(donacion.UsuarioId);
+            if (!validacionUsuario.EsValido)
+            {
+                return BadRequest(new { message = validacionUsuario.Error });
+            }
+
             donacion.Id = 0;
-            donacion.TipoInsumo = donacion.TipoInsumo.Trim();
-            donacion.Observaciones = string.IsNullOrWhiteSpace(donacion.Observaciones)
-                ? null
-                : donacion.Observaciones.Trim();
+            donacion.UsuarioId = validacionUsuario.UsuarioIdNormalizado;
+            donacion.TipoInsumo = NormalizarTipoInsumo(donacion.TipoInsumo);
+            donacion.Observaciones = NormalizarObservaciones(donacion.Observaciones);
 
-            _context.Donaciones.Add(donacion);
-            await _context.SaveChangesAsync();
+            if (donacion.FechaDonacion == default || donacion.FechaDonacion.Year < 2000)
+            {
+                donacion.FechaDonacion = DateTime.Now;
+            }
 
-            return CreatedAtAction(nameof(GetDonacion), new { id = donacion.Id }, donacion);
+            try
+            {
+                _context.Donaciones.Add(donacion);
+                await _context.SaveChangesAsync();
+
+                return CreatedAtAction(nameof(GetDonacion), new { id = donacion.Id }, donacion);
+            }
+            catch (DbUpdateException ex)
+            {
+                return BadRequest(new
+                {
+                    message = "No se pudo guardar la donación por una restricción de base de datos.",
+                    detail = ex.InnerException?.Message ?? ex.Message
+                });
+            }
         }
 
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> PutDonacion(int id, [FromBody] Donacion datos)
+        public async Task<IActionResult> PutDonacion(int id, [FromBody] Donacion? datos)
         {
-            if (id != datos.Id)
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "El ID de la donación no es válido." });
+            }
+
+            if (datos == null)
+            {
+                return BadRequest(new { message = "No se recibieron datos válidos para actualizar la donación." });
+            }
+
+            if (datos.Id != 0 && id != datos.Id)
             {
                 return BadRequest(new { message = "El ID de la ruta no coincide con el registro." });
-            }
-
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var donacion = await _context.Donaciones.FindAsync(id);
-            if (donacion == null)
-            {
-                return NotFound(new { message = "No se encontró la donación." });
             }
 
             if (string.IsNullOrWhiteSpace(datos.TipoInsumo))
@@ -97,30 +156,74 @@ namespace Mishi_App_para_web.Controllers
                 return BadRequest(new { message = "Debes ingresar el tipo de insumo." });
             }
 
-            donacion.UsuarioId = datos.UsuarioId;
-            donacion.TipoInsumo = datos.TipoInsumo.Trim();
-            donacion.Cantidad = datos.Cantidad;
-            donacion.FechaDonacion = datos.FechaDonacion;
-            donacion.Observaciones = string.IsNullOrWhiteSpace(datos.Observaciones)
-                ? null
-                : datos.Observaciones.Trim();
+            if (datos.Cantidad <= 0)
+            {
+                return BadRequest(new { message = "La cantidad debe ser mayor que cero." });
+            }
 
-            await _context.SaveChangesAsync();
-            return NoContent();
-        }
+            var validacionUsuario = await ValidarUsuarioIdAsync(datos.UsuarioId);
+            if (!validacionUsuario.EsValido)
+            {
+                return BadRequest(new { message = validacionUsuario.Error });
+            }
 
-        [HttpDelete("{id:int}")]
-        public async Task<IActionResult> DeleteDonacion(int id)
-        {
             var donacion = await _context.Donaciones.FindAsync(id);
             if (donacion == null)
             {
                 return NotFound(new { message = "No se encontró la donación." });
             }
 
-            _context.Donaciones.Remove(donacion);
-            await _context.SaveChangesAsync();
-            return NoContent();
+            donacion.UsuarioId = validacionUsuario.UsuarioIdNormalizado;
+            donacion.TipoInsumo = NormalizarTipoInsumo(datos.TipoInsumo);
+            donacion.Cantidad = datos.Cantidad;
+            donacion.FechaDonacion = (datos.FechaDonacion == default || datos.FechaDonacion.Year < 2000)
+                ? donacion.FechaDonacion
+                : datos.FechaDonacion;
+            donacion.Observaciones = NormalizarObservaciones(datos.Observaciones);
+
+            try
+            {
+                await _context.SaveChangesAsync();
+                return NoContent();
+            }
+            catch (DbUpdateException ex)
+            {
+                return BadRequest(new
+                {
+                    message = "No se pudo actualizar la donación por una restricción de base de datos.",
+                    detail = ex.InnerException?.Message ?? ex.Message
+                });
+            }
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteDonacion(int id)
+        {
+            if (id <= 0)
+            {
+                return BadRequest(new { message = "El ID de la donación no es válido." });
+            }
+
+            var donacion = await _context.Donaciones.FindAsync(id);
+            if (donacion == null)
+            {
+                return NotFound(new { message = "No se encontró la donación." });
+            }
+
+            try
+            {
+                _context.Donaciones.Remove(donacion);
+                await _context.SaveChangesAsync();
+                return NoContent();
+            }
+            catch (DbUpdateException ex)
+            {
+                return BadRequest(new
+                {
+                    message = "No se pudo eliminar la donación por una restricción de base de datos.",
+                    detail = ex.InnerException?.Message ?? ex.Message
+                });
+            }
         }
     }
 }

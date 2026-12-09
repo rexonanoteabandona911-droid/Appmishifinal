@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var seleccionado = null;
     var nroSeleccionado = null;
     var filtro = 'todos';
+    var vistaActual = 'tabla';
     var ocupado = false;
 
     function esc(t) {
@@ -47,13 +48,8 @@ document.addEventListener('DOMContentLoaded', function () {
             return { valida: false, motivo: 'invalida' };
         }
 
-        if (str < FECHA_MIN) {
-            return { valida: false, motivo: 'antigua' };
-        }
-
-        if (str > hoy()) {
-            return { valida: false, motivo: 'futura' };
-        }
+        if (str < FECHA_MIN) return { valida: false, motivo: 'antigua' };
+        if (str > hoy()) return { valida: false, motivo: 'futura' };
 
         return { valida: true, fechaISO: str };
     }
@@ -64,9 +60,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function asignarCorrelativos(arr) {
+        return arr.map(function (item, idx) {
+            return Object.assign({}, item, { nroVisual: idx + 1 });
+        });
+    }
+
     function nroCorrelativo(idReal) {
         for (var i = 0; i < lista.length; i++) {
-            if (String(lista[i].id) === String(idReal)) return i + 1;
+            if (String(lista[i].id) === String(idReal)) return lista[i].nroVisual || (i + 1);
         }
         return idReal;
     }
@@ -120,9 +122,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('modalOverlay').classList.contains('abierto')) cerrarModal(); });
     $('modalOverlay').addEventListener('click', function (e) { if (e.target === $('modalOverlay')) cerrarModal(); });
+
     if ($('navToggle')) {
         $('navToggle').addEventListener('click', function () { $('navMenu').classList.toggle('abierto'); });
     }
+    document.querySelectorAll('.dropbtn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var parent = btn.closest('.dropdown');
+            document.querySelectorAll('.dropdown.abierto').forEach(function (otro) {
+                if (otro !== parent) otro.classList.remove('abierto');
+            });
+            if (parent) parent.classList.toggle('abierto');
+        });
+    });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.navbar')) {
+            document.querySelectorAll('.dropdown.abierto').forEach(function (d) { d.classList.remove('abierto'); });
+            if ($('navMenu')) $('navMenu').classList.remove('abierto');
+        }
+    });
 
     var GRUPOS = ['grpAdoptante', 'grpGato', 'grpFecha', 'grpObs'];
     function marcar(g, invalido) { var c = $(g); if (!c) return; c.classList.remove('invalido'); if (invalido) { void c.offsetWidth; c.classList.add('invalido'); } }
@@ -164,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function seleccionar(id, nroVisible) {
         var r = lista.filter(function (x) { return String(x.id) === String(id); })[0]; if (!r) return;
         seleccionado = r.id;
-        nroSeleccionado = nroVisible != null ? nroVisible : nroCorrelativo(r.id);
+        nroSeleccionado = nroVisible != null ? nroVisible : (r.nroVisual || nroCorrelativo(r.id));
         $('txtId').value = '#' + nroSeleccionado;
         $('txtAdoptante').value = r.adoptante;
         $('txtGato').value = r.gato;
@@ -188,14 +207,16 @@ document.addEventListener('DOMContentLoaded', function () {
         var resFecha = validarFechaEstricto(v.fecha);
         var malFecha = !resFecha.valida;
 
-        if (!v.fecha || resFecha.motivo === 'formato') {
-            $('errFecha').textContent = 'Selecciona una fecha de adopción válida.';
-        } else if (resFecha.motivo === 'invalida') {
-            $('errFecha').textContent = 'La fecha ingresada no existe en el calendario.';
-        } else if (resFecha.motivo === 'antigua') {
-            $('errFecha').textContent = 'La fecha no puede ser anterior al 01/01/2000.';
-        } else if (resFecha.motivo === 'futura') {
-            $('errFecha').textContent = 'La fecha de adopción no puede ser futura.';
+        if ($('errFecha')) {
+            if (!v.fecha || resFecha.motivo === 'formato') {
+                $('errFecha').textContent = 'Selecciona una fecha de adopción válida.';
+            } else if (resFecha.motivo === 'invalida') {
+                $('errFecha').textContent = 'La fecha ingresada no existe en el calendario.';
+            } else if (resFecha.motivo === 'antigua') {
+                $('errFecha').textContent = 'La fecha no puede ser anterior al 01/01/2000.';
+            } else if (resFecha.motivo === 'futura') {
+                $('errFecha').textContent = 'La fecha de adopción no puede ser futura.';
+            }
         }
 
         marcar('grpAdoptante', malAdop);
@@ -215,7 +236,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return true;
     }
 
-    function pajar(r, nroVisual) {
+    function pajar(r) {
+        var nroVisual = r.nroVisual || 0;
         return norm(['#' + nroVisual, '#' + r.id, r.adoptante, r.gato, bonita(r.fechaAdopcion), r.fechaAdopcion, r.observaciones].join(' '));
     }
 
@@ -224,15 +246,17 @@ document.addEventListener('DOMContentLoaded', function () {
     function obtenerFiltrados() {
         var buscado = $('txtBuscar').value;
         var palabras = norm(buscado).split(/\s+/).filter(Boolean);
-        return lista.filter(function (r, idx) {
+        return lista.filter(function (r) {
             if (!coincide(filtro, r)) return false;
-            var p = pajar(r, idx + 1);
+            var p = pajar(r);
             return palabras.every(function (w) { return p.indexOf(w) !== -1; });
         });
     }
 
     function dibujar() {
         var tbody = $('tbodyAdopciones');
+        var cards = $('vistaTarjetas');
+        var timeline = $('vistaTimeline');
         var buscado = $('txtBuscar').value;
         var palabras = norm(buscado).split(/\s+/).filter(Boolean);
         $('btnBorrarBusqueda').classList.toggle('visible', buscado.length > 0);
@@ -249,14 +273,20 @@ document.addEventListener('DOMContentLoaded', function () {
             else if (palabras.length) { titulo = 'Sin resultados para "' + buscado.trim() + '"'; detalle = 'Prueba con otro nombre de adoptante, gato, fecha u observación.'; }
             else if (filtro === 'mes') { titulo = 'No hay adopciones este mes'; detalle = 'Todavía no se ha registrado ninguna adopción en el mes actual.'; }
             else { titulo = 'No hay adopciones con observaciones'; detalle = 'Ninguna adopción tiene notas escritas.'; }
-            tbody.innerHTML = '<tr><td colspan="5"><div class="vacio"><i class="fa-solid fa-heart"></i><h3>' + esc(titulo) + '</h3><p>' + esc(detalle) + '</p></div></td></tr>';
+            var vacioHtml = '<div class="vacio"><i class="fa-solid fa-heart"></i><h3>' + esc(titulo) + '</h3><p>' + esc(detalle) + '</p></div>';
+            tbody.innerHTML = '<tr><td colspan="5">' + vacioHtml + '</td></tr>';
+            if (cards) cards.innerHTML = vacioHtml;
+            if (timeline) timeline.innerHTML = vacioHtml;
             return;
         }
 
-        var h = '';
+        var hTabla = '';
+        var hCards = '';
+        var hTimeline = '';
+
         f.forEach(function (r, i) {
             var sel = seleccionado !== null && String(seleccionado) === String(r.id);
-            var nroVisual = i + 1;
+            var nroVisual = r.nroVisual || (i + 1);
             var adoptante = r.adoptante || 'Sin adoptante';
             var gato = r.gato || 'Sin gato';
             var obsTexto = String(r.observaciones || '').trim();
@@ -264,20 +294,49 @@ document.addEventListener('DOMContentLoaded', function () {
                 ? '<span class="etq obs" title="' + esc(obsTexto) + '"><i class="fa-solid fa-comment-dots"></i><span>' + esc(obsTexto) + '</span></span>'
                 : '<span class="suave">Sin observaciones</span>';
 
-            h += '<tr class="fila' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '" data-nro="' + nroVisual + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms">' +
+            hTabla += '<tr class="fila' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '" data-nro="' + nroVisual + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms">' +
                 '<td class="id-num">#' + nroVisual + '</td>' +
-                '<td><div class="celda-usuario"><span class="av">' + esc(adoptante.charAt(0).toUpperCase()) + '</span><b>' + esc(adoptante) + '</b></div></td>' +
+                '<td><div class="celda-usuario"><span class="av">' + esc(adoptante.charAt(0).toUpperCase()) + '</span><div><b>' + esc(adoptante) + '</b><div class="sub-dato">Gato: ' + esc(gato) + '</div></div></div></td>' +
                 '<td><span class="etq"><i class="fa-solid fa-cat"></i> ' + esc(gato) + '</span></td>' +
                 '<td class="suave">' + esc(bonita(r.fechaAdopcion)) + '</td>' +
                 '<td>' + celdaObs + '</td></tr>';
+
+            hCards += '<article class="card-adop' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '" data-nro="' + nroVisual + '">' +
+                '<div class="card-adop-top"><strong>#' + nroVisual + ' · ' + esc(adoptante) + '</strong><span class="etq"><i class="fa-solid fa-cat"></i> ' + esc(gato) + '</span></div>' +
+                '<div class="card-adop-desc">' + esc(obsTexto || 'Sin observaciones registradas.') + '</div>' +
+                '<div class="card-adop-foot"><span><i class="fa-solid fa-calendar-days"></i> ' + esc(bonita(r.fechaAdopcion)) + '</span><span>Adopción registrada</span></div>' +
+                '</article>';
+
+            hTimeline += '<article class="tl-item' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '" data-nro="' + nroVisual + '">' +
+                '<div class="tl-head"><span class="etq">#' + nroVisual + ' · ' + esc(gato) + ' → ' + esc(adoptante) + '</span><span class="tl-fecha">' + esc(bonita(r.fechaAdopcion)) + '</span></div>' +
+                '<div class="card-adop-desc">' + esc(obsTexto || 'Sin observaciones registradas.') + '</div>' +
+                '</article>';
         });
-        tbody.innerHTML = h;
+
+        tbody.innerHTML = hTabla;
+        if (cards) cards.innerHTML = hCards;
+        if (timeline) timeline.innerHTML = hTimeline;
     }
 
-    $('tbodyAdopciones').addEventListener('click', function (e) {
-        var f = e.target.closest('tr.fila');
-        if (f) seleccionar(f.getAttribute('data-id'), Number(f.getAttribute('data-nro')));
+    function manejarClickItem(e) {
+        var el = e.target.closest('[data-id]');
+        if (el) seleccionar(el.getAttribute('data-id'), Number(el.getAttribute('data-nro')));
+    }
+
+    $('tbodyAdopciones').addEventListener('click', manejarClickItem);
+    if ($('vistaTarjetas')) $('vistaTarjetas').addEventListener('click', manejarClickItem);
+    if ($('vistaTimeline')) $('vistaTimeline').addEventListener('click', manejarClickItem);
+
+    document.querySelectorAll('[data-vista]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            vistaActual = btn.getAttribute('data-vista') || 'tabla';
+            document.querySelectorAll('.btn-vista').forEach(function (b) { b.classList.toggle('activo', b === btn); });
+            if ($('vistaTabla')) $('vistaTabla').classList.toggle('oculto', vistaActual !== 'tabla');
+            if ($('vistaTarjetas')) $('vistaTarjetas').classList.toggle('oculto', vistaActual !== 'tarjetas');
+            if ($('vistaTimeline')) $('vistaTimeline').classList.toggle('oculto', vistaActual !== 'timeline');
+        });
     });
+
     $('txtBuscar').addEventListener('input', dibujar);
     $('btnBorrarBusqueda').addEventListener('click', function () { $('txtBuscar').value = ''; dibujar(); $('txtBuscar').focus(); });
 
@@ -305,10 +364,13 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             var r = await llamar('GET', API);
             if (r.ok && Array.isArray(r.datos)) {
-                lista = ordenar(r.datos.map(normalizar));
+                lista = asignarCorrelativos(ordenar(r.datos.map(normalizar)));
                 if (seleccionado !== null && !lista.some(function (x) { return String(x.id) === String(seleccionado); })) {
                     seleccionado = null;
                     nroSeleccionado = null;
+                    actualizarModo();
+                } else if (seleccionado !== null) {
+                    nroSeleccionado = nroCorrelativo(seleccionado);
                     actualizarModo();
                 }
                 dibujar(); return;
@@ -411,7 +473,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var filas = datos.map(function (r, idx) {
             return [
-                idx + 1,
+                r.nroVisual || (idx + 1),
                 r.adoptante || 'Sin adoptante',
                 r.gato || 'Sin gato',
                 bonita(r.fechaAdopcion) || 'Sin fecha',
@@ -457,7 +519,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var filas = datos.map(function (r, idx) {
             return '<tr>' +
-                '<td>' + (idx + 1) + '</td>' +
+                '<td>' + (r.nroVisual || (idx + 1)) + '</td>' +
                 '<td>' + esc(r.adoptante || 'Sin adoptante') + '</td>' +
                 '<td>' + esc(r.gato || 'Sin gato') + '</td>' +
                 '<td>' + esc(bonita(r.fechaAdopcion) || 'Sin fecha') + '</td>' +
@@ -481,7 +543,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var nombreDoc = 'adopciones_adopta_amor.pdf';
         var pdfBlob = construirPDFBlob(datos);
         var resumen = datos.slice(0, 10).map(function (r, idx) {
-            return '#' + (idx + 1) + ' ' + (r.adoptante || 'Sin adoptante') + ' -> ' + (r.gato || 'Sin gato') + ' (' + (bonita(r.fechaAdopcion) || 'Sin fecha') + ')';
+            return '#' + (r.nroVisual || (idx + 1)) + ' ' + (r.adoptante || 'Sin adoptante') + ' -> ' + (r.gato || 'Sin gato') + ' (' + (bonita(r.fechaAdopcion) || 'Sin fecha') + ')';
         }).join('\n');
 
         var textoMensaje = '*Historial de Adopciones - Adopta Amor*\nTotal: ' + datos.length + '\n\n' + resumen;
@@ -518,4 +580,3 @@ document.addEventListener('DOMContentLoaded', function () {
     actualizarModo();
     cargar();
 });
-

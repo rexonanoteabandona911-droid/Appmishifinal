@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -12,9 +11,16 @@ namespace Mishi_App_para_web.Models
         [Column("id_adopcion")]
         public int IdAdopcion { get; set; }
 
-        [Required]
         [Column("id_solicitud")]
-        public int IdSolicitud { get; set; }
+        public int? IdSolicitud { get; set; }
+
+        [StringLength(120)]
+        [Column("Nombre_Adoptante")]
+        public string? NombreAdoptante { get; set; }
+
+        [StringLength(100)]
+        [Column("Nombre_Gato")]
+        public string? NombreGato { get; set; }
 
         [Required]
         [Column("Fecha_Adopcion", TypeName = "date")]

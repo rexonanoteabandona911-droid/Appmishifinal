@@ -157,7 +157,7 @@
             }
         }
 
-        /* MENÚ PRINCIPAL (IGUAL A CATÁLOGO / INDEX) */
+        /* MENÚ IDÉNTICO A INDEX */
         .navbar {
             position: fixed;
             top: 0;
@@ -913,14 +913,24 @@
                 color: var(--soft-pink);
             }
 
-        .acciones-exportar {
+        .herramientas-barra {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
             margin-bottom: 14px;
         }
 
-        .btn-exp {
+        .acciones-exportar,
+        .selector-vistas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-exp,
+        .btn-vista {
             border: 1px solid var(--card-border);
             background: rgba(255,255,255,.09);
             color: #fff;
@@ -936,7 +946,8 @@
             transition: .25s;
         }
 
-            .btn-exp:hover {
+            .btn-exp:hover,
+            .btn-vista:hover {
                 transform: translateY(-2px);
                 background: rgba(255,255,255,.17);
             }
@@ -954,6 +965,12 @@
             .btn-exp.xls {
                 border-color: rgba(103,232,249,.55);
                 color: var(--info);
+            }
+
+            .btn-vista.activo {
+                background: linear-gradient(135deg,var(--pink),#b5179e);
+                border-color: var(--pink);
+                box-shadow: 0 4px 14px rgba(255,77,141,.35);
             }
 
         .tabla-wrap {
@@ -1045,6 +1062,12 @@
                 word-break: break-word;
             }
 
+        .sub-dato {
+            font-size: .74rem;
+            color: rgba(255,255,255,.68);
+            margin-top: 2px;
+        }
+
         .av {
             flex: 0 0 34px;
             height: 34px;
@@ -1097,6 +1120,129 @@
                 word-break: break-word;
                 max-width: 260px;
             }
+
+        /* VISTA TARJETAS */
+        .vista-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 14px;
+            max-height: 560px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .card-adop {
+            padding: 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.15);
+            cursor: pointer;
+            transition: .25s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+            .card-adop:hover {
+                transform: translateY(-3px);
+                background: rgba(255,255,255,.11);
+                border-color: var(--soft-pink);
+            }
+
+            .card-adop.sel {
+                background: rgba(255,77,141,.18);
+                border-color: var(--pink);
+                box-shadow: 0 8px 22px rgba(255,77,141,.25);
+            }
+
+        .card-adop-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-adop-desc {
+            font-size: .79rem;
+            color: rgba(255,255,255,.85);
+            line-height: 1.55;
+            background: rgba(0,0,0,.22);
+            padding: 10px 12px;
+            border-radius: 12px;
+        }
+
+        .card-adop-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: .74rem;
+            color: rgba(255,255,255,.72);
+            margin-top: auto;
+        }
+
+        /* VISTA LÍNEA DE TIEMPO */
+        .vista-timeline {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 560px;
+            overflow-y: auto;
+            padding-left: 22px;
+            border-left: 2px solid rgba(255,158,196,.4);
+            margin-left: 8px;
+        }
+
+        .tl-item {
+            position: relative;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255,255,255,.07);
+            border: 1px solid rgba(255,255,255,.15);
+            cursor: pointer;
+            transition: .25s;
+        }
+
+            .tl-item::before {
+                content: '';
+                position: absolute;
+                left: -30px;
+                top: 18px;
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                background: var(--pink);
+                box-shadow: 0 0 0 4px rgba(255,77,141,.25);
+            }
+
+            .tl-item:hover {
+                background: rgba(255,255,255,.11);
+                border-color: var(--soft-pink);
+            }
+
+            .tl-item.sel {
+                background: rgba(255,77,141,.18);
+                border-color: var(--pink);
+            }
+
+        .tl-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tl-fecha {
+            font-size: .76rem;
+            font-weight: 600;
+            color: var(--soft-pink);
+        }
+
+        .oculto {
+            display: none !important;
+        }
 
         .esq td div {
             height: 14px;
@@ -1451,6 +1597,7 @@
             <li class="nav-item"><a href="acercade.html"><i class="fa-solid fa-circle-question"></i> Ayuda</a></li>
         </ul>
     </nav>
+
     <div class="container">
         <div class="encabezado">
             <div class="avatar"><i class="fa-solid fa-heart"></i></div>
@@ -1533,19 +1680,33 @@
                     <span class="contador">Mostrando <b id="lblCantMostrada">0</b></span>
                 </div>
 
-                <div class="acciones-exportar">
-                    <button type="button" class="btn-exp wa" id="btnExportWhatsApp">
-                        <i class="fa-brands fa-whatsapp"></i> WhatsApp
-                    </button>
-                    <button type="button" class="btn-exp pdf" id="btnExportPDF">
-                        <i class="fa-solid fa-file-pdf"></i> Exportar PDF
-                    </button>
-                    <button type="button" class="btn-exp xls" id="btnExportExcel">
-                        <i class="fa-solid fa-file-excel"></i> Exportar Excel
-                    </button>
+                <div class="herramientas-barra">
+                    <div class="acciones-exportar">
+                        <button type="button" class="btn-exp wa" id="btnExportWhatsApp">
+                            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                        </button>
+                        <button type="button" class="btn-exp pdf" id="btnExportPDF">
+                            <i class="fa-solid fa-file-pdf"></i> Exportar PDF
+                        </button>
+                        <button type="button" class="btn-exp xls" id="btnExportExcel">
+                            <i class="fa-solid fa-file-excel"></i> Exportar Excel
+                        </button>
+                    </div>
+
+                    <div class="selector-vistas" role="group" aria-label="Cambiar formato de vista">
+                        <button type="button" class="btn-vista activo" data-vista="tabla">
+                            <i class="fa-solid fa-table-list"></i> Tabla
+                        </button>
+                        <button type="button" class="btn-vista" data-vista="tarjetas">
+                            <i class="fa-solid fa-grip"></i> Tarjetas
+                        </button>
+                        <button type="button" class="btn-vista" data-vista="timeline">
+                            <i class="fa-solid fa-diagram-project"></i> Línea de tiempo
+                        </button>
+                    </div>
                 </div>
 
-                <div class="tabla-wrap">
+                <div class="tabla-wrap" id="vistaTabla">
                     <table>
                         <thead>
                             <tr>
@@ -1559,6 +1720,9 @@
                         <tbody id="tbodyAdopciones"></tbody>
                     </table>
                 </div>
+
+                <div class="vista-cards oculto" id="vistaTarjetas"></div>
+                <div class="vista-timeline oculto" id="vistaTimeline"></div>
             </div>
         </div>
     </div>
@@ -1570,10 +1734,8 @@
             <p id="modalMensaje"></p>
             <div class="modal-botones" id="modalBotones"></div>
         </div>
-    </div>         
+    </div>
     <script src="adopcion.js"></script>
-    <script src="mishi-historial.js"></script>
+    <script src="historial-navegacion.js"></script>
 </body>
 </html>
-
-

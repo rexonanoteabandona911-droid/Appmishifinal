@@ -37,6 +37,7 @@ public class UsuariosController : ControllerBase
         public string? claveActual { get; set; }
         public string? claveNueva { get; set; }
     }
+
     public class UsuarioAdminDto
     {
         public int Id { get; set; }
@@ -44,7 +45,7 @@ public class UsuariosController : ControllerBase
         public string? Correo { get; set; }
         public string? Telefono { get; set; }
         public string? Rol { get; set; }
-        public string? Clave { get; set; }   
+        public string? Clave { get; set; }
     }
 
     static string Hash(string clave)
@@ -53,6 +54,7 @@ public class UsuariosController : ControllerBase
         byte[] hash = Rfc2898DeriveBytes.Pbkdf2(clave, salt, 100000, HashAlgorithmName.SHA256, 32);
         return Convert.ToBase64String(salt) + "." + Convert.ToBase64String(hash);
     }
+
     static bool Verificar(string clave, string? guardado)
     {
         if (string.IsNullOrEmpty(guardado)) return false;
@@ -68,12 +70,61 @@ public class UsuariosController : ControllerBase
         catch (FormatException) { return false; }
     }
 
+    private static async Task<int> ResolverIdRolAsync(SqlConnection con, string? rolTexto)
+    {
+        string limpio = (rolTexto ?? "").Trim();
+        if (int.TryParse(limpio, out int idDirecto) && idDirecto > 0)
+            return idDirecto;
+
+        bool esAdmin = string.Equals(limpio, "Administrador", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(limpio, "Admin", StringComparison.OrdinalIgnoreCase);
+
+        try
+        {
+            string patron = esAdmin ? "%admin%" : "%adopt%";
+            using var cmdRol = new SqlCommand(
+                "SELECT TOP 1 id_rol FROM dbo.Roles WHERE LOWER(Nombre) LIKE @p ORDER BY id_rol", con);
+            cmdRol.Parameters.AddWithValue("@p", patron);
+            var res = await cmdRol.ExecuteScalarAsync();
+            if (res != null && res != DBNull.Value)
+                return Convert.ToInt32(res);
+        }
+        catch
+        {
+            // Usa el identificador real de dbo.Roles si falla la consulta
+        }
+
+        return esAdmin ? 3 : 1;
+    }
+
+    private static string FormatearRol(object? valorRol)
+    {
+        if (valorRol == null || valorRol == DBNull.Value) return "Adoptante";
+
+        string texto = valorRol.ToString()?.Trim() ?? "";
+
+        if (texto == "3" ||
+            string.Equals(texto, "Administrador", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(texto, "Admin", StringComparison.OrdinalIgnoreCase))
+            return "Administrador";
+
+        if (texto == "1" ||
+            string.Equals(texto, "Adoptante", StringComparison.OrdinalIgnoreCase))
+            return "Adoptante";
+
+        if (texto == "2" ||
+            string.Equals(texto, "Rescatista", StringComparison.OrdinalIgnoreCase))
+            return "Rescatista";
+
+        return string.IsNullOrEmpty(texto) ? "Adoptante" : texto;
+    }
+
     [HttpGet]
     public async Task<IActionResult> ObtenerUsuarios()
     {
         using var con = new SqlConnection(cs);
         await con.OpenAsync();
-        using var cmd = new SqlCommand("SELECT Id, Nombre, Correo, Telefono, Rol FROM Usuarios", con);
+        using var cmd = new SqlCommand("SELECT Id, Nombre, Correo, Telefono, id_rol FROM Usuarios", con);
         using var r = await cmd.ExecuteReaderAsync();
 
         var lista = new List<object>();
@@ -85,7 +136,7 @@ public class UsuariosController : ControllerBase
                 nombre = r.IsDBNull(1) ? "" : r.GetString(1),
                 correo = r.IsDBNull(2) ? "" : r.GetString(2),
                 telefono = r.IsDBNull(3) ? "" : r.GetString(3),
-                rol = r.IsDBNull(4) ? "Adoptante" : r.GetString(4)
+                rol = FormatearRol(r.IsDBNull(4) ? null : r.GetValue(4))
             });
         }
         return Ok(lista);
@@ -106,7 +157,7 @@ public class UsuariosController : ControllerBase
         {
             using var con = new SqlConnection(cs);
             await con.OpenAsync();
-            using var cmd = new SqlCommand("SELECT Id, Nombre, ClaveHash, Rol FROM Usuarios WHERE Correo = @c", con);
+            using var cmd = new SqlCommand("SELECT Id, Nombre, ClaveHash, id_rol FROM Usuarios WHERE Correo = @c", con);
             cmd.Parameters.AddWithValue("@c", d.correo.Trim());
             using var r = await cmd.ExecuteReaderAsync();
 
@@ -120,7 +171,7 @@ public class UsuariosController : ControllerBase
                         id = r.GetInt32(0),
                         nombre = r.IsDBNull(1) ? "" : r.GetString(1),
                         correo = d.correo.Trim(),
-                        rol = r.IsDBNull(3) ? "Adoptante" : r.GetString(3)
+                        rol = FormatearRol(r.IsDBNull(3) ? null : r.GetValue(3))
                     });
                 }
             }
@@ -138,7 +189,7 @@ public class UsuariosController : ControllerBase
         using var con = new SqlConnection(cs);
         await con.OpenAsync();
         using var cmd = new SqlCommand(
-            "SELECT Id, Nombre, Correo, Telefono, Rol FROM Usuarios WHERE Id = @id", con);
+            "SELECT Id, Nombre, Correo, Telefono, id_rol FROM Usuarios WHERE Id = @id", con);
         cmd.Parameters.AddWithValue("@id", id);
         using var r = await cmd.ExecuteReaderAsync();
         if (!await r.ReadAsync())
@@ -150,7 +201,7 @@ public class UsuariosController : ControllerBase
             nombre = r.IsDBNull(1) ? "" : r.GetString(1),
             correo = r.IsDBNull(2) ? "" : r.GetString(2),
             telefono = r.IsDBNull(3) ? "" : r.GetString(3),
-            rol = r.IsDBNull(4) ? "Adoptante" : r.GetString(4)
+            rol = FormatearRol(r.IsDBNull(4) ? null : r.GetValue(4))
         });
     }
 
@@ -223,13 +274,15 @@ public class UsuariosController : ControllerBase
                     return Conflict(new { mensaje = "Ese correo ya está registrado" });
             }
 
+            int idRol = await ResolverIdRolAsync(con, d.rol);
+
             using var cmd = new SqlCommand(
-                "INSERT INTO Usuarios (Nombre, Correo, Telefono, ClaveHash, Rol) VALUES (@n, @c, @t, @h, @r)", con);
+                "INSERT INTO Usuarios (Nombre, Correo, Telefono, ClaveHash, id_rol) VALUES (@n, @c, @t, @h, @r)", con);
             cmd.Parameters.AddWithValue("@n", d.nombre.Trim());
             cmd.Parameters.AddWithValue("@c", d.correo.Trim());
             cmd.Parameters.AddWithValue("@t", string.IsNullOrWhiteSpace(d.telefono) ? DBNull.Value : d.telefono.Trim());
             cmd.Parameters.AddWithValue("@h", Hash(d.clave));
-            cmd.Parameters.AddWithValue("@r", string.IsNullOrWhiteSpace(d.rol) ? "Adoptante" : d.rol.Trim());
+            cmd.Parameters.AddWithValue("@r", idRol);
             await cmd.ExecuteNonQueryAsync();
 
             return Ok(new { mensaje = "Cuenta creada" });
@@ -247,6 +300,7 @@ public class UsuariosController : ControllerBase
             return StatusCode(500, new { mensaje = "No se pudo crear la cuenta: " + ex.Message });
         }
     }
+
     [HttpPut]
     [HttpPut("{id}")]
     public async Task<IActionResult> Actualizar(int? id, [FromBody] UsuarioAdminDto d)
@@ -263,9 +317,6 @@ public class UsuariosController : ControllerBase
         if (cambiaClave && d.Clave!.Length < 4)
             return BadRequest(new { mensaje = "La contraseña debe tener al menos 4 caracteres" });
 
-        string rol = string.Equals((d.Rol ?? "").Trim(), "Administrador", StringComparison.OrdinalIgnoreCase)
-            ? "Administrador" : "Adoptante";
-
         try
         {
             using var con = new SqlConnection(cs);
@@ -280,14 +331,16 @@ public class UsuariosController : ControllerBase
                     return Conflict(new { mensaje = "Ya existe otro usuario con ese correo" });
             }
 
-            var sql = "UPDATE Usuarios SET Nombre = @n, Correo = @c, Telefono = @t, Rol = @r"
+            int idRol = await ResolverIdRolAsync(con, d.Rol);
+
+            var sql = "UPDATE Usuarios SET Nombre = @n, Correo = @c, Telefono = @t, id_rol = @r"
                     + (cambiaClave ? ", ClaveHash = @h" : "")
                     + " WHERE Id = @id";
             using var cmd = new SqlCommand(sql, con);
             cmd.Parameters.AddWithValue("@n", d.Nombre.Trim());
             cmd.Parameters.AddWithValue("@c", d.Correo.Trim());
             cmd.Parameters.AddWithValue("@t", string.IsNullOrWhiteSpace(d.Telefono) ? DBNull.Value : d.Telefono.Trim());
-            cmd.Parameters.AddWithValue("@r", rol);
+            cmd.Parameters.AddWithValue("@r", idRol);
             if (cambiaClave) cmd.Parameters.AddWithValue("@h", Hash(d.Clave!));
             cmd.Parameters.AddWithValue("@id", d.Id);
 
@@ -302,6 +355,7 @@ public class UsuariosController : ControllerBase
             return StatusCode(500, new { mensaje = "No se pudo actualizar el usuario: " + ex.Message });
         }
     }
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> Eliminar(int id)
     {

@@ -1,15 +1,21 @@
 ﻿// ============================================================
 // GESTIÓN DE DONACIONES - ADOPTA AMOR
-// Compatible con donaciones.html + PDF, Excel, Documento WhatsApp y 3 innovaciones
+// Compatible con donaciones.html + PDF, Excel, Documento WhatsApp
+// Numeración correlativa 1..10+ de usuarios vinculada al ID real de BD
 // ============================================================
 "use strict";
 
 const API_URL = "/api/Donaciones";
+const USUARIOS_URLS = ["/api/Usuarios", "/api/usuarios"];
 const $ = id => document.getElementById(id);
 
 let donaciones = [];
+let usuariosLista = [];
+let mapaUsuariosPorNro = new Map();
+let mapaUsuariosPorId = new Map();
 let seleccionadoId = null;
 let filtroActual = "todos";
+let vistaActual = "tabla";
 let solicitudEnCurso = false;
 
 document.addEventListener("DOMContentLoaded", iniciarModulo);
@@ -31,6 +37,23 @@ function iniciarModulo() {
 
     if ($("navToggle") && $("navMenu")) {
         $("navToggle").addEventListener("click", () => $("navMenu").classList.toggle("abierto"));
+    }
+
+    document.querySelectorAll(".dropdown > .dropbtn").forEach(btn => {
+        btn.addEventListener("click", e => {
+            if (window.innerWidth <= 980) {
+                e.preventDefault();
+                btn.parentElement.classList.toggle("abierto");
+            }
+        });
+    });
+
+    document.querySelectorAll(".btn-vista").forEach(btn => {
+        btn.addEventListener("click", () => cambiarVista(btn.getAttribute("data-vista") || "tabla"));
+    });
+
+    if ($("btnAccionRapida")) {
+        $("btnAccionRapida").addEventListener("click", aplicarAccionRapidaDosis);
     }
 
     $("formDonacion").addEventListener("submit", agregarDonacion);
@@ -59,11 +82,11 @@ function iniciarModulo() {
         });
     }
 
-    $("txtBuscar").addEventListener("input", () => { actualizarBotonBusqueda(); renderizarTabla(); });
+    $("txtBuscar").addEventListener("input", () => { actualizarBotonBusqueda(); renderizarVistaActual(); });
     $("btnBorrarBusqueda").addEventListener("click", () => {
         $("txtBuscar").value = "";
         actualizarBotonBusqueda();
-        renderizarTabla();
+        renderizarVistaActual();
         $("txtBuscar").focus();
     });
 
@@ -78,7 +101,7 @@ function iniciarModulo() {
                 filtroActual = f || "todos";
             }
             sincronizarFiltros();
-            renderizarTabla();
+            renderizarVistaActual();
         });
     });
 
@@ -90,8 +113,14 @@ function iniciarModulo() {
     document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarModal(); });
 
     [["txtUsuarioId", "grpUsuario"], ["txtTipoInsumo", "grpTipoInsumo"], ["txtCantidad", "grpCantidad"], ["txtFechaDonacion", "grpFecha"]].forEach(([inputId, groupId]) => {
-        $(inputId).addEventListener("input", () => $(groupId).classList.remove("invalido"));
-        $(inputId).addEventListener("change", () => $(groupId).classList.remove("invalido"));
+        $(inputId).addEventListener("input", () => {
+            $(groupId).classList.remove("invalido");
+            if (inputId === "txtUsuarioId") actualizarNombreUsuarioVisible();
+        });
+        $(inputId).addEventListener("change", () => {
+            $(groupId).classList.remove("invalido");
+            if (inputId === "txtUsuarioId") actualizarNombreUsuarioVisible();
+        });
     });
 
     cargarFechaActual();
@@ -99,7 +128,99 @@ function iniciarModulo() {
     actualizarBannerDonacion();
     actualizarBotonBusqueda();
     sincronizarFiltros();
+    cambiarVista("tabla");
+    cargarUsuariosReferencia();
     cargarDonaciones();
+}
+
+async function cargarUsuariosReferencia() {
+    for (const ruta of USUARIOS_URLS) {
+        try {
+            const resp = await fetch(ruta, { headers: { Accept: "application/json" }, cache: "no-store" });
+            if (!resp.ok) continue;
+            const rawData = await resp.json();
+            const lista = Array.isArray(rawData)
+                ? rawData
+                : (Array.isArray(rawData?.items) ? rawData.items : []);
+
+            usuariosLista = [];
+            mapaUsuariosPorNro.clear();
+            mapaUsuariosPorId.clear();
+
+            lista.forEach((u, idx) => {
+                const idReal = Number(u?.id ?? u?.Id);
+                const nombre = String(u?.nombre ?? u?.Nombre ?? "").trim();
+                if (idReal > 0) {
+                    const item = {
+                        nro: idx + 1,
+                        id: idReal,
+                        nombre: nombre || `Usuario ${idReal}`
+                    };
+                    usuariosLista.push(item);
+                    mapaUsuariosPorNro.set(item.nro, item);
+                    mapaUsuariosPorId.set(item.id, item);
+                }
+            });
+
+            actualizarNombreUsuarioVisible();
+            renderizarVistaActual();
+            return;
+        } catch { }
+    }
+    actualizarNombreUsuarioVisible();
+}
+
+function resolverUsuarioIdDesdeInput(valorInput) {
+    const raw = String(valorInput ?? "").trim();
+    if (!raw) return null;
+    const num = Number(raw);
+    if (!Number.isInteger(num) || num <= 0) return NaN;
+
+    if (mapaUsuariosPorNro.has(num)) return mapaUsuariosPorNro.get(num).id;
+    if (mapaUsuariosPorId.has(num)) return num;
+    return num;
+}
+
+function textoUsuarioMostrar(idReal) {
+    if (idReal === null || idReal === undefined || String(idReal).trim() === "") return "—";
+    const idNum = Number(idReal);
+    const info = mapaUsuariosPorId.get(idNum);
+    if (info) return `#${info.nro} · ${info.nombre}`;
+    return `ID ${idNum}`;
+}
+
+function actualizarNombreUsuarioVisible() {
+    const grupo = $("grpUsuario");
+    if (!grupo) return;
+    grupo.querySelectorAll(".nombre-usuario-hint").forEach(el => el.remove());
+}
+
+function cambiarVista(modo) {
+    vistaActual = ["tabla", "tarjetas", "timeline"].includes(modo) ? modo : "tabla";
+    document.querySelectorAll(".btn-vista").forEach(btn => {
+        btn.classList.toggle("activo", btn.getAttribute("data-vista") === vistaActual);
+    });
+    if ($("vistaTabla")) $("vistaTabla").classList.toggle("oculto", vistaActual !== "tabla");
+    if ($("vistaTarjetas")) $("vistaTarjetas").classList.toggle("oculto", vistaActual !== "tarjetas");
+    if ($("vistaTimeline")) $("vistaTimeline").classList.toggle("oculto", vistaActual !== "timeline");
+    renderizarVistaActual();
+}
+
+function aplicarAccionRapidaDosis() {
+    cargarFechaActual();
+    $("grpFecha")?.classList.remove("invalido");
+    if ($("txtTipoInsumo") && !$("txtTipoInsumo").value.trim()) {
+        $("txtTipoInsumo").value = "Dosis / Insumo";
+    }
+    if ($("txtCantidad") && !$("txtCantidad").value.trim()) {
+        $("txtCantidad").value = "1.00";
+    }
+    if ($("txtObservaciones") && !$("txtObservaciones").value.trim()) {
+        $("txtObservaciones").value = "Aplicación / donación rápida de dosis.";
+    }
+    actualizarContadorObs();
+    actualizarBannerDonacion();
+    $("txtTipoInsumo")?.focus();
 }
 
 function actualizarContadorObs() {
@@ -196,14 +317,20 @@ async function cargarDonaciones(mostrarError = true) {
     try {
         const response = await fetch(API_URL, { headers: { Accept: "application/json" }, cache: "no-store" });
         const data = await leerRespuesta(response);
-        donaciones = Array.isArray(data) ? ordenarDonaciones(data) : [];
-        renderizarTabla();
+        const listaRecibida = Array.isArray(data)
+            ? data
+            : (Array.isArray(data?.items) ? data.items : []);
+        donaciones = ordenarDonaciones(listaRecibida).filter(x => Number(prop(x, "id", "Id")) > 0);
+        if (seleccionadoId !== null && !donaciones.some(x => Number(prop(x, "id", "Id")) === Number(seleccionadoId))) {
+            seleccionadoId = null;
+        }
+        renderizarVistaActual();
         actualizarResumen();
         return true;
     } catch (error) {
         console.error("Error cargando donaciones:", error);
         donaciones = [];
-        renderizarTabla();
+        renderizarVistaActual();
         actualizarResumen();
         if (mostrarError) mostrarModal("No se pudieron cargar las donaciones", error.message + " Comprueba que DonacionesController esté ejecutándose.", "error");
         return false;
@@ -228,9 +355,11 @@ function obtenerListaFiltrada() {
         if (filtroActual === "mes" && !esEsteMesDonacion(prop(d, "fechaDonacion", "FechaDonacion"))) return false;
         if (filtroActual === "notas" && !tieneObservacionesDonacion(d)) return false;
         if (!buscar) return true;
+        const uid = prop(d, "usuarioId", "UsuarioId");
         return [
             prop(d, "id", "Id"),
-            prop(d, "usuarioId", "UsuarioId"),
+            uid,
+            textoUsuarioMostrar(uid),
             prop(d, "tipoInsumo", "TipoInsumo"),
             prop(d, "cantidad", "Cantidad"),
             prop(d, "fechaDonacion", "FechaDonacion"),
@@ -241,16 +370,23 @@ function obtenerListaFiltrada() {
 
 function sincronizarFiltros() {
     document.querySelectorAll("[data-filtro]").forEach(el => {
-        el.classList.toggle("activo", el.getAttribute("data-filtro") === filtroActual);
+        const f = el.getAttribute("data-filtro");
+        el.classList.toggle("activo", f === filtroActual || (f === "cantidad" && filtroActual === "todos" && !($("txtBuscar").value || "").trim()));
     });
 }
 
-function renderizarTabla() {
+function renderizarVistaActual() {
+    const lista = obtenerListaFiltrada();
+    $("lblCantMostrada").textContent = lista.length;
+    renderizarTabla(lista);
+    renderizarTarjetas(lista);
+    renderizarTimeline(lista);
+}
+
+function renderizarTabla(lista) {
     const tbody = $("tbodyDonaciones");
     if (!tbody) return;
-    const lista = obtenerListaFiltrada();
 
-    $("lblCantMostrada").textContent = lista.length;
     if (!lista.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="vacio"><i class="fa-solid fa-magnifying-glass"></i><h3>No hay donaciones</h3><p>No se encontraron registros con ese filtro o búsqueda.</p></td></tr>`;
         return;
@@ -268,10 +404,74 @@ function renderizarTabla() {
             ? `<span class="etq obs" title="${escaparHtml(observaciones)}"><i class="fa-solid fa-comment-dots"></i><span>${escaparHtml(observaciones)}</span></span>`
             : `<span class="suave">—</span>`;
 
-        return `<tr class="fila ${id === Number(seleccionadoId) ? "sel" : ""}" data-id="${id}"><td class="id-num">#${nroOrden}</td><td class="suave">${escaparHtml(usuario ?? "—")}</td><td><span class="etq"><i class="fa-solid fa-box-open"></i> ${escaparHtml(tipo)}</span></td><td class="suave">${Number.isFinite(cantidad) ? cantidad.toFixed(2) : "0.00"}</td><td class="suave">${escaparHtml(formatearFecha(fecha))}</td><td>${celdaObs}</td></tr>`;
+        return `<tr class="fila ${id === Number(seleccionadoId) ? "sel" : ""}" data-id="${id}"><td class="id-num">#${nroOrden}</td><td class="suave">${escaparHtml(textoUsuarioMostrar(usuario))}</td><td><span class="etq"><i class="fa-solid fa-box-open"></i> ${escaparHtml(tipo)}</span></td><td class="suave">${Number.isFinite(cantidad) ? cantidad.toFixed(2) : "0.00"}</td><td class="suave">${escaparHtml(formatearFecha(fecha))}</td><td>${celdaObs}</td></tr>`;
     }).join("");
 
     tbody.querySelectorAll("tr[data-id]").forEach(fila => fila.addEventListener("click", () => seleccionarDonacion(Number(fila.dataset.id))));
+}
+
+function renderizarTarjetas(lista) {
+    const cont = $("vistaTarjetas");
+    if (!cont) return;
+
+    if (!lista.length) {
+        cont.innerHTML = `<div class="vacio" style="grid-column:1/-1"><i class="fa-solid fa-magnifying-glass"></i><h3>No hay donaciones</h3><p>No se encontraron registros con ese filtro o búsqueda.</p></div>`;
+        return;
+    }
+
+    cont.innerHTML = lista.map((d, idx) => {
+        const id = Number(prop(d, "id", "Id"));
+        const usuario = prop(d, "usuarioId", "UsuarioId");
+        const tipo = prop(d, "tipoInsumo", "TipoInsumo") ?? "";
+        const cantidad = Number(prop(d, "cantidad", "Cantidad") ?? 0);
+        const fecha = prop(d, "fechaDonacion", "FechaDonacion");
+        const observaciones = String(prop(d, "observaciones", "Observaciones") ?? "").trim();
+
+        return `<div class="card-don ${id === Number(seleccionadoId) ? "sel" : ""}" data-id="${id}">
+            <div class="card-don-top">
+                <span class="id-num">#${idx + 1}</span>
+                <span class="etq"><i class="fa-solid fa-box-open"></i> ${escaparHtml(tipo)}</span>
+            </div>
+            <div style="font-size:.84rem;font-weight:600;color:var(--soft-pink)">Cantidad: ${Number.isFinite(cantidad) ? cantidad.toFixed(2) : "0.00"}</div>
+            <div class="card-don-desc">${escaparHtml(observaciones || "Sin observaciones adicionales.")}</div>
+            <div class="card-don-foot">
+                <span><i class="fa-solid fa-user"></i> ${escaparHtml(textoUsuarioMostrar(usuario))}</span>
+                <span>${escaparHtml(formatearFecha(fecha))}</span>
+            </div>
+        </div>`;
+    }).join("");
+
+    cont.querySelectorAll("[data-id]").forEach(el => el.addEventListener("click", () => seleccionarDonacion(Number(el.dataset.id))));
+}
+
+function renderizarTimeline(lista) {
+    const cont = $("vistaTimeline");
+    if (!cont) return;
+
+    if (!lista.length) {
+        cont.innerHTML = `<div class="vacio"><i class="fa-solid fa-magnifying-glass"></i><h3>No hay donaciones</h3><p>No se encontraron registros con ese filtro o búsqueda.</p></div>`;
+        return;
+    }
+
+    cont.innerHTML = lista.map((d, idx) => {
+        const id = Number(prop(d, "id", "Id"));
+        const usuario = prop(d, "usuarioId", "UsuarioId");
+        const tipo = prop(d, "tipoInsumo", "TipoInsumo") ?? "";
+        const cantidad = Number(prop(d, "cantidad", "Cantidad") ?? 0);
+        const fecha = prop(d, "fechaDonacion", "FechaDonacion");
+        const observaciones = String(prop(d, "observaciones", "Observaciones") ?? "").trim();
+
+        return `<div class="tl-item ${id === Number(seleccionadoId) ? "sel" : ""}" data-id="${id}">
+            <div class="tl-head">
+                <span class="etq"><i class="fa-solid fa-box-open"></i> #${idx + 1} · ${escaparHtml(tipo)} (${Number.isFinite(cantidad) ? cantidad.toFixed(2) : "0.00"})</span>
+                <span class="tl-fecha"><i class="fa-regular fa-clock"></i> ${escaparHtml(formatearFecha(fecha))}</span>
+            </div>
+            <div style="font-size:.82rem;color:rgba(255,255,255,.88)">${escaparHtml(observaciones || "Sin observaciones.")}</div>
+            <div style="font-size:.73rem;color:rgba(255,255,255,.68);margin-top:6px">Usuario: ${escaparHtml(textoUsuarioMostrar(usuario))}</div>
+        </div>`;
+    }).join("");
+
+    cont.querySelectorAll("[data-id]").forEach(el => el.addEventListener("click", () => seleccionarDonacion(Number(el.dataset.id))));
 }
 
 function actualizarResumen() {
@@ -288,32 +488,36 @@ function actualizarBotonBusqueda() {
 }
 
 function seleccionarDonacion(id) {
-    const d = donaciones.find(x => Number(prop(x, "id", "Id")) === id);
+    const idNum = Number(id);
+    if (!idNum || idNum <= 0) return;
+    const d = donaciones.find(x => Number(prop(x, "id", "Id")) === idNum);
     if (!d) return;
-    seleccionadoId = id;
-    $("txtId").value = nroCorrelativo(id);
+    seleccionadoId = idNum;
+    $("txtId").value = `#${idNum}`;
     const uid = prop(d, "usuarioId", "UsuarioId");
-    $("txtUsuarioId").value = uid == null ? "" : uid;
+    const infoUsuario = uid != null ? mapaUsuariosPorId.get(Number(uid)) : null;
+    $("txtUsuarioId").value = uid == null ? "" : (infoUsuario ? infoUsuario.nro : uid);
     $("txtTipoInsumo").value = prop(d, "tipoInsumo", "TipoInsumo") ?? "";
     $("txtCantidad").value = prop(d, "cantidad", "Cantidad") ?? "";
     $("txtFechaDonacion").value = fechaParaInput(prop(d, "fechaDonacion", "FechaDonacion"));
     $("txtObservaciones").value = prop(d, "observaciones", "Observaciones") ?? "";
     actualizarContadorObs();
     actualizarBannerDonacion();
-    $("txtModo").textContent = `Modificando #${nroCorrelativo(id)}`;
+    actualizarNombreUsuarioVisible();
+    $("txtModo").textContent = `Modificando #${nroCorrelativo(idNum)} (ID ${idNum})`;
     $("badgeModo").classList.add("editando");
     $("btnAgregar").disabled = true;
     $("btnModificar").disabled = false;
     $("btnEliminar").disabled = false;
     limpiarErrores();
-    renderizarTabla();
+    renderizarVistaActual();
 }
 
 function obtenerDatos() {
     const fecha = $("txtFechaDonacion").value.trim();
-    const rawUsuario = $("txtUsuarioId").value.trim();
+    const usuarioResuelto = resolverUsuarioIdDesdeInput($("txtUsuarioId").value);
     return {
-        usuarioId: rawUsuario ? Number(rawUsuario) : null,
+        usuarioId: usuarioResuelto,
         tipoInsumo: $("txtTipoInsumo").value.trim(),
         cantidad: Number($("txtCantidad").value),
         fechaDonacion: fecha ? `${fecha}:00` : "",
@@ -323,6 +527,9 @@ function obtenerDatos() {
 
 function validar(d) {
     limpiarErrores();
+    if (d.usuarioId !== null && (!Number.isInteger(d.usuarioId) || d.usuarioId <= 0)) {
+        return errorCampo("grpUsuario", "Escribe un número de usuario válido (1, 2, 3...) o déjalo vacío.", "txtUsuarioId");
+    }
     if (!d.tipoInsumo) return errorCampo("grpTipoInsumo", "Ingresa el tipo de insumo.", "txtTipoInsumo");
     if (d.tipoInsumo.length > 60) return errorCampo("grpTipoInsumo", "El tipo de insumo no puede superar 60 caracteres.", "txtTipoInsumo");
     if (!Number.isFinite(d.cantidad) || d.cantidad <= 0 || d.cantidad > 99999999.99) return errorCampo("grpCantidad", "La cantidad debe ser mayor que cero y no superar 99999999.99.", "txtCantidad");
@@ -367,18 +574,19 @@ async function agregarDonacion(evento) {
 }
 
 async function modificarDonacion() {
-    if (seleccionadoId === null) {
+    if (seleccionadoId === null || Number(seleccionadoId) <= 0) {
         mostrarModal("Selecciona una donación", "Haz clic en una fila de la tabla para modificarla.", "warn");
         return;
     }
     if (solicitudEnCurso) return;
     const datos = obtenerDatos();
     if (!validar(datos)) return;
+    const idReal = Number(seleccionadoId);
     await ejecutarOperacion(async () => {
-        const response = await fetch(`${API_URL}/${seleccionadoId}`, {
+        const response = await fetch(`${API_URL}/${idReal}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({ id: seleccionadoId, ...datos })
+            body: JSON.stringify({ id: idReal, ...datos })
         });
         await leerRespuesta(response);
         const actualizado = await cargarDonaciones(false);
@@ -388,11 +596,11 @@ async function modificarDonacion() {
 }
 
 function eliminarDonacion() {
-    if (seleccionadoId === null) {
+    if (seleccionadoId === null || Number(seleccionadoId) <= 0) {
         mostrarModal("Selecciona una donación", "Haz clic en una fila de la tabla para eliminarla.", "warn");
         return;
     }
-    const id = seleccionadoId;
+    const id = Number(seleccionadoId);
     const nro = nroCorrelativo(id);
     mostrarModal("¿Eliminar donación?", `¿Seguro que deseas eliminar la donación #${nro}? Esta acción no se puede deshacer.`, "warn", [
         { texto: "CANCELAR", clase: "", accion: () => { } },
@@ -422,7 +630,7 @@ async function ejecutarOperacion(operacion, tituloError) {
     finally {
         solicitudEnCurso = false;
         $("btnAgregar").classList.remove("cargando");
-        const editando = seleccionadoId !== null;
+        const editando = seleccionadoId !== null && Number(seleccionadoId) > 0;
         $("btnAgregar").disabled = editando;
         $("btnModificar").disabled = !editando;
         $("btnEliminar").disabled = !editando;
@@ -435,6 +643,7 @@ function limpiarFormulario() {
     $("txtId").value = "";
     actualizarContadorObs();
     actualizarBannerDonacion();
+    actualizarNombreUsuarioVisible();
     $("txtModo").textContent = "Nuevo registro";
     $("badgeModo").classList.remove("editando");
     $("btnAgregar").disabled = false;
@@ -442,7 +651,7 @@ function limpiarFormulario() {
     $("btnEliminar").disabled = true;
     limpiarErrores();
     cargarFechaActual();
-    renderizarTabla();
+    renderizarVistaActual();
 }
 
 function cargarFechaActual() {
@@ -490,7 +699,7 @@ function construirPDFBlob(datos) {
 
     const filas = datos.map((d, idx) => [
         idx + 1,
-        prop(d, "usuarioId", "UsuarioId") ?? "—",
+        textoUsuarioMostrar(prop(d, "usuarioId", "UsuarioId")),
         prop(d, "tipoInsumo", "TipoInsumo") ?? "",
         Number(prop(d, "cantidad", "Cantidad") || 0).toFixed(2),
         formatearFecha(prop(d, "fechaDonacion", "FechaDonacion")),
@@ -500,7 +709,7 @@ function construirPDFBlob(datos) {
     if (typeof doc.autoTable === "function") {
         doc.autoTable({
             startY: 28,
-            head: [["#", "Usuario ID", "Tipo de insumo", "Cantidad", "Fecha donación", "Observaciones"]],
+            head: [["#", "Usuario", "Tipo de insumo", "Cantidad", "Fecha donación", "Observaciones"]],
             body: filas,
             headStyles: { fillColor: [60, 9, 108] },
             styles: { fontSize: 9 }
@@ -541,7 +750,7 @@ function descargarExcel() {
 
     const filas = datos.map((d, idx) => `<tr>
         <td>${idx + 1}</td>
-        <td>${escaparHtml(prop(d, "usuarioId", "UsuarioId") ?? "—")}</td>
+        <td>${escaparHtml(textoUsuarioMostrar(prop(d, "usuarioId", "UsuarioId")))}</td>
         <td>${escaparHtml(prop(d, "tipoInsumo", "TipoInsumo") ?? "")}</td>
         <td>${Number(prop(d, "cantidad", "Cantidad") || 0).toFixed(2)}</td>
         <td>${escaparHtml(formatearFecha(prop(d, "fechaDonacion", "FechaDonacion")))}</td>
@@ -551,7 +760,7 @@ function descargarExcel() {
     const htmlExcel = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
         <head><meta charset="UTF-8"></head><body><table border="1">
         <thead><tr style="background:#3c096c;color:#fff;font-weight:bold;">
-        <th>#</th><th>Usuario ID</th><th>Tipo de Insumo</th><th>Cantidad</th><th>Fecha Donación</th><th>Observaciones</th>
+        <th>#</th><th>Usuario</th><th>Tipo de Insumo</th><th>Cantidad</th><th>Fecha Donación</th><th>Observaciones</th>
         </tr></thead><tbody>${filas}</tbody></table></body></html>`;
 
     descargarBlob(new Blob(["\uFEFF" + htmlExcel], { type: "application/vnd.ms-excel;charset=utf-8;" }), "donaciones_adopta_amor.xls");

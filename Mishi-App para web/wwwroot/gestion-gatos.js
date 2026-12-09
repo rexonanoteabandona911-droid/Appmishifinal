@@ -1,16 +1,16 @@
 ﻿// @ts-nocheck
-// gestion-gatos.js -> CRUD de Gatos (/api/gatos), PDF, Excel, Documento WhatsApp y 3 innovaciones
 document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
     var API = '/api/gatos';
-    var API_RAZAS = '/api/gatos/razas';
+    var FECHA_MIN = '2000-01-01';
     var $ = function (id) { return document.getElementById(id); };
 
     var lista = [];
-    var razas = [];
     var seleccionado = null;
+    var nroSeleccionado = null;
     var filtro = 'todos';
+    var vistaActual = 'tabla';
     var ocupado = false;
 
     function esc(t) {
@@ -29,113 +29,109 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         return '';
     }
-    function hoyISO() {
+    function tomarTextoNoVacio(o, claves) {
+        if (!o || typeof o !== 'object') return '';
+        for (var i = 0; i < claves.length; i++) {
+            var v = o[claves[i]];
+            if (v !== undefined && v !== null && String(v).trim() !== '') {
+                return String(v).trim();
+            }
+        }
+        return '';
+    }
+    function extraerNum(val) {
+        if (val === undefined || val === null || val === '') return null;
+        if (typeof val === 'number') return Number.isFinite(val) && val > 0 ? Math.trunc(val) : null;
+        if (typeof val === 'object') {
+            return extraerNum(val.idReporte ?? val.IdReporte ?? val.id_reporte ?? val.id ?? val.Id ?? null);
+        }
+        var m = String(val).match(/\d+/);
+        if (!m) return null;
+        var n = parseInt(m[0], 10);
+        return n > 0 ? n : null;
+    }
+    function hoy() {
         var d = new Date();
         return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     }
-    function fechaBonita(iso) {
+    function sinHora(v) {
+        return v ? String(v).substring(0, 10) : '';
+    }
+    function bonita(iso) {
         var p = String(iso || '').split('-');
         return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '';
     }
+
+    function calcularEdad(isoFecha, edadApi) {
+        if (typeof edadApi === 'number' && !isNaN(edadApi) && edadApi >= 0) return edadApi;
+        if (!isoFecha || !/^\d{4}-\d{2}-\d{2}$/.test(isoFecha)) return null;
+        var p = isoFecha.split('-').map(Number);
+        var hoyDt = new Date();
+        var edad = hoyDt.getFullYear() - p[0];
+        var mesDif = (hoyDt.getMonth() + 1) - p[1];
+        if (mesDif < 0 || (mesDif === 0 && hoyDt.getDate() < p[2])) edad--;
+        return edad >= 0 ? edad : 0;
+    }
+
+    function validarFechaEstricto(valor) {
+        var str = String(valor || '').trim();
+        if (!str) return { valida: true, fechaISO: null };
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+        if (!m) return { valida: false, motivo: 'formato' };
+
+        var anio = Number(m[1]);
+        var mes = Number(m[2]);
+        var dia = Number(m[3]);
+        var fechaObj = new Date(Date.UTC(anio, mes - 1, dia));
+
+        if (
+            fechaObj.getUTCFullYear() !== anio ||
+            fechaObj.getUTCMonth() !== mes - 1 ||
+            fechaObj.getUTCDate() !== dia
+        ) {
+            return { valida: false, motivo: 'invalida' };
+        }
+
+        if (str < FECHA_MIN) return { valida: false, motivo: 'antigua' };
+        if (str > hoy()) return { valida: false, motivo: 'futura' };
+
+        return { valida: true, fechaISO: str };
+    }
+
+    function normalizarSexoCodigo(s) {
+        var t = String(s || '').trim().toUpperCase();
+        if (t === 'H' || t === 'HEMBRA' || t === 'F' || t === 'FEMENINO') return 'H';
+        if (t === 'M' || t === 'MACHO' || t === 'MASCULINO') return 'M';
+        return '';
+    }
+
+    function formatearSexo(s) {
+        var cod = normalizarSexoCodigo(s);
+        if (cod === 'H') return 'Hembra';
+        if (cod === 'M') return 'Macho';
+        return 'No especificado';
+    }
+
+    function claseEstado(estado) {
+        var n = norm(estado);
+        if (n.indexOf('disponible') !== -1) return 'etq estado-ok';
+        if (n.indexOf('proceso') !== -1) return 'etq estado-proceso';
+        if (n.indexOf('adoptado') !== -1) return 'etq estado-adoptado';
+        if (n.indexOf('tratamiento') !== -1) return 'etq estado-tratamiento';
+        return 'etq';
+    }
+
     function ordenar(arr) {
         return arr.sort(function (a, b) {
             return Number(a.id || 0) - Number(b.id || 0);
         });
     }
 
-    function calcularFechaDesdeEdad(edadAnios) {
-        var anios = parseInt(edadAnios, 10);
-        if (isNaN(anios) || anios < 0) return null;
-        var fecha = new Date();
-        fecha.setFullYear(fecha.getFullYear() - anios);
-        return fecha.toISOString().split('T')[0];
-    }
-
-    function calcularEdadDesdeFecha(fechaNacimiento) {
-        if (!fechaNacimiento) return null;
-        var nac = new Date(fechaNacimiento);
-        if (isNaN(nac.getTime())) return null;
-        var hoy = new Date();
-        var edad = hoy.getFullYear() - nac.getFullYear();
-        var mesDiff = hoy.getMonth() - nac.getMonth();
-        if (mesDiff < 0 || (mesDiff === 0 && hoy.getDate() < nac.getDate())) {
-            edad--;
+    function nroCorrelativo(idReal) {
+        for (var i = 0; i < lista.length; i++) {
+            if (String(lista[i].id) === String(idReal)) return i + 1;
         }
-        return edad >= 0 ? edad : null;
-    }
-
-    function obtenerEdadNumerica(gato) {
-        var edadDirecta = tomar(gato, ['edad', 'Edad']);
-        if (edadDirecta !== '') {
-            var num = Number(edadDirecta);
-            if (!isNaN(num)) return num;
-        }
-        var fechaNac = tomar(gato, ['fechaNacimiento', 'FechaNacimiento', 'Fecha_Nacimiento', 'fecha_nacimiento']);
-        return calcularEdadDesdeFecha(fechaNac);
-    }
-
-    function obtenerNombreRaza(gato) {
-        var r = tomar(gato, ['raza', 'Raza']);
-        if (r && typeof r === 'object') {
-            var n = tomar(r, ['nombre', 'Nombre']);
-            if (n) return String(n).trim();
-        }
-        var directo = tomar(gato, ['nombreRaza', 'NombreRaza', 'nombre_raza']);
-        if (directo) return String(directo).trim();
-        if (typeof r === 'string' && r.trim()) return r.trim();
-
-        var idRaza = tomar(gato, ['idRaza', 'IdRaza', 'id_raza', 'razaId', 'RazaId']);
-        if (idRaza !== '' && razas.length) {
-            var encontrada = razas.find(function (rz) { return String(rz.id) === String(idRaza); });
-            if (encontrada && encontrada.nombre) return encontrada.nombre;
-        }
-        return '';
-    }
-
-    function formatearSexo(sexo) {
-        if (!sexo) return '';
-        var s = String(sexo).trim().toUpperCase();
-        if (s === 'H' || s === 'HEMBRA') return 'Hembra';
-        if (s === 'M' || s === 'MACHO') return 'Macho';
-        return String(sexo).trim();
-    }
-
-    function actualizarBannerEtapa() {
-        var banner = $('bannerEtapaGato');
-        var lbl = $('txtEtapaGato');
-        if (!banner || !lbl) return;
-
-        var raw = $('catEdad') ? $('catEdad').value.trim() : '';
-        if (raw === '') {
-            banner.className = 'etapa-gato-banner';
-            lbl.textContent = 'Edad no registrada';
-            return;
-        }
-
-        var num = Number(raw);
-        if (!Number.isInteger(num) || num < 0 || num > 30) {
-            banner.className = 'etapa-gato-banner';
-            lbl.textContent = 'Verifica la edad (0–30)';
-            return;
-        }
-
-        if (num < 1) {
-            banner.className = 'etapa-gato-banner cachorro';
-            lbl.textContent = 'Cachorro (< 1 año)';
-        } else if (num <= 6) {
-            banner.className = 'etapa-gato-banner joven';
-            lbl.textContent = 'Adulto joven (' + num + (num === 1 ? ' año)' : ' años)');
-        } else {
-            banner.className = 'etapa-gato-banner senior';
-            lbl.textContent = 'Senior (' + num + ' años)';
-        }
-    }
-
-    function sincronizarBotonesEstado() {
-        var estActual = $('catEstado') ? $('catEstado').value : '';
-        document.querySelectorAll('[data-estado-rapido]').forEach(function (btn) {
-            btn.classList.toggle('activo', btn.getAttribute('data-estado-rapido') === estActual);
-        });
+        return idReal;
     }
 
     async function llamar(metodo, url, cuerpo) {
@@ -144,7 +140,9 @@ document.addEventListener('DOMContentLoaded', function () {
             op.headers['Content-Type'] = 'application/json';
             op.body = JSON.stringify(cuerpo);
         }
-        var r = await fetch(url, op), txt = await r.text(), datos = null;
+        var r = await fetch(url, op);
+        var txt = await r.text();
+        var datos = null;
         try { datos = txt ? JSON.parse(txt) : null; } catch (e) { }
         return { ok: r.ok, status: r.status, datos: datos, texto: txt };
     }
@@ -163,13 +161,13 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             if (d.title) return d.title + ' (error ' + r.status + ')';
         }
-        if (r.status === 404) return 'No se encontró la ruta ' + API + ' (error 404). Verifica que GatosController esté en el proyecto y reinicia la API.';
+        if (r.status === 404) return 'No se encontró la ruta ' + API + ' (error 404).';
         if (r.status === 405) return 'El servidor no permite esta operación (error 405).';
         if (r.texto && r.texto.length < 300 && r.texto.charAt(0) !== '<') return r.texto;
         return 'El servidor respondió con el error ' + r.status + '.';
     }
 
-    var ICONOS = { ok: 'fa-circle-check', error: 'fa-circle-xmark', warn: 'fa-triangle-exclamation', info: 'fa-circle-question' };
+    var ICONOS = { ok: 'fa-circle-check', error: 'fa-circle-xmark', warn: 'fa-triangle-exclamation' };
     function cerrarModal() { $('modalOverlay').classList.remove('abierto'); }
     function modal(tipo, titulo, mensaje, botones) {
         $('modalCaja').className = 'modal ' + tipo;
@@ -190,8 +188,8 @@ document.addEventListener('DOMContentLoaded', function () {
         var p = cont.querySelector('.principal') || cont.querySelector('.peligro') || cont.querySelector('button');
         if (p) p.focus();
     }
-    function confirmar(tipo, titulo, mensaje, textoSi, claseSi, accion) {
-        modal(tipo, titulo, mensaje, [
+    function advertir(titulo, mensaje, textoSi, claseSi, accion) {
+        modal('warn', titulo, mensaje, [
             { texto: 'Cancelar', accion: cerrarModal },
             { texto: textoSi, clase: claseSi, accion: function () { cerrarModal(); accion(); } }
         ]);
@@ -206,11 +204,42 @@ document.addEventListener('DOMContentLoaded', function () {
     $('modalOverlay').addEventListener('click', function (e) {
         if (e.target === $('modalOverlay')) cerrarModal();
     });
+
     if ($('navToggle')) {
         $('navToggle').addEventListener('click', function () { $('navMenu').classList.toggle('abierto'); });
     }
+    document.querySelectorAll('.dropbtn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var parent = btn.closest('.dropdown');
+            document.querySelectorAll('.dropdown.abierto').forEach(function (otro) {
+                if (otro !== parent) otro.classList.remove('abierto');
+            });
+            if (parent) parent.classList.toggle('abierto');
+        });
+    });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.navbar')) {
+            document.querySelectorAll('.dropdown.abierto').forEach(function (d) { d.classList.remove('abierto'); });
+            if ($('navMenu')) $('navMenu').classList.remove('abierto');
+        }
+    });
 
-    var GRUPOS = ['grpNombre', 'grpRaza', 'grpEdad', 'grpSexo', 'grpEstado'];
+    async function cargarRazas() {
+        var dl = $('listaRazas');
+        if (!dl) return;
+        try {
+            var r = await llamar('GET', API + '/razas');
+            if (r.ok && Array.isArray(r.datos)) {
+                dl.innerHTML = r.datos.map(function (item) {
+                    var nom = String(tomar(item, ['nombre', 'Nombre']) || '').trim();
+                    return nom ? '<option value="' + esc(nom) + '"></option>' : '';
+                }).join('');
+            }
+        } catch (e) { }
+    }
+
+    var GRUPOS = ['grpNombre', 'grpEstado', 'grpRaza', 'grpSexo', 'grpFechaNac', 'grpReporte'];
     function marcar(g, invalido) {
         var c = $(g);
         if (!c) return;
@@ -220,85 +249,14 @@ document.addEventListener('DOMContentLoaded', function () {
             c.classList.add('invalido');
         }
     }
-    $('catNombre').addEventListener('input', function () { marcar('grpNombre', false); });
-    $('catRaza').addEventListener('change', function () { marcar('grpRaza', false); });
-    $('catEdad').addEventListener('input', function () {
-        marcar('grpEdad', false);
-        actualizarBannerEtapa();
-    });
-    $('catSexo').addEventListener('change', function () { marcar('grpSexo', false); });
-    $('catEstado').addEventListener('change', function () {
-        marcar('grpEstado', false);
-        sincronizarBotonesEstado();
-    });
-
-    if ($('btnEdadCachorro')) {
-        $('btnEdadCachorro').addEventListener('click', function () {
-            $('catEdad').value = '0';
-            marcar('grpEdad', false);
-            actualizarBannerEtapa();
-        });
-    }
-
-    document.querySelectorAll('[data-estado-rapido]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var nuevoEstado = btn.getAttribute('data-estado-rapido');
-            if (nuevoEstado) {
-                $('catEstado').value = nuevoEstado;
-                marcar('grpEstado', false);
-                sincronizarBotonesEstado();
-            }
-        });
-    });
-
-    function poblarSelectRazas(valorActual) {
-        var sel = $('catRaza');
-        if (!sel) return;
-        var prev = valorActual !== undefined ? String(valorActual) : sel.value;
-        var html = '<option value="">No especificada</option>';
-        razas.forEach(function (rz) {
-            html += '<option value="' + esc(rz.id) + '">' + esc(rz.nombre) + '</option>';
-        });
-        sel.innerHTML = html;
-        if (prev && Array.prototype.some.call(sel.options, function (o) { return o.value === prev; })) {
-            sel.value = prev;
-        } else {
-            sel.value = '';
-        }
-    }
-
-    async function cargarRazas() {
-        try {
-            var r = await llamar('GET', API_RAZAS);
-            if (r.ok && Array.isArray(r.datos)) {
-                razas = r.datos.map(function (x) {
-                    return {
-                        id: tomar(x, ['id', 'idRaza', 'IdRaza', 'id_raza']),
-                        nombre: tomar(x, ['nombre', 'Nombre'])
-                    };
-                }).filter(function (x) { return x.id !== '' && x.nombre; });
-                poblarSelectRazas();
-                if (lista.length) {
-                    lista = ordenar(lista.map(function (item) {
-                        var rz = razas.find(function (z) { return String(z.id) === String(item.idRaza); });
-                        var nom = rz ? rz.nombre : item.nombreRaza;
-                        return Object.assign({}, item, {
-                            nombreRaza: nom,
-                            razaTexto: nom ? nom : (item.idRaza !== '' ? 'Raza #' + item.idRaza : 'No especificada')
-                        });
-                    }));
-                    dibujar();
-                }
-            }
-        } catch (e) {
-            console.warn('No se pudieron cargar las razas:', e);
-        }
-    }
+    $('txtNombre').addEventListener('input', function () { marcar('grpNombre', false); });
+    $('txtFechaNac').addEventListener('input', function () { marcar('grpFechaNac', false); });
 
     function actualizarModo() {
         var ed = seleccionado !== null;
+        var nroActual = ed ? (nroSeleccionado || nroCorrelativo(seleccionado)) : null;
         $('badgeModo').className = 'modo' + (ed ? ' editando' : '');
-        $('txtModo').textContent = ed ? 'Editando gatito #' + seleccionado : 'Nuevo registro';
+        $('txtModo').textContent = ed ? 'Editando gato #' + nroActual : 'Nuevo registro';
         $('btnAgregar').disabled = ed;
         $('btnModificar').disabled = !ed;
         $('btnEliminar').disabled = !ed;
@@ -318,43 +276,34 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function reiniciar() {
         seleccionado = null;
-        $('catId').value = '';
-        $('catNombre').value = '';
-        $('catRaza').value = '';
-        $('catEdad').value = '';
-        $('catSexo').value = '';
-        $('catEstado').value = 'Disponible';
+        nroSeleccionado = null;
+        $('txtId').value = '';
+        $('txtNombre').value = '';
+        $('selEstado').value = 'Disponible';
+        $('txtRaza').value = '';
+        $('selSexo').value = '';
+        $('txtFechaNac').max = hoy();
+        $('txtFechaNac').value = '';
+        $('txtIdReporte').value = '';
         GRUPOS.forEach(function (g) { marcar(g, false); });
-        actualizarBannerEtapa();
-        sincronizarBotonesEstado();
         actualizarModo();
         dibujar();
     }
 
-    function seleccionar(id) {
+    function seleccionar(id, nroVisible) {
         var r = lista.filter(function (x) { return String(x.id) === String(id); })[0];
         if (!r) return;
         seleccionado = r.id;
-        $('catId').value = r.id != null ? String(r.id) : '';
-        $('catNombre').value = r.nombre || '';
-
-        var idRazaStr = r.idRaza !== '' && r.idRaza !== null && r.idRaza !== undefined ? String(r.idRaza) : '';
-        if (!idRazaStr && r.nombreRaza) {
-            var match = razas.find(function (z) { return norm(z.nombre) === norm(r.nombreRaza); });
-            if (match) idRazaStr = String(match.id);
-        }
-        poblarSelectRazas(idRazaStr);
-
-        var edadValida = (r.edadNum !== null && r.edadNum !== undefined && r.edadNum !== '' && !isNaN(Number(r.edadNum)))
-            ? String(Number(r.edadNum))
-            : '';
-        $('catEdad').value = edadValida;
-
-        $('catSexo').value = formatearSexo(r.sexo);
-        $('catEstado').value = r.estado || 'Disponible';
+        nroSeleccionado = nroVisible != null ? nroVisible : nroCorrelativo(r.id);
+        $('txtId').value = '#' + nroSeleccionado;
+        $('txtNombre').value = r.nombre || '';
+        $('selEstado').value = r.estado || 'Disponible';
+        $('txtRaza').value = (r.raza && r.raza !== 'No especificada') ? r.raza : '';
+        $('selSexo').value = normalizarSexoCodigo(r.sexo);
+        $('txtFechaNac').max = hoy();
+        $('txtFechaNac').value = r.fechaNacimiento || '';
+        $('txtIdReporte').value = r.idReporte != null ? String(r.idReporte) : '';
         GRUPOS.forEach(function (g) { marcar(g, false); });
-        actualizarBannerEtapa();
-        sincronizarBotonesEstado();
         actualizarModo();
         dibujar();
         if (window.innerWidth <= 1050 && $('formGato')) {
@@ -363,135 +312,193 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function leer() {
-        var nombre = $('catNombre').value.trim();
-        var razaValor = $('catRaza').value.trim();
-        var idRaza = razaValor !== '' && /^\d+$/.test(razaValor) ? parseInt(razaValor, 10) : null;
-        var razaObj = idRaza !== null ? razas.find(function (z) { return Number(z.id) === idRaza; }) : null;
-        var nombreRazaTexto = razaObj ? razaObj.nombre : '';
-
-        var edadTexto = $('catEdad').value.trim();
-        var sexo = $('catSexo').value || null;
-        var estado = $('catEstado').value || 'Disponible';
+        var nombre = $('txtNombre').value.trim();
+        var estado = $('selEstado').value || 'Disponible';
+        var raza = $('txtRaza').value.trim();
+        var sexo = $('selSexo').value;
+        var fechaRaw = $('txtFechaNac').value;
+        var repRaw = $('txtIdReporte').value.trim();
 
         var malNombre = !nombre;
-        var malEdad = false;
-        var edadNum = null;
+        var resFecha = validarFechaEstricto(fechaRaw);
+        var malFecha = !resFecha.valida;
 
-        if (edadTexto !== '') {
-            var n = Number(edadTexto);
-            if (!Number.isInteger(n) || n < 0 || n > 30) {
-                malEdad = true;
-            } else {
-                edadNum = n;
-            }
+        if (resFecha.motivo === 'formato') {
+            $('errFechaNac').textContent = 'Selecciona una fecha de nacimiento válida.';
+        } else if (resFecha.motivo === 'invalida') {
+            $('errFechaNac').textContent = 'La fecha ingresada no existe en el calendario.';
+        } else if (resFecha.motivo === 'antigua') {
+            $('errFechaNac').textContent = 'La fecha no puede ser anterior al 01/01/2000.';
+        } else if (resFecha.motivo === 'futura') {
+            $('errFechaNac').textContent = 'La fecha de nacimiento no puede ser futura.';
         }
 
         marcar('grpNombre', malNombre);
-        marcar('grpEdad', malEdad);
-        if (malNombre || malEdad) return null;
+        marcar('grpFechaNac', malFecha);
+        if (malNombre || malFecha) return null;
 
-        var fechaNacimiento = edadNum !== null ? calcularFechaDesdeEdad(edadNum) : null;
+        var idReporte = extraerNum(repRaw);
 
         return {
             nombre: nombre,
             estado: estado,
-            idRaza: idRaza,
-            raza: idRaza,
-            fechaNacimiento: fechaNacimiento,
-            edad: edadNum,
-            sexo: sexo,
-            nombreRazaTexto: nombreRazaTexto
+            raza: raza || null,
+            sexo: sexo || null,
+            fechaNacimiento: resFecha.fechaISO,
+            idReporte: idReporte
         };
     }
 
     function describir(d) {
-        var edadDesc = d.edad !== null ? (d.edad === 1 ? '1 año' : d.edad + ' años') : 'edad no registrada';
-        var razaDesc = d.nombreRazaTexto || 'raza no especificada';
-        return 'al gatito ' + d.nombre + ' (' + razaDesc + ', ' + edadDesc + ', estado: ' + d.estado + ')';
+        var partes = ['el gato ' + d.nombre, 'estado ' + d.estado];
+        if (d.raza) partes.push('raza ' + d.raza);
+        if (d.sexo) partes.push('sexo ' + formatearSexo(d.sexo));
+        if (d.idReporte) partes.push('reporte #' + d.idReporte);
+        return partes.join(', ');
     }
 
     function coincide(f, r) {
-        var est = norm(r.estado);
-        if (f === 'disponible') return est === 'disponible';
-        if (f === 'adoptado') return est === 'adoptado';
+        if (f === 'disponible') return norm(r.estado).indexOf('disponible') !== -1;
+        if (f === 'adoptado') return norm(r.estado).indexOf('adoptado') !== -1;
         return true;
     }
 
-    function pajar(r) {
-        return norm(['#' + r.id, r.nombre, r.razaTexto, r.edadTexto, r.sexo, r.estado].join(' '));
+    function textoReporte(r) {
+        if (r.idReporte != null) return 'Reporte #' + r.idReporte;
+        return 'Registro directo';
     }
 
-    function obtenerListaFiltrada() {
+    function textoDireccion(r) {
+        if (r.direccionReporte) return r.direccionReporte;
+        if (r.idReporte != null) return 'Dirección no registrada';
+        return 'Ingreso directo al refugio';
+    }
+
+    function pajar(r, nroVisual) {
+        var edadTxt = r.edad != null ? r.edad + ' anos ' + r.edad + ' años' : '';
+        return norm([
+            '#' + nroVisual, '#' + r.id, r.nombre, r.estado,
+            r.raza, formatearSexo(r.sexo), edadTxt, bonita(r.fechaNacimiento),
+            r.idReporte != null ? 'reporte #' + r.idReporte + ' reporte ' + r.idReporte : 'registro directo ingreso directo refugio',
+            r.direccionReporte
+        ].join(' '));
+    }
+
+    function contar(f) {
+        return lista.filter(function (r) { return coincide(f, r); }).length;
+    }
+
+    function obtenerFiltrados() {
         var buscado = $('txtBuscar').value;
         var palabras = norm(buscado).split(/\s+/).filter(Boolean);
-        return lista.filter(function (r) {
+        return lista.filter(function (r, idx) {
             if (!coincide(filtro, r)) return false;
-            var p = pajar(r);
+            var p = pajar(r, idx + 1);
             return palabras.every(function (w) { return p.indexOf(w) !== -1; });
         });
     }
 
-    function badgeEstado(estado) {
-        var est = norm(estado);
-        if (est === 'adoptado') {
-            return '<span class="estado adop"><i class="fa-solid fa-house-chimney-heart"></i> ' + esc(estado) + '</span>';
-        }
-        return '<span class="estado disp"><i class="fa-solid fa-heart"></i> ' + esc(estado || 'Disponible') + '</span>';
+    function resumenSexoEdad(r) {
+        var sexoTxt = formatearSexo(r.sexo);
+        var edadTxt = r.edad != null ? (r.edad === 1 ? '1 año' : r.edad + ' años') : 'Edad sin dato';
+        return sexoTxt + ' · ' + edadTxt;
     }
 
     function dibujar() {
         var tbody = $('tbodyGatos');
+        var cards = $('vistaTarjetas');
+        var timeline = $('vistaTimeline');
         var buscado = $('txtBuscar').value;
         var palabras = norm(buscado).split(/\s+/).filter(Boolean);
         $('btnBorrarBusqueda').classList.toggle('visible', buscado.length > 0);
-
         $('statTotal').textContent = lista.length;
-        $('statDisp').textContent = lista.filter(function (r) { return coincide('disponible', r); }).length;
-        $('statAdop').textContent = lista.filter(function (r) { return coincide('adoptado', r); }).length;
+        $('statDisponible').textContent = contar('disponible');
+        $('statAdoptado').textContent = contar('adoptado');
 
-        var f = obtenerListaFiltrada();
-        $('lblCantMostrada').textContent = f.length;
+        var f = obtenerFiltrados();
+        if ($('lblCantMostrada')) $('lblCantMostrada').textContent = f.length;
 
         if (!f.length) {
             var titulo, detalle;
             if (!lista.length) {
-                titulo = 'Aún no hay gatitos registrados';
-                detalle = 'Registra el primer gatito utilizando el formulario.';
+                titulo = 'Aún no hay gatos registrados';
+                detalle = 'Registra el primer gatito con el formulario.';
             } else if (palabras.length) {
                 titulo = 'Sin resultados para "' + buscado.trim() + '"';
-                detalle = 'Prueba con otro nombre, raza, edad o estado.';
+                detalle = 'Prueba con otro nombre, estado, raza, sexo, reporte o dirección.';
             } else if (filtro === 'disponible') {
-                titulo = 'No hay gatitos disponibles';
-                detalle = 'Todos los gatitos registrados aparecen como adoptados o en otro estado.';
-            } else if (filtro === 'adoptado') {
-                titulo = 'No hay gatitos adoptados';
-                detalle = 'Aún no se registran adopciones completadas.';
+                titulo = 'No hay gatos disponibles';
+                detalle = 'No se encontraron gatitos en estado Disponible.';
             } else {
-                titulo = 'Sin coincidencias';
-                detalle = 'Prueba con otra búsqueda o cambia el filtro.';
+                titulo = 'No hay gatos adoptados';
+                detalle = 'No se encontraron gatitos en estado Adoptado.';
             }
-            tbody.innerHTML = '<tr><td colspan="5"><div class="vacio"><i class="fa-solid fa-cat"></i><h3>' + esc(titulo) + '</h3><p>' + esc(detalle) + '</p></div></td></tr>';
+            var vacioHtml = '<div class="vacio"><i class="fa-solid fa-cat"></i><h3>' + esc(titulo) + '</h3><p>' + esc(detalle) + '</p></div>';
+            tbody.innerHTML = '<tr><td colspan="7">' + vacioHtml + '</td></tr>';
+            if (cards) cards.innerHTML = vacioHtml;
+            if (timeline) timeline.innerHTML = vacioHtml;
             return;
         }
 
-        var h = '';
+        var hTabla = '';
+        var hCards = '';
+        var hTimeline = '';
+
         f.forEach(function (r, i) {
             var sel = seleccionado !== null && String(seleccionado) === String(r.id);
-            var nroVisible = i + 1;
-            h += '<tr class="fila' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms">' +
-                '<td class="id-num">#' + esc(nroVisible) + '</td>' +
-                '<td><div class="celda-usuario"><span class="av">' + esc((r.nombre || '?').charAt(0).toUpperCase()) + '</span><div><b>' + esc(r.nombre || 'Sin nombre') + '</b>' +
-                (r.sexo ? '<small class="desc"><i class="fa-solid fa-venus-mars"></i> ' + esc(r.sexo) + '</small>' : '') + '</div></div></td>' +
-                '<td><span class="etq"><i class="fa-solid fa-paw"></i> ' + esc(r.razaTexto) + '</span></td>' +
-                '<td class="suave">' + esc(r.edadTexto) + '</td>' +
-                '<td>' + badgeEstado(r.estado) + '</td></tr>';
+            var nroVisual = i + 1;
+            var nombre = r.nombre || 'Sin nombre';
+            var estado = r.estado || 'Disponible';
+            var raza = r.raza || 'No especificada';
+            var infoExtra = resumenSexoEdad(r);
+            var repHtml = r.idReporte != null
+                ? '<span class="etq-rep"><i class="fa-solid fa-map-location-dot"></i> ' + esc(textoReporte(r)) + '</span>'
+                : '<span class="suave">Registro directo</span>';
+            var dirHtml = '<span class="dir-txt">' + esc(textoDireccion(r)) + '</span>';
+
+            hTabla += '<tr class="fila' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '" data-nro="' + nroVisual + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms">' +
+                '<td class="id-num">#' + nroVisual + '</td>' +
+                '<td><div class="celda-usuario"><span class="av">' + esc(nombre.charAt(0).toUpperCase()) + '</span><div><b>' + esc(nombre) + '</b><div class="sub-dato">' + esc(raza) + '</div></div></div></td>' +
+                '<td><span class="' + claseEstado(estado) + '"><i class="fa-solid fa-paw"></i> ' + esc(estado) + '</span></td>' +
+                '<td class="suave">' + esc(raza) + '</td>' +
+                '<td class="suave">' + esc(infoExtra) + '</td>' +
+                '<td>' + repHtml + '</td>' +
+                '<td>' + dirHtml + '</td></tr>';
+
+            hCards += '<article class="card-adop' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '" data-nro="' + nroVisual + '">' +
+                '<div class="card-adop-top"><strong>#' + nroVisual + ' · ' + esc(nombre) + '</strong><span class="' + claseEstado(estado) + '">' + esc(estado) + '</span></div>' +
+                '<div class="card-adop-desc"><strong>Raza:</strong> ' + esc(raza) + '<br><strong>Detalle:</strong> ' + esc(infoExtra) + '<br><strong>Reporte:</strong> ' + esc(textoReporte(r)) + '<br><strong>Dirección:</strong> ' + esc(textoDireccion(r)) + '</div>' +
+                '<div class="card-adop-foot"><span>' + esc(r.fechaNacimiento ? 'Nac.: ' + bonita(r.fechaNacimiento) : 'Sin fecha nac.') + '</span><span>Gato #' + nroVisual + '</span></div>' +
+                '</article>';
+
+            hTimeline += '<article class="tl-item' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '" data-nro="' + nroVisual + '">' +
+                '<div class="tl-head"><span class="etq">#' + nroVisual + ' · ' + esc(nombre) + ' (' + esc(estado) + ')</span><span class="tl-fecha">' + esc(textoReporte(r)) + '</span></div>' +
+                '<div class="card-adop-desc">' + esc(raza) + ' · ' + esc(infoExtra) + '<br><strong>Dirección:</strong> ' + esc(textoDireccion(r)) + '</div>' +
+                '</article>';
         });
-        tbody.innerHTML = h;
+
+        tbody.innerHTML = hTabla;
+        if (cards) cards.innerHTML = hCards;
+        if (timeline) timeline.innerHTML = hTimeline;
     }
 
-    $('tbodyGatos').addEventListener('click', function (e) {
-        var f = e.target.closest('tr.fila');
-        if (f) seleccionar(f.getAttribute('data-id'));
+    function manejarClickItem(e) {
+        var el = e.target.closest('[data-id]');
+        if (el) seleccionar(el.getAttribute('data-id'), Number(el.getAttribute('data-nro')));
+    }
+
+    $('tbodyGatos').addEventListener('click', manejarClickItem);
+    if ($('vistaTarjetas')) $('vistaTarjetas').addEventListener('click', manejarClickItem);
+    if ($('vistaTimeline')) $('vistaTimeline').addEventListener('click', manejarClickItem);
+
+    document.querySelectorAll('[data-vista]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            vistaActual = btn.getAttribute('data-vista') || 'tabla';
+            document.querySelectorAll('.btn-vista').forEach(function (b) { b.classList.toggle('activo', b === btn); });
+            if ($('vistaTabla')) $('vistaTabla').classList.toggle('oculto', vistaActual !== 'tabla');
+            if ($('vistaTarjetas')) $('vistaTarjetas').classList.toggle('oculto', vistaActual !== 'tarjetas');
+            if ($('vistaTimeline')) $('vistaTimeline').classList.toggle('oculto', vistaActual !== 'timeline');
+        });
     });
 
     $('txtBuscar').addEventListener('input', dibujar);
@@ -510,47 +517,68 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    function normalizarItem(x) {
-        var edadNum = obtenerEdadNumerica(x);
-        var nombreRaza = obtenerNombreRaza(x);
-        var idRaza = tomar(x, ['idRaza', 'IdRaza', 'id_raza', 'razaId', 'RazaId']);
-        var razaTexto = nombreRaza ? nombreRaza : (idRaza !== '' ? 'Raza #' + idRaza : 'No especificada');
-        var edadTexto = edadNum === null || isNaN(edadNum) ? 'No registrada' : (edadNum === 1 ? '1 año' : edadNum + ' años');
-
+    function normalizar(x) {
+        var fechaNac = sinHora(tomar(x, ['fechaNacimiento', 'FechaNacimiento', 'Fecha_Nacimiento']));
+        var edadRaw = tomar(x, ['edad', 'Edad']);
+        var edadNum = edadRaw !== '' && !isNaN(Number(edadRaw)) ? Number(edadRaw) : null;
+        var idRep = extraerNum(tomar(x, ['idReporte', 'IdReporte', 'id_reporte', 'reporteId', 'ReporteId', 'id_reporte_callejero', 'IdReporteCallejero']));
+        var dirRep = tomarTextoNoVacio(x, [
+            'direccionReporte', 'DireccionReporte', 'direccion_reporte', 'Direccion_Reporte',
+            'direccion', 'Direccion', 'ubicacionReporte', 'UbicacionReporte',
+            'ubicacion', 'Ubicacion', 'lugarReporte', 'LugarReporte', 'lugar', 'Lugar'
+        ]);
+        if (!dirRep && x && typeof x === 'object') {
+            var subRep = x.reporte || x.Reporte || x.reporteCallejero || x.ReporteCallejero || null;
+            if (subRep && typeof subRep === 'object') {
+                dirRep = tomarTextoNoVacio(subRep, ['direccion', 'Direccion', 'ubicacion', 'Ubicacion', 'lugar', 'Lugar']);
+            }
+        }
         return {
-            id: tomar(x, ['id', 'Id']),
-            nombre: tomar(x, ['nombre', 'Nombre']) || 'Sin nombre',
-            idRaza: idRaza,
-            nombreRaza: nombreRaza || (idRaza !== '' ? 'Raza #' + idRaza : ''),
-            razaTexto: razaTexto,
-            edadNum: edadNum,
-            edadTexto: edadTexto,
-            sexo: formatearSexo(tomar(x, ['sexo', 'Sexo'])),
-            estado: tomar(x, ['estado', 'Estado']) || 'Disponible'
+            id: tomar(x, ['id', 'Id', 'id_gato']),
+            nombre: String(tomar(x, ['nombre', 'Nombre']) || '').trim(),
+            estado: String(tomar(x, ['estado', 'Estado']) || 'Disponible').trim(),
+            raza: String(tomar(x, ['raza', 'Raza', 'nombreRaza', 'NombreRaza']) || 'No especificada').trim(),
+            idRaza: tomar(x, ['idRaza', 'IdRaza', 'id_raza']),
+            idReporte: idRep,
+            direccionReporte: dirRep,
+            fechaNacimiento: fechaNac,
+            edad: calcularEdad(fechaNac, edadNum),
+            sexo: String(tomar(x, ['sexo', 'Sexo']) || '').trim()
         };
     }
 
     async function cargar() {
-        $('tbodyGatos').innerHTML = '<tr class="esq"><td><div style="width:30px"></div></td><td><div style="width:70%"></div></td><td><div style="width:60%"></div></td><td><div style="width:50%"></div></td><td><div style="width:60%"></div></td></tr>';
+        $('tbodyGatos').innerHTML = '<tr class="esq"><td><div style="width:28px"></div></td><td><div style="width:75%"></div></td><td><div style="width:65%"></div></td><td><div style="width:70%"></div></td><td><div style="width:80%"></div></td><td><div style="width:75%"></div></td><td><div style="width:85%"></div></td></tr>';
         try {
             var r = await llamar('GET', API);
             if (r.ok && Array.isArray(r.datos)) {
-                lista = ordenar(r.datos.map(normalizarItem));
+                lista = ordenar(r.datos.map(normalizar));
                 if (seleccionado !== null && !lista.some(function (x) { return String(x.id) === String(seleccionado); })) {
                     seleccionado = null;
+                    nroSeleccionado = null;
                     actualizarModo();
                 }
                 dibujar();
                 return;
             }
+            lista = [];
+            $('statTotal').textContent = '0';
+            $('statDisponible').textContent = '0';
+            $('statAdoptado').textContent = '0';
+            if ($('lblCantMostrada')) $('lblCantMostrada').textContent = '0';
             errorTabla(mensajeError(r));
         } catch (e) {
+            lista = [];
+            $('statTotal').textContent = '0';
+            $('statDisponible').textContent = '0';
+            $('statAdoptado').textContent = '0';
+            if ($('lblCantMostrada')) $('lblCantMostrada').textContent = '0';
             errorTabla('No hay conexión con el servidor. Verifica que la API esté en ejecución.');
         }
     }
 
     function errorTabla(msg) {
-        $('tbodyGatos').innerHTML = '<tr><td colspan="5"><div class="vacio"><i class="fa-solid fa-plug-circle-xmark"></i><h3>No se pudo cargar la lista</h3><p>' + esc(msg) +
+        $('tbodyGatos').innerHTML = '<tr><td colspan="7"><div class="vacio"><i class="fa-solid fa-plug-circle-xmark"></i><h3>No se pudo cargar la lista</h3><p>' + esc(msg) +
             '</p><button type="button" class="chip" id="btnReintentar"><i class="fa-solid fa-rotate-right"></i> Reintentar</button></div></td></tr>';
         if ($('btnReintentar')) $('btnReintentar').addEventListener('click', cargar);
     }
@@ -559,90 +587,61 @@ document.addEventListener('DOMContentLoaded', function () {
         if (ocupado) return;
         var d = leer();
         if (!d) return;
-        confirmar('info', '¿Agregar gatito?', 'Vas a registrar ' + describir(d) + '.',
+        advertir('¿Agregar gato?', 'Vas a registrar ' + describir(d) + '.',
             'Sí, agregar', 'principal', function () { ejecutarAgregar(d); });
     }
 
     async function ejecutarAgregar(d) {
         cargando(true);
         try {
-            var cuerpo = {
-                nombre: d.nombre,
-                estado: d.estado,
-                idRaza: d.idRaza,
-                raza: d.raza,
-                fechaNacimiento: d.fechaNacimiento,
-                edad: d.edad,
-                sexo: d.sexo
-            };
-            var r = await llamar('POST', API, cuerpo);
+            var r = await llamar('POST', API, d);
             if (r.ok) {
                 reiniciar();
-                modal('ok', '¡Gatito registrado!', 'El gatito ' + d.nombre + ' se registró con éxito.');
+                modal('ok', '¡Gato registrado!', 'El gatito ' + d.nombre + ' se registró con éxito.');
+                await cargarRazas();
                 await cargar();
             } else {
-                console.error('POST falló:', r.status, r.texto);
                 modal('error', 'No se pudo registrar', mensajeError(r));
             }
-        } catch (e) {
-            console.error(e);
-            sinConexion();
-        }
+        } catch (e) { sinConexion(); }
         cargando(false);
     }
 
     function modificar() {
         if (ocupado) return;
-        if (seleccionado === null) {
-            modal('warn', 'Selecciona un registro', 'Elige un gatito de la tabla para modificarlo.');
-            return;
-        }
+        if (seleccionado === null) { modal('warn', 'Selecciona un gato', 'Elige un gato de la tabla para modificarlo.'); return; }
         var d = leer();
         if (!d) return;
         var id = seleccionado;
-        var cuerpo = {
-            id: parseInt(id, 10),
-            nombre: d.nombre,
-            estado: d.estado,
-            idRaza: d.idRaza,
-            raza: d.raza,
-            fechaNacimiento: d.fechaNacimiento,
-            edad: d.edad,
-            sexo: d.sexo
-        };
-        confirmar('info', '¿Modificar gatito?', 'Vas a modificar el registro #' + id + ': quedará ' + describir(d) + '.',
-            'Sí, modificar', 'principal', function () { ejecutarModificar(id, cuerpo, d); });
+        var nro = nroSeleccionado || nroCorrelativo(id);
+        advertir('¿Modificar gato?', 'Vas a modificar el gato #' + nro + ': quedará como ' + describir(d) + '.',
+            'Sí, modificar', 'principal', function () { ejecutarModificar(id, d); });
     }
 
-    async function ejecutarModificar(id, cuerpo, d) {
+    async function ejecutarModificar(id, d) {
         cargando(true);
         try {
-            var r = await llamar('PUT', API + '/' + id, cuerpo);
+            var r = await llamar('PUT', API + '/' + id, d);
             if (r.ok) {
                 reiniciar();
-                modal('ok', '¡Actualizado!', 'La información de ' + d.nombre + ' se modificó con éxito.');
+                modal('ok', '¡Actualizado!', 'El gatito ' + d.nombre + ' se modificó con éxito.');
+                await cargarRazas();
                 await cargar();
             } else {
-                console.error('PUT falló:', r.status, r.texto);
                 modal('error', 'No se pudo actualizar', mensajeError(r));
             }
-        } catch (e) {
-            console.error(e);
-            sinConexion();
-        }
+        } catch (e) { sinConexion(); }
         cargando(false);
     }
 
     function eliminar() {
         if (ocupado) return;
-        if (seleccionado === null) {
-            modal('warn', 'Selecciona un registro', 'Elige un gatito de la tabla para eliminarlo.');
-            return;
-        }
+        if (seleccionado === null) { modal('warn', 'Selecciona un gato', 'Elige un gato de la tabla para eliminarlo.'); return; }
         var id = seleccionado;
+        var nro = nroSeleccionado || nroCorrelativo(id);
         var r0 = lista.filter(function (x) { return String(x.id) === String(id); })[0] || {};
-        confirmar('warn', '¿Eliminar gatito?',
-            'Vas a eliminar el registro #' + id + ' de ' + (r0.nombre || 'este gatito') + '. Esta acción no se puede deshacer.',
+        advertir('¿Eliminar gato?',
+            'Vas a eliminar el gato #' + nro + ' (' + (r0.nombre || '') + '). Esta acción no se puede deshacer.',
             'Sí, eliminar', 'peligro', function () { ejecutarEliminar(id, r0); });
     }
 
@@ -652,28 +651,15 @@ document.addEventListener('DOMContentLoaded', function () {
             var r = await llamar('DELETE', API + '/' + id);
             if (r.ok) {
                 reiniciar();
-                modal('ok', '¡Eliminado!', 'El registro de ' + (r0.nombre || 'gatito') + ' se eliminó con éxito.');
+                modal('ok', '¡Eliminado!', 'El gatito ' + (r0.nombre || '') + ' se eliminó con éxito.');
                 await cargar();
             } else {
-                console.error('DELETE falló:', r.status, r.texto);
                 modal('error', 'No se pudo eliminar', mensajeError(r));
             }
-        } catch (e) {
-            console.error(e);
-            sinConexion();
-        }
+        } catch (e) { sinConexion(); }
         cargando(false);
     }
 
-    function limpiar() {
-        if (ocupado) return;
-        var msg = seleccionado !== null
-            ? 'Dejarás de editar el gatito #' + seleccionado + ' y se vaciarán todos los campos del formulario.'
-            : 'Se borrarán los datos que escribiste en el formulario.';
-        confirmar('info', '¿Limpiar formulario?', msg, 'Sí, limpiar', 'principal', reiniciar);
-    }
-
-    // PDF, EXCEL Y DOCUMENTO POR WHATSAPP
     function construirPDFBlob(datos) {
         if (!window.jspdf || !window.jspdf.jsPDF) return null;
         var jsPDF = window.jspdf.jsPDF;
@@ -681,29 +667,31 @@ document.addEventListener('DOMContentLoaded', function () {
 
         doc.setFontSize(16);
         doc.setTextColor(60, 9, 108);
-        doc.text('Adopta Amor - Registro de Gatitos', 14, 16);
+        doc.text('Adopta Amor - Listado de Gatos', 14, 16);
 
         doc.setFontSize(10);
         doc.setTextColor(90, 90, 90);
-        doc.text('Generado: ' + fechaBonita(hoyISO()) + ' | Total: ' + datos.length, 14, 23);
+        doc.text('Generado: ' + bonita(hoy()) + ' | Total: ' + datos.length, 14, 23);
 
         var filas = datos.map(function (r, idx) {
             return [
                 idx + 1,
-                r.nombre + (r.sexo ? ' (' + r.sexo + ')' : ''),
-                r.razaTexto,
-                r.edadTexto,
-                r.estado
+                r.nombre || 'Sin nombre',
+                r.estado || 'Disponible',
+                r.raza || 'No especificada',
+                resumenSexoEdad(r),
+                textoReporte(r),
+                textoDireccion(r)
             ];
         });
 
         if (typeof doc.autoTable === 'function') {
             doc.autoTable({
                 startY: 28,
-                head: [['#', 'Nombre', 'Raza', 'Edad', 'Estado']],
+                head: [['#', 'Nombre', 'Estado', 'Raza', 'Sexo / Edad', 'Reporte callejero', 'Dirección']],
                 body: filas,
                 headStyles: { fillColor: [60, 9, 108] },
-                styles: { fontSize: 9 }
+                styles: { fontSize: 8.5 }
             });
         }
 
@@ -721,55 +709,57 @@ document.addEventListener('DOMContentLoaded', function () {
         URL.revokeObjectURL(url);
     }
 
-    function descargarPDF() {
-        var datos = obtenerListaFiltrada();
-        if (!datos.length) { modal('warn', 'Sin datos', 'No hay gatitos para exportar en PDF.'); return; }
+    function exportarPDF() {
+        var datos = obtenerFiltrados();
+        if (!datos.length) { modal('warn', 'Sin datos', 'No hay gatos para exportar en PDF.'); return; }
         var blob = construirPDFBlob(datos);
         if (blob) descargarBlob(blob, 'gatos_adopta_amor.pdf');
         else window.print();
     }
 
-    function descargarExcel() {
-        var datos = obtenerListaFiltrada();
-        if (!datos.length) { modal('warn', 'Sin datos', 'No hay gatitos para exportar en Excel.'); return; }
+    function exportarExcel() {
+        var datos = obtenerFiltrados();
+        if (!datos.length) { modal('warn', 'Sin datos', 'No hay gatos para exportar en Excel.'); return; }
 
         var filas = datos.map(function (r, idx) {
             return '<tr>' +
                 '<td>' + (idx + 1) + '</td>' +
-                '<td>' + esc(r.nombre + (r.sexo ? ' (' + r.sexo + ')' : '')) + '</td>' +
-                '<td>' + esc(r.razaTexto) + '</td>' +
-                '<td>' + esc(r.edadTexto) + '</td>' +
-                '<td>' + esc(r.estado) + '</td>' +
+                '<td>' + esc(r.nombre || 'Sin nombre') + '</td>' +
+                '<td>' + esc(r.estado || 'Disponible') + '</td>' +
+                '<td>' + esc(r.raza || 'No especificada') + '</td>' +
+                '<td>' + esc(resumenSexoEdad(r)) + '</td>' +
+                '<td>' + esc(textoReporte(r)) + '</td>' +
+                '<td>' + esc(textoDireccion(r)) + '</td>' +
                 '</tr>';
         }).join('');
 
         var htmlExcel = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
             '<head><meta charset="UTF-8"></head><body><table border="1">' +
             '<thead><tr style="background:#3c096c;color:#fff;font-weight:bold;">' +
-            '<th>#</th><th>Nombre</th><th>Raza</th><th>Edad</th><th>Estado</th>' +
+            '<th>#</th><th>Nombre</th><th>Estado</th><th>Raza</th><th>Sexo / Edad</th><th>Reporte callejero</th><th>Dirección</th>' +
             '</tr></thead><tbody>' + filas + '</tbody></table></body></html>';
 
         descargarBlob(new Blob(['\uFEFF' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' }), 'gatos_adopta_amor.xls');
     }
 
-    async function enviarDocumentoWhatsApp() {
-        var datos = obtenerListaFiltrada();
-        if (!datos.length) { modal('warn', 'Sin datos', 'No hay gatitos para enviar por WhatsApp.'); return; }
+    async function compartirWhatsApp() {
+        var datos = obtenerFiltrados();
+        if (!datos.length) { modal('warn', 'Sin datos', 'No hay gatos para compartir por WhatsApp.'); return; }
 
         var nombreDoc = 'gatos_adopta_amor.pdf';
         var pdfBlob = construirPDFBlob(datos);
         var resumen = datos.slice(0, 10).map(function (r, idx) {
-            return '#' + (idx + 1) + ' ' + r.nombre + ' · ' + r.razaTexto + ' (' + r.edadTexto + ' - ' + r.estado + ')';
+            return '#' + (idx + 1) + ' ' + (r.nombre || 'Sin nombre') + ' (' + (r.estado || 'Disponible') + ' · ' + textoReporte(r) + ' · ' + textoDireccion(r) + ')';
         }).join('\n');
 
-        var textoMensaje = '*Registro de Gatitos - Adopta Amor*\nTotal: ' + datos.length + '\n\n' + resumen;
+        var textoMensaje = '*Listado de Gatos - Adopta Amor*\nTotal: ' + datos.length + '\n\n' + resumen;
 
         if (pdfBlob && navigator.canShare) {
             var archivo = new File([pdfBlob], nombreDoc, { type: 'application/pdf' });
             if (navigator.canShare({ files: [archivo] })) {
                 try {
                     await navigator.share({
-                        title: 'Registro de Gatitos - Adopta Amor',
+                        title: 'Listado de Gatos - Adopta Amor',
                         text: textoMensaje,
                         files: [archivo]
                     });
@@ -789,16 +779,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     $('btnModificar').addEventListener('click', modificar);
     $('btnEliminar').addEventListener('click', eliminar);
-    $('btnLimpiar').addEventListener('click', limpiar);
-    if ($('btnExportPDF')) $('btnExportPDF').addEventListener('click', descargarPDF);
-    if ($('btnExportExcel')) $('btnExportExcel').addEventListener('click', descargarExcel);
-    if ($('btnExportWhatsApp')) $('btnExportWhatsApp').addEventListener('click', enviarDocumentoWhatsApp);
+    $('btnLimpiar').addEventListener('click', function () { if (!ocupado) reiniciar(); });
+    if ($('btnExportPDF')) $('btnExportPDF').addEventListener('click', exportarPDF);
+    if ($('btnExportExcel')) $('btnExportExcel').addEventListener('click', exportarExcel);
+    if ($('btnExportWhatsApp')) $('btnExportWhatsApp').addEventListener('click', compartirWhatsApp);
 
-    actualizarBannerEtapa();
-    sincronizarBotonesEstado();
+    $('txtFechaNac').max = hoy();
     actualizarModo();
-    cargarRazas().then(cargar);
+    cargarRazas();
+    cargar();
 });
-
-
-                        
+    

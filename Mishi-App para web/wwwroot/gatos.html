@@ -151,8 +151,6 @@
                 transform: translateY(-115vh) rotate(40deg);
             }
         }
-
-        /* MENÚ PRINCIPAL (IGUAL A INDEX) */
         .navbar {
             position: fixed;
             top: 0;
@@ -588,7 +586,7 @@
 
         .cats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 24px;
         }
 
@@ -815,6 +813,12 @@
             outline-offset: 3px;
         }
 
+        @media (max-width: 1024px) {
+            .cats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         @media (max-width: 980px) {
             .navbar {
                 padding: 0 16px;
@@ -972,254 +976,8 @@
         </div>
     </main>
 
-    <script>
-                // @ts-nocheck
-                window.addEventListener('DOMContentLoaded', function () {
-                    var navToggle = document.getElementById('navToggle');
-                    var navMenu = document.getElementById('navMenu');
-
-                    if (navToggle && navMenu) {
-                        navToggle.addEventListener('click', function () {
-                            navMenu.classList.toggle('abierto');
-                        });
-                    }
-
-                    document.querySelectorAll('.dropbtn').forEach(function (btn) {
-                        btn.addEventListener('click', function (e) {
-                            e.preventDefault();
-                            var parent = btn.closest('.dropdown');
-                            document.querySelectorAll('.dropdown.abierto').forEach(function (otro) {
-                                if (otro !== parent) otro.classList.remove('abierto');
-                            });
-                            if (parent) parent.classList.toggle('abierto');
-                        });
-                    });
-
-                    document.addEventListener('click', function (e) {
-                        if (!e.target.closest('.navbar')) {
-                            document.querySelectorAll('.dropdown.abierto').forEach(function (d) {
-                                d.classList.remove('abierto');
-                            });
-                            if (navMenu) navMenu.classList.remove('abierto');
-                        }
-                    });
-
-                    var grid = document.getElementById('grid');
-                    var filtrosEl = document.getElementById('filtros');
-                    var searchInput = document.getElementById('searchInput');
-                    var btnLimpiar = document.getElementById('btnLimpiar');
-                    var btnReset = document.getElementById('btnReset');
-                    var vacioEl = document.getElementById('vacio');
-
-                    var gatos = [];
-                    var filtroActual = 'todos';
-                    var favoritos = [];
-
-                    try {
-                        var guardados = JSON.parse(localStorage.getItem('mishi_favoritos') || '[]');
-                        if (Array.isArray(guardados)) favoritos = guardados;
-                    } catch (e) {
-                        favoritos = [];
-                    }
-
-                    function guardarFavoritos() {
-                        try {
-                            localStorage.setItem('mishi_favoritos', JSON.stringify(favoritos));
-                        } catch (e) {}
-                    }
-
-                    function slugNombre(nombre) {
-                        return String(nombre || '')
-                            .toLowerCase()
-                            .normalize('NFD')
-                            .replace(/[\u0300-\u036f]/g, '')
-                            .replace(/[^a-z0-9]+/g, '');
-                    }
-
-                    function resolverFoto(valor, nombre) {
-                        var ruta = String(valor || '').trim().replace(/\\/g, '/');
-                        if (ruta) {
-                            if (/^(https?:\/\/|data:|\/|\.\.?\/|img\/)/i.test(ruta)) {
-                                return ruta;
-                            }
-                            return 'img/' + ruta;
-                        }
-                        var slug = slugNombre(nombre);
-                        return slug ? 'img/' + slug + '.png' : '';
-                    }
-
-                    function normalizarGato(g, idx) {
-                        var id = g.id_gato != null ? g.id_gato : (g.Id != null ? g.Id : (g.id != null ? g.id : idx + 1));
-                        var nombre = g.Nombre || g.nombre || ('Gatito #' + id);
-                        var raza = g.Raza || g.raza || 'Mestizo';
-                        var estado = g.Estado || g.estado || 'Disponible';
-                        var fotoBruta =
-                            g.Url_Foto || g.url_foto || g.urlFoto ||
-                            g.Foto_Url || g.foto_url || g.fotoUrl ||
-                            g.Ruta_Foto || g.ruta_foto || g.rutaFoto ||
-                            g.Ruta_Imagen || g.ruta_imagen || g.rutaImagen ||
-                            g.Foto || g.foto || g.Imagen || g.imagen || '';
-
-                        var slug = slugNombre(nombre);
-                        return {
-                            id: id,
-                            nombre: nombre,
-                            raza: raza,
-                            estado: estado,
-                            foto: resolverFoto(fotoBruta, nombre),
-                            fallbackFoto: slug ? ('img/' + slug + '.png') : ''
-                        };
-                    }
-
-                    function construirChips() {
-                        if (!filtrosEl) return;
-                        var razas = [];
-                        gatos.forEach(function (g) {
-                            if (g.raza && razas.indexOf(g.raza) === -1) razas.push(g.raza);
-                        });
-
-                        var html = '<button type="button" class="chip' + (filtroActual === 'todos' ? ' activo' : '') + '" data-filtro="todos"><i class="fa-solid fa-paw"></i> Todos</button>' +
-                            '<button type="button" class="chip' + (filtroActual === 'favoritos' ? ' activo' : '') + '" data-filtro="favoritos"><i class="fa-solid fa-heart"></i> Favoritos</button>';
-
-                        razas.forEach(function (r) {
-                            var act = filtroActual.toLowerCase() === String(r).toLowerCase() ? ' activo' : '';
-                            html += '<button type="button" class="chip' + act + '" data-filtro="' + String(r).replace(/"/g, '&quot;') + '">' + r + '</button>';
-                        });
-
-                        html += '<span class="contador" id="contadorGatos">Mostrando <b id="numGatos">0</b> gatitos</span>';
-                        filtrosEl.innerHTML = html;
-
-                        filtrosEl.querySelectorAll('.chip[data-filtro]').forEach(function (chip) {
-                            chip.addEventListener('click', function () {
-                                filtroActual = chip.getAttribute('data-filtro') || 'todos';
-                                construirChips();
-                                renderGatos();
-                            });
-                        });
-                    }
-
-                    function renderGatos() {
-                        if (!grid) return;
-                        var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
-
-                        var filtrados = gatos.filter(function (g) {
-                            if (filtroActual === 'favoritos' && favoritos.indexOf(String(g.id)) === -1) {
-                                return false;
-                            }
-                            if (filtroActual !== 'todos' && filtroActual !== 'favoritos') {
-                                if (String(g.raza).toLowerCase() !== String(filtroActual).toLowerCase()) {
-                                    return false;
-                                }
-                            }
-                            if (!q) return true;
-                            return (String(g.nombre) + ' ' + String(g.raza) + ' ' + String(g.estado))
-                                .toLowerCase()
-                                .indexOf(q) !== -1;
-                        });
-
-                        var numEl = document.getElementById('numGatos');
-                        if (numEl) numEl.textContent = filtrados.length;
-
-                        if (!filtrados.length) {
-                            grid.innerHTML = '';
-                            if (vacioEl) vacioEl.classList.add('visible');
-                            return;
-                        }
-
-                        if (vacioEl) vacioEl.classList.remove('visible');
-
-                        grid.innerHTML = filtrados.map(function (g, i) {
-                            var esFav = favoritos.indexOf(String(g.id)) !== -1;
-                            var imgHtml = g.foto
-                                ? '<img src="' + String(g.foto).replace(/"/g, '&quot;') + '" data-fallback="' + String(g.fallbackFoto || '').replace(/"/g, '&quot;') + '" alt="' + String(g.nombre).replace(/"/g, '&quot;') + '"><i class="fa-solid fa-cat sin-foto" style="display:none;"></i>'
-                                : '<i class="fa-solid fa-cat sin-foto"></i>';
-
-                            return '<article class="cat-card" style="--i:' + i + ';">' +
-                                '<button type="button" class="fav' + (esFav ? ' activo' : '') + '" data-fav="' + String(g.id).replace(/"/g, '&quot;') + '" aria-label="Favorito"><i class="fa-solid fa-heart"></i></button>' +
-                                '<div class="cat-image-wrapper">' + imgHtml + '</div>' +
-                                '<div class="cat-info">' +
-                                '<span class="badge"><i class="fa-solid fa-paw"></i> ' + g.raza + '</span>' +
-                                '<h3>' + g.nombre + '</h3>' +
-                                '</div>' +
-                                '<a class="btn-adopt" href="Adopcion.html?gato=' + encodeURIComponent(g.nombre) + '&id=' + encodeURIComponent(g.id) + '"><i class="fa-solid fa-heart"></i> Adoptar</a>' +
-                                '</article>';
-                        }).join('');
-
-                        grid.querySelectorAll('img').forEach(function (img) {
-                            img.addEventListener('error', function () {
-                                var fb = img.getAttribute('data-fallback');
-                                if (fb && img.getAttribute('data-tried-fallback') !== '1') {
-                                    img.setAttribute('data-tried-fallback', '1');
-                                    img.src = fb;
-                                    return;
-                                }
-                                img.style.display = 'none';
-                                if (img.nextElementSibling) {
-                                    img.nextElementSibling.style.display = 'block';
-                                }
-                            });
-                        });
-
-                        grid.querySelectorAll('.fav[data-fav]').forEach(function (btn) {
-                            btn.addEventListener('click', function (ev) {
-                                ev.stopPropagation();
-                                var idStr = String(btn.getAttribute('data-fav'));
-                                var pos = favoritos.indexOf(idStr);
-                                if (pos === -1) {
-                                    favoritos.push(idStr);
-                                } else {
-                                    favoritos.splice(pos, 1);
-                                }
-                                guardarFavoritos();
-                                renderGatos();
-                            });
-                        });
-                    }
-
-                    if (searchInput) {
-                        searchInput.addEventListener('input', function () {
-                            if (btnLimpiar) {
-                                btnLimpiar.classList.toggle('visible', searchInput.value.length > 0);
-                            }
-                            renderGatos();
-                        });
-                    }
-
-                    if (btnLimpiar) {
-                        btnLimpiar.addEventListener('click', function () {
-                            if (searchInput) searchInput.value = '';
-                            btnLimpiar.classList.remove('visible');
-                            renderGatos();
-                        });
-                    }
-
-                    if (btnReset) {
-                        btnReset.addEventListener('click', function () {
-                            filtroActual = 'todos';
-                            if (searchInput) searchInput.value = '';
-                            if (btnLimpiar) btnLimpiar.classList.remove('visible');
-                            construirChips();
-                            renderGatos();
-                        });
-                    }
-
-                    fetch('/api/Gatos')
-                        .then(function (r) {
-                            if (!r.ok) throw new Error();
-                            return r.json();
-                        })
-                        .then(function (data) {
-                            gatos = Array.isArray(data) ? data.map(normalizarGato) : [];
-                            construirChips();
-                            renderGatos();
-                        })
-                        .catch(function () {
-                            gatos = [];
-                            construirChips();
-                            renderGatos();
-                        });
-                });
-    </script>
-    <script src="mishi-historial.js"></script>
+    <script src="gatos.js"></script>
+    <script src="historial-navegacion.js"></script>
 </body>
 </html>
+

@@ -151,8 +151,6 @@
                 transform: translateY(-115vh) rotate(40deg);
             }
         }
-
-        /* MENÚ PRINCIPAL (IGUAL A CATÁLOGO / ADOPCIONES) */
         .navbar {
             position: fixed;
             top: 0;
@@ -963,108 +961,109 @@
     <div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastTxt"></span></div>
 
     <script>
-                // @ts-nocheck
-                window.addEventListener('load', function () {
-                    var LAT = 13.340633;
-                    var LNG = -88.4445747;
-                    var NOMBRE = 'Centro de Rescate Mishi';
-                    var DIRECCION = 'Colonia El Cocal, Pasaje Ramírez, Usulután, El Salvador';
-                    var ENLACE = 'https://maps.app.goo.gl/BqaT3JRm6bSx7mL86';
+                        // @ts-nocheck
+                        window.addEventListener('load', function () {
+                            var LAT = 13.340633;
+                            var LNG = -88.4445747;
+                            var NOMBRE = 'Centro de Rescate Mishi';
+                            var DIRECCION = 'Colonia El Cocal, Pasaje Ramírez, Usulután, El Salvador';
+                            var ENLACE = 'https://maps.app.goo.gl/BqaT3JRm6bSx7mL86';
 
-                    var mapa = document.getElementById('mapa');
-                    var cargando = document.getElementById('cargandoMapa');
-                    var vMapa = document.getElementById('vMapa');
-                    var vSatelite = document.getElementById('vSatelite');
-                    var timerToast = null;
-                    var navToggle = document.getElementById('navToggle');
-                    var navMenu = document.getElementById('navMenu');
+                            var mapa = document.getElementById('mapa');
+                            var cargando = document.getElementById('cargandoMapa');
+                            var vMapa = document.getElementById('vMapa');
+                            var vSatelite = document.getElementById('vSatelite');
+                            var timerToast = null;
+                            var navToggle = document.getElementById('navToggle');
+                            var navMenu = document.getElementById('navMenu');
 
-                    if (navToggle && navMenu) {
-                        navToggle.addEventListener('click', function () {
-                            navMenu.classList.toggle('abierto');
-                        });
-                    }
+                            if (navToggle && navMenu) {
+                                navToggle.addEventListener('click', function () {
+                                    navMenu.classList.toggle('abierto');
+                                });
+                            }
 
-                    document.querySelectorAll('.dropbtn').forEach(function (btn) {
-                        btn.addEventListener('click', function (e) {
-                            e.preventDefault();
-                            var parent = btn.closest('.dropdown');
-                            document.querySelectorAll('.dropdown.abierto').forEach(function (otro) {
-                                if (otro !== parent) otro.classList.remove('abierto');
+                            document.querySelectorAll('.dropbtn').forEach(function (btn) {
+                                btn.addEventListener('click', function (e) {
+                                    e.preventDefault();
+                                    var parent = btn.closest('.dropdown');
+                                    document.querySelectorAll('.dropdown.abierto').forEach(function (otro) {
+                                        if (otro !== parent) otro.classList.remove('abierto');
+                                    });
+                                    if (parent) parent.classList.toggle('abierto');
+                                });
                             });
-                            if (parent) parent.classList.toggle('abierto');
-                        });
-                    });
 
-                    document.addEventListener('click', function (e) {
-                        if (!e.target.closest('.navbar')) {
-                            document.querySelectorAll('.dropdown.abierto').forEach(function (d) {
-                                d.classList.remove('abierto');
+                            document.addEventListener('click', function (e) {
+                                if (!e.target.closest('.navbar')) {
+                                    document.querySelectorAll('.dropdown.abierto').forEach(function (d) {
+                                        d.classList.remove('abierto');
+                                    });
+                                    if (navMenu) navMenu.classList.remove('abierto');
+                                }
                             });
-                            if (navMenu) navMenu.classList.remove('abierto');
-                        }
-                    });
 
-                    function urlMapa(satelite) {
-                        return 'https://maps.google.com/maps?q=' + LAT + ',' + LNG +
-                            '(' + encodeURIComponent(NOMBRE) + ')&z=17&hl=es&output=embed' + (satelite ? '&t=k' : '');
-                    }
+                            function urlMapa(satelite) {
+                                return 'https://maps.google.com/maps?q=' + LAT + ',' + LNG +
+                                    '(' + encodeURIComponent(NOMBRE) + ')&z=17&hl=es&output=embed' + (satelite ? '&t=k' : '');
+                            }
 
-                    function cargarMapa(satelite) {
-                        cargando.classList.remove('oculto');
-                        mapa.classList.remove('listo');
-                        mapa.src = urlMapa(satelite);
-                        vMapa.classList.toggle('activo', !satelite);
-                        vSatelite.classList.toggle('activo', satelite);
-                    }
+                            function cargarMapa(satelite) {
+                                cargando.classList.remove('oculto');
+                                mapa.classList.remove('listo');
+                                mapa.src = urlMapa(satelite);
+                                vMapa.classList.toggle('activo', !satelite);
+                                vSatelite.classList.toggle('activo', satelite);
+                            }
 
-                    mapa.addEventListener('load', function () {
-                        mapa.classList.add('listo');
-                        cargando.classList.add('oculto');
-                    });
+                            mapa.addEventListener('load', function () {
+                                mapa.classList.add('listo');
+                                cargando.classList.add('oculto');
+                            });
 
-                    vMapa.addEventListener('click', function () { cargarMapa(false); });
-                    vSatelite.addEventListener('click', function () { cargarMapa(true); });
-                    cargarMapa(false);
+                            vMapa.addEventListener('click', function () { cargarMapa(false); });
+                            vSatelite.addEventListener('click', function () { cargarMapa(true); });
+                            cargarMapa(false);
 
-                    document.getElementById('btnRuta').href =
-                        'https://www.google.com/maps/dir/?api=1&destination=' + LAT + ',' + LNG + '&travelmode=driving';
-                    document.getElementById('btnAbrir').href = ENLACE;
-                    document.getElementById('btnWhats').href =
-                        'https://wa.me/?text=' + encodeURIComponent(NOMBRE + '\n' + DIRECCION + '\n' + ENLACE);
+                            document.getElementById('btnRuta').href =
+                                'https://www.google.com/maps/dir/?api=1&destination=' + LAT + ',' + LNG + '&travelmode=driving';
+                            document.getElementById('btnAbrir').href = ENLACE;
+                            document.getElementById('btnWhats').href =
+                                'https://wa.me/?text=' + encodeURIComponent(NOMBRE + '\n' + DIRECCION + '\n' + ENLACE);
 
-                    function avisar(texto) {
-                        var t = document.getElementById('toast');
-                        document.getElementById('toastTxt').textContent = texto;
-                        t.classList.add('visible');
-                        clearTimeout(timerToast);
-                        timerToast = setTimeout(function () { t.classList.remove('visible'); }, 2400);
-                    }
+                            function avisar(texto) {
+                                var t = document.getElementById('toast');
+                                document.getElementById('toastTxt').textContent = texto;
+                                t.classList.add('visible');
+                                clearTimeout(timerToast);
+                                timerToast = setTimeout(function () { t.classList.remove('visible'); }, 2400);
+                            }
 
-                    function copiarFallback(texto) {
-                        var ta = document.createElement('textarea');
-                        ta.value = texto;
-                        ta.style.position = 'fixed';
-                        ta.style.opacity = '0';
-                        document.body.appendChild(ta);
-                        ta.select();
-                        var ok = false;
-                        try { ok = document.execCommand('copy'); } catch (e) { }
-                        document.body.removeChild(ta);
-                        return ok;
-                    }
+                            function copiarFallback(texto) {
+                                var ta = document.createElement('textarea');
+                                ta.value = texto;
+                                ta.style.position = 'fixed';
+                                ta.style.opacity = '0';
+                                document.body.appendChild(ta);
+                                ta.select();
+                                var ok = false;
+                                try { ok = document.execCommand('copy'); } catch (e) { }
+                                document.body.removeChild(ta);
+                                return ok;
+                            }
 
-                    document.getElementById('btnCopiar').addEventListener('click', function () {
-                        var texto = NOMBRE + ', ' + DIRECCION;
-                        if (navigator.clipboard && window.isSecureContext) {
-                            navigator.clipboard.writeText(texto)
-                                .then(function () { avisar('Dirección copiada'); })
-                                .catch(function () { avisar(copiarFallback(texto) ? 'Dirección copiada' : 'No se pudo copiar'); });
-                        } else {
-                            avisar(copiarFallback(texto) ? 'Dirección copiada' : 'No se pudo copiar');
-                        }
-                    });
-                });
+                            document.getElementById('btnCopiar').addEventListener('click', function () {
+                                var texto = NOMBRE + ', ' + DIRECCION;
+                                if (navigator.clipboard && window.isSecureContext) {
+                                    navigator.clipboard.writeText(texto)
+                                        .then(function () { avisar('Dirección copiada'); })
+                                        .catch(function () { avisar(copiarFallback(texto) ? 'Dirección copiada' : 'No se pudo copiar'); });
+                                } else {
+                                    avisar(copiarFallback(texto) ? 'Dirección copiada' : 'No se pudo copiar');
+                                }
+                            });
+                        });
     </script>
+    <script src="historial-navegacion.js"></script>
 </body>
 </html>

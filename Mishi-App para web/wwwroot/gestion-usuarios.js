@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     var lista = [];
     var filtroActual = 'todos';
+    var vistaActual = 'tabla';
     var seleccionado = null;
     var GRUPOS = ['grpNombre', 'grpCorreo', 'grpTelefono', 'grpClave'];
 
@@ -34,6 +35,12 @@ document.addEventListener('DOMContentLoaded', function () {
         return '';
     }
 
+    function normalizarRol(valor) {
+        var n = normalizar(valor);
+        if (n === 'administrador' || n === 'admin') return 'Administrador';
+        return 'Adoptante';
+    }
+
     function hoyISO() {
         var d = new Date();
         return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
@@ -50,7 +57,7 @@ document.addEventListener('DOMContentLoaded', function () {
             nombre: tomar(u, ['nombreCompleto', 'NombreCompleto', 'nombre', 'Nombre']),
             correo: tomar(u, ['correo', 'Correo']),
             telefono: tomar(u, ['telefono', 'Telefono']),
-            rol: tomar(u, ['rol', 'Rol']) || 'Adoptante'
+            rol: normalizarRol(tomar(u, ['rol', 'Rol', 'tipoUsuario', 'TipoUsuario']))
         };
     }
 
@@ -123,6 +130,15 @@ document.addEventListener('DOMContentLoaded', function () {
         $('navToggle').addEventListener('click', function () { $('navMenu').classList.toggle('abierto'); });
     }
 
+    document.querySelectorAll('.dropdown > .dropbtn').forEach(function (enlace) {
+        enlace.addEventListener('click', function (e) {
+            if (window.innerWidth <= 980) {
+                e.preventDefault();
+                enlace.parentElement.classList.toggle('abierto');
+            }
+        });
+    });
+
     $('verContrasena').addEventListener('change', function () {
         var ver = this.checked;
         txtClave.type = ver ? 'text' : 'password';
@@ -166,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function () {
         txtRol.value = 'Adoptante';
         GRUPOS.forEach(function (g) { marcar(g, false); });
         actualizarModo();
-        dibujarTabla();
+        dibujarVistas();
     }
 
     function seleccionarUsuario(id) {
@@ -178,10 +194,10 @@ document.addEventListener('DOMContentLoaded', function () {
         txtCorreo.value = u.correo;
         txtTelefono.value = u.telefono || '';
         txtClave.value = '';
-        txtRol.value = normalizar(u.rol) === 'administrador' ? 'Administrador' : 'Adoptante';
+        txtRol.value = normalizarRol(u.rol);
         GRUPOS.forEach(function (g) { marcar(g, false); });
         actualizarModo();
-        dibujarTabla();
+        dibujarVistas();
         if (window.innerWidth <= 1050) $('formUsuario').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
@@ -190,6 +206,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var correo = txtCorreo.value.trim();
         var telefono = txtTelefono.value.trim();
         var clave = txtClave.value;
+        var rol = normalizarRol(txtRol.value);
 
         var nombreMal = !nombre;
         var correoMal = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
@@ -203,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
         marcar('grpClave', claveMal);
 
         if (nombreMal || correoMal || telMal || claveMal) return null;
-        return { nombre: nombre, correo: correo, telefono: telefono, clave: clave, rol: txtRol.value };
+        return { nombre: nombre, correo: correo, telefono: telefono, clave: clave, rol: rol };
     }
 
     function correoRepetido(correo, idActual) {
@@ -214,7 +231,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function armarPayload(d, id) {
-        var p = { nombre: d.nombre, correo: d.correo, telefono: d.telefono, rol: d.rol };
+        var p = {
+            nombre: d.nombre,
+            nombreCompleto: d.nombre,
+            correo: d.correo,
+            telefono: d.telefono,
+            rol: d.rol
+        };
         if (d.clave) p.clave = d.clave;
         if (id !== undefined && id !== null && id !== '') p.id = parseInt(id, 10);
         return p;
@@ -234,7 +257,22 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function dibujarTabla() {
+    function aplicarVista(v) {
+        vistaActual = v;
+        document.querySelectorAll('[data-vista]').forEach(function (btn) {
+            btn.classList.toggle('activo', btn.getAttribute('data-vista') === v);
+        });
+        $('vistaTabla').classList.toggle('oculto', v !== 'tabla');
+        $('vistaTarjetas').classList.toggle('oculto', v !== 'tarjetas');
+        $('vistaTimeline').classList.toggle('oculto', v !== 'timeline');
+        dibujarVistas();
+    }
+
+    document.querySelectorAll('[data-vista]').forEach(function (btn) {
+        btn.addEventListener('click', function () { aplicarVista(btn.getAttribute('data-vista')); });
+    });
+
+    function dibujarVistas() {
         btnX.classList.toggle('visible', txtBuscar.value.length > 0);
 
         var admins = lista.filter(function (u) { return normalizar(u.rol) === 'administrador'; }).length;
@@ -247,35 +285,89 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!filtrados.length) {
             var hay = lista.length > 0;
-            tbody.innerHTML = '<tr><td colspan="5"><div class="vacio"><i class="fa-solid fa-user-slash"></i>' +
+            var vacioHtml = '<div class="vacio"><i class="fa-solid fa-user-slash"></i>' +
                 '<h3>' + (hay ? 'Sin coincidencias' : 'Aún no hay usuarios') + '</h3>' +
-                '<p>' + (hay ? 'Prueba con otra búsqueda o cambia el filtro.' : 'Agrega el primer usuario con el formulario.') + '</p></div></td></tr>';
+                '<p>' + (hay ? 'Prueba con otra búsqueda o cambia el filtro.' : 'Agrega el primer usuario con el formulario.') + '</p></div>';
+            tbody.innerHTML = '<tr><td colspan="5">' + vacioHtml + '</td></tr>';
+            $('vistaTarjetas').innerHTML = vacioHtml;
+            $('vistaTimeline').innerHTML = vacioHtml;
             return;
         }
 
-        var html = '';
+        // 1. TABLA
+        var htmlTabla = '';
         filtrados.forEach(function (u, i) {
-            var esAdmin = normalizar(u.rol) === 'administrador';
+            var rolNormal = normalizarRol(u.rol);
+            var esAdmin = rolNormal === 'Administrador';
             var sel = seleccionado !== null && String(seleccionado) === String(u.id);
             var inicial = u.nombre ? String(u.nombre).charAt(0).toUpperCase() : 'U';
-            html += '<tr class="fila' + (sel ? ' sel' : '') + '" data-id="' + escapar(u.id) + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms">' +
+            htmlTabla += '<tr class="fila' + (sel ? ' sel' : '') + '" data-id="' + escapar(u.id) + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms">' +
                 '<td class="id-num" title="ID real: ' + escapar(u.id) + '">#' + (i + 1) + '</td>' +
                 '<td><div class="celda-usuario"><span class="av">' + escapar(inicial) + '</span><b>' + escapar(u.nombre) + '</b></div></td>' +
                 '<td class="correo">' + escapar(u.correo) + '</td>' +
                 '<td class="tel">' + (u.telefono ? '<i class="fa-solid fa-phone" style="color:var(--soft-pink);margin-right:7px;font-size:.7rem"></i>' + escapar(u.telefono) : '<span class="nd">N/D</span>') + '</td>' +
-                '<td><span class="rol ' + (esAdmin ? 'admin' : 'adop') + '"><i class="fa-solid ' + (esAdmin ? 'fa-shield-halved' : 'fa-heart') + '"></i>' + escapar(u.rol) + '</span></td>' +
+                '<td><span class="rol ' + (esAdmin ? 'admin' : 'adop') + '"><i class="fa-solid ' + (esAdmin ? 'fa-shield-halved' : 'fa-heart') + '"></i>' + escapar(rolNormal) + '</span></td>' +
                 '</tr>';
         });
-        tbody.innerHTML = html;
+        tbody.innerHTML = htmlTabla;
+
+        // 2. TARJETAS
+        var htmlCards = '';
+        filtrados.forEach(function (u, i) {
+            var rolNormal = normalizarRol(u.rol);
+            var esAdmin = rolNormal === 'Administrador';
+            var sel = seleccionado !== null && String(seleccionado) === String(u.id);
+            var inicial = u.nombre ? String(u.nombre).charAt(0).toUpperCase() : 'U';
+            htmlCards += '<div class="card-usr' + (sel ? ' sel' : '') + '" data-id="' + escapar(u.id) + '">' +
+                '<div class="card-usr-top">' +
+                '<div class="celda-usuario"><span class="av">' + escapar(inicial) + '</span><b>' + escapar(u.nombre) + '</b></div>' +
+                '<span class="rol ' + (esAdmin ? 'admin' : 'adop') + '"><i class="fa-solid ' + (esAdmin ? 'fa-shield-halved' : 'fa-heart') + '"></i>' + escapar(rolNormal) + '</span>' +
+                '</div>' +
+                '<div class="card-usr-datos">' +
+                '<div><i class="fa-solid fa-envelope" style="color:var(--soft-pink);margin-right:6px"></i>' + escapar(u.correo || 'Sin correo') + '</div>' +
+                '<div style="margin-top:4px"><i class="fa-solid fa-phone" style="color:var(--soft-pink);margin-right:6px"></i>' + escapar(u.telefono || 'N/D') + '</div>' +
+                '</div>' +
+                '<div class="card-usr-foot">' +
+                '<span>#' + (i + 1) + '</span>' +
+                '<span>ID #' + escapar(u.id) + '</span>' +
+                '</div>' +
+                '</div>';
+        });
+        $('vistaTarjetas').innerHTML = htmlCards;
+
+        // 3. LÍNEA DE TIEMPO
+        var htmlTl = '';
+        filtrados.forEach(function (u, i) {
+            var rolNormal = normalizarRol(u.rol);
+            var esAdmin = rolNormal === 'Administrador';
+            var sel = seleccionado !== null && String(seleccionado) === String(u.id);
+            htmlTl += '<div class="tl-item' + (sel ? ' sel' : '') + '" data-id="' + escapar(u.id) + '">' +
+                '<div class="tl-head">' +
+                '<span class="tl-meta">#' + (i + 1) + ' · ID #' + escapar(u.id) + '</span>' +
+                '<span class="rol ' + (esAdmin ? 'admin' : 'adop') + '"><i class="fa-solid ' + (esAdmin ? 'fa-shield-halved' : 'fa-heart') + '"></i>' + escapar(rolNormal) + '</span>' +
+                '</div>' +
+                '<div><b>' + escapar(u.nombre) + '</b></div>' +
+                '<div class="card-usr-datos" style="margin-top:8px">' +
+                escapar(u.correo || 'Sin correo') + (u.telefono ? ' · ' + escapar(u.telefono) : '') +
+                '</div>' +
+                '</div>';
+        });
+        $('vistaTimeline').innerHTML = htmlTl;
     }
 
-    tbody.addEventListener('click', function (e) {
-        var fila = e.target.closest('tr.fila');
-        if (fila) seleccionarUsuario(fila.getAttribute('data-id'));
-    });
+    function vincularSeleccion(cont) {
+        cont.addEventListener('click', function (e) {
+            var item = e.target.closest('[data-id]');
+            if (item) seleccionarUsuario(item.getAttribute('data-id'));
+        });
+    }
 
-    txtBuscar.addEventListener('input', dibujarTabla);
-    btnX.addEventListener('click', function () { txtBuscar.value = ''; dibujarTabla(); txtBuscar.focus(); });
+    vincularSeleccion(tbody);
+    vincularSeleccion($('vistaTarjetas'));
+    vincularSeleccion($('vistaTimeline'));
+
+    txtBuscar.addEventListener('input', dibujarVistas);
+    btnX.addEventListener('click', function () { txtBuscar.value = ''; dibujarVistas(); txtBuscar.focus(); });
 
     var controlesFiltro = document.querySelectorAll('[data-filtro]');
     function aplicarFiltro(f) {
@@ -283,7 +375,7 @@ document.addEventListener('DOMContentLoaded', function () {
         controlesFiltro.forEach(function (c) {
             c.classList.toggle('activo', c.getAttribute('data-filtro') === f);
         });
-        dibujarTabla();
+        dibujarVistas();
     }
 
     controlesFiltro.forEach(function (c) {
@@ -324,7 +416,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         seleccionado = null;
                         actualizarModo();
                     }
-                    dibujarTabla();
+                    dibujarVistas();
                     return true;
                 }
                 intentos.push(rutas[i] + ' → error ' + r.status);
@@ -384,6 +476,16 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             var r = await llamar('PUT', API + '/' + id, armarPayload(d, id));
             if (r.ok) {
+                lista = lista.map(function (u) {
+                    if (String(u.id) !== String(id)) return u;
+                    return {
+                        id: u.id,
+                        nombre: d.nombre,
+                        correo: d.correo,
+                        telefono: d.telefono,
+                        rol: d.rol
+                    };
+                });
                 limpiarFormulario();
                 mostrarModal('ok', '¡Actualizado!', 'Los datos del usuario se modificaron con éxito.');
                 await cargarUsuarios();
@@ -448,7 +550,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 u.nombre || 'Sin nombre',
                 u.correo || '',
                 u.telefono || 'N/D',
-                u.rol || 'Adoptante'
+                normalizarRol(u.rol)
             ];
         });
 
@@ -494,7 +596,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 '<td>' + escapar(u.nombre || 'Sin nombre') + '</td>' +
                 '<td>' + escapar(u.correo || '') + '</td>' +
                 '<td>' + escapar(u.telefono || 'N/D') + '</td>' +
-                '<td>' + escapar(u.rol || 'Adoptante') + '</td>' +
+                '<td>' + escapar(normalizarRol(u.rol)) + '</td>' +
                 '</tr>';
         }).join('');
 
@@ -514,7 +616,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var nombreDoc = 'usuarios_adopta_amor.pdf';
         var pdfBlob = construirPDFBlob(datos);
         var resumen = datos.slice(0, 10).map(function (u, idx) {
-            return '#' + (idx + 1) + ' ' + u.nombre + ' (' + u.rol + ') · ' + (u.correo || 'Sin correo');
+            return '#' + (idx + 1) + ' ' + u.nombre + ' (' + normalizarRol(u.rol) + ') · ' + (u.correo || 'Sin correo');
         }).join('\n');
 
         var textoMensaje = '*Usuarios Registrados - Adopta Amor*\nTotal: ' + datos.length + '\n\n' + resumen;

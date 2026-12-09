@@ -8,12 +8,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-gradient: linear-gradient(135deg, #7b2cbf 0%, #3c096c 50%, #10002b 100%);
-            --card-bg: rgba(255, 255, 255, 0.12);
-            --card-border: rgba(255, 255, 255, 0.22);
+            --pink: #ff4d8d;
             --accent-pink: #ff4d8d;
-            --soft-pink: #ff75a0;
-            --text-soft: rgba(255, 255, 255, 0.82);
+            --soft-pink: #ff9ec4;
+            --purple: #7c3aed;
+            --card-border: rgba(255,255,255,.22);
+            --text-soft: rgba(255,255,255,.82);
         }
 
         * {
@@ -29,30 +29,77 @@
 
         body {
             min-height: 100vh;
-            background: var(--bg-gradient);
-            background-attachment: fixed;
+            padding: 100px 16px 40px;
+            background: linear-gradient(135deg, #7b2cbf, #3c096c, #10002b, #5b1a9c);
+            background-size: 300% 300%;
+            animation: fondo 16s ease infinite;
             color: #fff;
-            padding: 100px 16px 50px;
+            position: relative;
+            overflow-x: hidden;
             display: flex;
             flex-direction: column;
             align-items: center;
         }
 
-            body::before {
-                content: '';
-                position: fixed;
-                inset: 0;
-                background-image: radial-gradient(rgba(255,255,255,0.08) 2px, transparent 2px);
-                background-size: 32px 32px;
-                pointer-events: none;
-                z-index: 0;
+        @keyframes fondo {
+            0%, 100% {
+                background-position: 0% 50%;
             }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(255,255,255,.08) 2px, transparent 2px);
+            background-size: 32px 32px;
+            z-index: 0;
+        }
+
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: .38;
+            pointer-events: none;
+            animation: flotar 9s ease-in-out infinite;
+            z-index: 0;
+        }
+
+            .orb.a {
+                width: 340px;
+                height: 340px;
+                background: var(--pink);
+                top: -90px;
+                left: -90px;
+            }
+
+            .orb.b {
+                width: 400px;
+                height: 400px;
+                background: #6d28d9;
+                bottom: -130px;
+                right: -110px;
+                animation-delay: -4s;
+            }
+
+        @keyframes flotar {
+            50% {
+                transform: translate(30px, 25px);
+            }
+        }
+
         .glow {
             position: fixed;
             width: 420px;
             height: 420px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,77,141,0.28), transparent 70%);
+            background: radial-gradient(circle, rgba(255,77,141,0.22), transparent 70%);
             pointer-events: none;
             z-index: 0;
             transform: translate(-50%, -50%);
@@ -60,65 +107,164 @@
             top: 30%;
             transition: left 0.9s ease-out, top 0.9s ease-out;
         }
+
+        .huellas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+            .huellas i {
+                position: absolute;
+                bottom: -60px;
+                color: rgba(255,255,255,.12);
+                font-size: 28px;
+                animation: subir linear infinite;
+            }
+
+                .huellas i:nth-child(1) {
+                    left: 8%;
+                    font-size: 26px;
+                    animation-duration: 18s;
+                }
+
+                .huellas i:nth-child(2) {
+                    left: 22%;
+                    font-size: 40px;
+                    animation-duration: 24s;
+                    animation-delay: -6s;
+                }
+
+                .huellas i:nth-child(3) {
+                    left: 40%;
+                    font-size: 22px;
+                    animation-duration: 20s;
+                    animation-delay: -12s;
+                }
+
+                .huellas i:nth-child(4) {
+                    left: 60%;
+                    font-size: 36px;
+                    animation-duration: 26s;
+                    animation-delay: -3s;
+                }
+
+                .huellas i:nth-child(5) {
+                    left: 78%;
+                    font-size: 28px;
+                    animation-duration: 19s;
+                    animation-delay: -9s;
+                }
+
+                .huellas i:nth-child(6) {
+                    left: 92%;
+                    font-size: 34px;
+                    animation-duration: 23s;
+                    animation-delay: -15s;
+                }
+
+        @keyframes subir {
+            from {
+                transform: translateY(0) rotate(0);
+            }
+
+            to {
+                transform: translateY(-115vh) rotate(40deg);
+            }
+        }
         .navbar {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 75px;
-            background: rgba(16, 0, 43, 0.85);
-            backdrop-filter: blur(15px);
+            background: rgba(18, 3, 46, 0.90);
+            backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--card-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 40px;
+            padding: 0 36px;
             z-index: 1000;
         }
 
         .brand-logo {
             color: #fff;
             text-decoration: none;
-            font-weight: 700;
-            font-size: 1.3rem;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.4px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 11px;
         }
 
             .brand-logo i {
-                color: var(--accent-pink);
+                width: 36px;
+                height: 36px;
+                border-radius: 11px;
+                display: grid;
+                place-items: center;
+                background: linear-gradient(135deg, var(--pink), #b5179e);
+                color: #fff;
+                font-size: 1rem;
+                box-shadow: 0 6px 16px rgba(255, 77, 141, 0.35);
                 transition: transform .4s;
             }
 
             .brand-logo:hover i {
-                transform: rotate(-15deg) scale(1.2);
+                transform: rotate(-15deg) scale(1.12);
             }
 
         .nav-menu {
             display: flex;
             list-style: none !important;
-            gap: 15px;
+            gap: 8px;
             margin: 0;
             padding: 0;
+            align-items: center;
         }
 
         .nav-item a {
-            color: rgba(255,255,255,0.85);
+            color: rgba(255,255,255,0.88);
             text-decoration: none;
-            font-size: 0.9rem;
-            padding: 8px 14px;
-            border-radius: 20px;
-            transition: 0.3s;
+            font-size: 0.86rem;
+            font-weight: 500;
+            padding: 9px 14px;
+            border-radius: 22px;
+            border: 1px solid transparent;
+            transition: 0.25s;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
+            .nav-item a i:not(.chevron) {
+                color: var(--soft-pink);
+                font-size: 0.84rem;
+            }
+
             .nav-item a:hover, .nav-item a.active {
                 color: #fff;
-                background: rgba(255,255,255,0.18);
+                background: rgba(255,255,255,0.14);
+                border-color: rgba(255,255,255,0.18);
+                transform: translateY(-1px);
             }
+
+        .nav-toggle {
+            display: none;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
 
         .dropdown {
             position: relative;
@@ -128,45 +274,78 @@
         .dropdown-content {
             display: none !important;
             position: absolute;
-            background: rgba(16, 0, 43, 0.95);
-            backdrop-filter: blur(15px);
-            min-width: 180px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            background: rgba(20, 4, 52, 0.98);
+            backdrop-filter: blur(18px);
+            min-width: 275px;
+            max-height: calc(100vh - 95px);
+            overflow-y: auto;
+            box-shadow: 0 18px 42px rgba(0,0,0,0.55);
             border: 1px solid var(--card-border);
-            border-radius: 16px;
+            border-radius: 18px;
             z-index: 1000;
             list-style: none !important;
-            padding: 8px 0 !important;
+            padding: 8px !important;
             margin: 0 !important;
-            top: 100%;
-            left: 0;
+            top: calc(100% + 8px);
+            right: 0;
         }
 
-            .dropdown-content li {
-                list-style: none !important;
+            .dropdown-content.perfil-menu {
+                min-width: 195px;
             }
 
-                .dropdown-content li a {
-                    color: rgba(255,255,255,0.85);
-                    padding: 10px 16px;
-                    text-decoration: none;
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    font-size: 0.85rem;
-                    transition: 0.3s;
-                    border-radius: 10px;
-                    margin: 0 6px;
+        .dropdown-seccion {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--soft-pink);
+            padding: 8px 12px 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none !important;
+        }
+
+        .dropdown-divisor {
+            height: 1px;
+            background: rgba(255,255,255,0.12);
+            margin: 6px 8px;
+            list-style: none !important;
+        }
+
+        .dropdown-content li {
+            list-style: none !important;
+        }
+
+            .dropdown-content li a {
+                color: rgba(255,255,255,0.88);
+                padding: 9px 12px;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 0.82rem;
+                transition: 0.2s;
+                border-radius: 11px;
+                margin: 1px 0;
+            }
+
+                .dropdown-content li a i {
+                    width: 16px;
+                    text-align: center;
+                    color: var(--soft-pink);
                 }
 
-                    .dropdown-content li a:hover {
-                        background: rgba(255,255,255,0.18);
-                        color: #fff;
-                    }
+                .dropdown-content li a:hover, .dropdown-content li a.active {
+                    background: linear-gradient(135deg, rgba(255,77,141,0.24), rgba(124,58,237,0.28));
+                    color: #fff;
+                    padding-left: 15px;
+                }
 
         .dropdown:hover > .dropdown-content {
             display: block !important;
-            animation: drop .25s ease;
+            animation: drop .22s ease;
         }
 
         @keyframes drop {
@@ -180,27 +359,18 @@
                 transform: none;
             }
         }
-        .about-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(16px);
-            border: 1px solid var(--card-border);
-            border-radius: 28px;
-            width: 100%;
-            max-width: 680px;
-            padding: 40px 36px 34px;
-            text-align: center;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        .tarjeta-wrap {
             position: relative;
             z-index: 1;
-            animation: enter .8s cubic-bezier(.2,.8,.2,1) both;
-            transition: transform .15s ease-out;
-            transform-style: preserve-3d;
+            width: 100%;
+            max-width: 720px;
+            animation: entrar .8s cubic-bezier(.2,.8,.2,1) both;
         }
 
-        @keyframes enter {
+        @keyframes entrar {
             from {
                 opacity: 0;
-                transform: translateY(30px) scale(.97);
+                transform: translateY(32px) scale(.96);
             }
 
             to {
@@ -208,32 +378,77 @@
                 transform: none;
             }
         }
+
+        @property --ang {
+            syntax: '<angle>';
+            inherits: false;
+            initial-value: 0deg;
+        }
+
+        @keyframes borde {
+            to {
+                --ang: 360deg;
+            }
+        }
+
+        .tarjeta-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 30px;
+            z-index: -1;
+            background: conic-gradient(from var(--ang, 0deg), transparent 0 60%, var(--pink), #b57bff, transparent 95%);
+            animation: borde 5s linear infinite;
+            opacity: .9;
+        }
+
+        .about-card {
+            background: linear-gradient(160deg, rgba(60,9,108,.88), rgba(16,0,43,.92));
+            backdrop-filter: blur(18px);
+            border-radius: 28px;
+            width: 100%;
+            padding: 38px 34px 30px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,.5);
+            position: relative;
+            transition: transform .15s ease-out;
+            transform-style: preserve-3d;
+        }
+
         .cat-avatar {
             position: relative;
-            width: 96px;
-            height: 96px;
+            width: 108px;
+            height: 108px;
             margin: 0 auto 16px;
             border-radius: 50%;
             background: #fff;
+            padding: 4px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            box-shadow: 0 10px 24px rgba(0,0,0,.4);
             cursor: pointer;
+            animation: respirar 4s ease-in-out infinite;
             transition: transform .4s cubic-bezier(.3,1.6,.5,1);
         }
 
-            .cat-avatar::before {
-                content: '';
-                position: absolute;
-                inset: -6px;
-                border-radius: 50%;
-                background: conic-gradient(var(--accent-pink), #b57bff, transparent 60%, var(--accent-pink));
-                z-index: -1;
-                animation: spin 6s linear infinite;
-                -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
-                mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+        @keyframes respirar {
+            50% {
+                transform: scale(1.05);
             }
+        }
+
+        .cat-avatar::before {
+            content: '';
+            position: absolute;
+            inset: -7px;
+            border-radius: 50%;
+            z-index: -1;
+            background: conic-gradient(var(--pink), #b57bff, transparent 60%, var(--pink));
+            animation: spin 6s linear infinite;
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+        }
 
         @keyframes spin {
             to {
@@ -275,40 +490,55 @@
         .title-mishi {
             font-size: 2rem;
             font-weight: 800;
-            color: var(--soft-pink);
             letter-spacing: 2px;
+            line-height: 1.2;
+            background: linear-gradient(90deg, #fff, var(--soft-pink), #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: brillo 4s linear infinite;
+        }
+
+        @keyframes brillo {
+            to {
+                background-position: 200% center;
+            }
         }
 
         .subtitle-mishi {
-            font-size: 0.85rem;
+            font-size: 0.76rem;
             font-weight: 600;
-            color: #fff;
-            margin-bottom: 4px;
-            letter-spacing: .5px;
+            letter-spacing: 5px;
+            color: var(--soft-pink);
+            margin: 6px 0 8px;
+            text-transform: uppercase;
         }
 
         .tagline {
-            font-size: .85rem;
-            color: var(--text-soft);
-            margin-bottom: 22px;
+            font-size: .88rem;
+            line-height: 1.6;
+            color: rgba(255,255,255,.76);
+            margin-bottom: 18px;
         }
 
         .version-chip {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            font-size: .72rem;
+            gap: 8px;
+            font-size: .74rem;
             font-weight: 600;
-            padding: 4px 12px;
+            padding: 6px 14px;
             margin-bottom: 22px;
             border-radius: 20px;
-            background: rgba(255,77,141,.18);
-            border: 1px solid rgba(255,77,141,.5);
+            background: rgba(255,255,255,.08);
+            border: 1px solid rgba(255,255,255,.18);
+            color: #fff;
         }
 
             .version-chip .dot {
-                width: 7px;
-                height: 7px;
+                width: 8px;
+                height: 8px;
                 border-radius: 50%;
                 background: #4ade80;
                 animation: pulse 1.8s infinite;
@@ -323,15 +553,13 @@
                 box-shadow: 0 0 0 9px rgba(74,222,128,0);
             }
         }
-
-        /* ============ PESTAÑAS ============ */
         .tabs {
             position: relative;
             display: flex;
             gap: 4px;
             padding: 5px;
-            background: rgba(0,0,0,0.3);
-            border: 1px solid var(--card-border);
+            background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.14);
             border-radius: 30px;
             margin-bottom: 18px;
         }
@@ -341,9 +569,9 @@
             top: 5px;
             bottom: 5px;
             left: 5px;
-            background: linear-gradient(135deg, var(--accent-pink), #b5179e);
+            background: linear-gradient(135deg, var(--pink), #b5179e);
             border-radius: 25px;
-            box-shadow: 0 4px 14px rgba(255,77,141,.45);
+            box-shadow: 0 6px 16px rgba(255,77,141,.45);
             transition: transform .35s cubic-bezier(.5,1.4,.5,1), width .35s;
         }
 
@@ -353,7 +581,7 @@
             flex: 1;
             border: 0;
             background: none;
-            color: rgba(255,255,255,.75);
+            color: rgba(255,255,255,.78);
             padding: 10px 8px;
             border-radius: 25px;
             font-size: .82rem;
@@ -366,24 +594,21 @@
             transition: color .3s;
         }
 
-            .tab-btn:hover {
-                color: #fff;
-            }
-
+            .tab-btn:hover,
             .tab-btn.active {
                 color: #fff;
             }
 
         .info-box {
-            background: rgba(0,0,0,0.3);
-            border: 1px solid var(--card-border);
-            border-radius: 18px;
+            background: rgba(255,255,255,.05);
+            border: 1px solid rgba(255,255,255,.14);
+            border-radius: 20px;
             padding: 22px;
             text-align: left;
             font-size: .9rem;
             line-height: 1.65;
             color: rgba(255,255,255,0.9);
-            margin-bottom: 26px;
+            margin-bottom: 24px;
             min-height: 270px;
         }
 
@@ -417,8 +642,6 @@
         .panel p + p {
             margin-top: 10px;
         }
-
-        /* Estadísticas */
         .stats {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -428,17 +651,18 @@
 
         .stat {
             text-align: center;
-            padding: 12px 6px;
-            border-radius: 14px;
+            padding: 14px 8px;
+            border-radius: 16px;
             background: rgba(255,255,255,.07);
             border: 1px solid rgba(255,255,255,.12);
             transition: .3s;
+            cursor: default;
         }
 
             .stat:hover {
-                background: rgba(255,77,141,.18);
-                border-color: var(--accent-pink);
-                transform: translateY(-3px);
+                transform: translateY(-5px);
+                background: rgba(255,77,141,.16);
+                border-color: var(--pink);
             }
 
             .stat b {
@@ -451,6 +675,7 @@
                 font-size: .72rem;
                 color: var(--text-soft);
             }
+
         .feature-list {
             display: grid;
             gap: 10px;
@@ -460,16 +685,17 @@
             display: flex;
             gap: 14px;
             align-items: flex-start;
-            padding: 10px 12px;
-            border-radius: 14px;
-            border: 1px solid transparent;
+            padding: 11px 13px;
+            border-radius: 16px;
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,255,255,.08);
             transition: .3s;
         }
 
             .feature:hover {
-                background: rgba(255,255,255,.08);
-                border-color: var(--card-border);
-                transform: translateX(6px);
+                background: rgba(255,77,141,.14);
+                border-color: rgba(255,158,196,.4);
+                transform: translateX(5px);
             }
 
             .feature .ico {
@@ -484,9 +710,9 @@
             }
 
             .feature:hover .ico {
-                background: var(--accent-pink);
+                background: linear-gradient(135deg, var(--pink), #b5179e);
                 color: #fff;
-                transform: rotate(-8deg) scale(1.1);
+                transform: rotate(-8deg) scale(1.08);
             }
 
             .feature strong {
@@ -500,6 +726,7 @@
                 line-height: 1.4;
                 display: block;
             }
+
         .tech-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -511,43 +738,43 @@
             padding: 16px 8px;
             border-radius: 16px;
             background: rgba(255,255,255,.07);
-            border: 1px solid rgba(255,255,255,.14);
-            transition: .35s;
+            border: 1px solid rgba(255,255,255,.12);
+            transition: .3s;
             cursor: default;
         }
 
             .tech i {
-                font-size: 1.6rem;
+                font-size: 1.4rem;
                 color: var(--soft-pink);
                 margin-bottom: 8px;
-                transition: .35s;
+                transition: .3s;
             }
 
             .tech strong {
                 display: block;
-                font-size: .8rem;
+                font-size: .82rem;
             }
 
             .tech small {
-                font-size: .7rem;
+                font-size: .72rem;
                 color: var(--text-soft);
             }
 
             .tech:hover {
-                transform: translateY(-6px);
+                transform: translateY(-5px);
                 background: rgba(255,77,141,.16);
-                border-color: var(--accent-pink);
+                border-color: var(--pink);
                 box-shadow: 0 10px 22px rgba(0,0,0,.35);
             }
 
                 .tech:hover i {
-                    transform: scale(1.25);
+                    transform: scale(1.2);
                     color: #fff;
                 }
 
         .tech-note {
             margin-top: 14px;
-            font-size: .8rem;
+            font-size: .82rem;
             color: var(--text-soft);
         }
 
@@ -567,7 +794,7 @@
             }
         .btn-row {
             display: flex;
-            gap: 16px;
+            gap: 14px;
             justify-content: center;
         }
 
@@ -575,34 +802,66 @@
             position: relative;
             overflow: hidden;
             flex: 1;
-            padding: 13px 20px;
+            height: 52px;
+            padding: 0 20px;
             border-radius: 30px;
-            border: 1px solid var(--card-border);
-            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,.35);
+            background: rgba(255,255,255,.07);
             color: #fff;
             font-weight: 700;
-            font-size: .85rem;
+            font-size: .86rem;
             text-transform: uppercase;
-            letter-spacing: .5px;
+            letter-spacing: 1.5px;
             cursor: pointer;
-            transition: 0.3s;
+            transition: .3s;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 10px;
         }
 
-            .btn-action:hover {
-                background: var(--accent-pink);
-                border-color: var(--accent-pink);
-                transform: translateY(-3px);
-                box-shadow: 0 8px 20px rgba(255,77,141,.45);
+            .btn-action.btn-primario {
+                border: 0;
+                background: linear-gradient(135deg, var(--pink), #b5179e);
+                box-shadow: 0 10px 24px rgba(255,77,141,.45);
             }
 
-            .btn-action:active {
-                transform: translateY(0);
+                .btn-action.btn-primario::after {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -80%;
+                    width: 50%;
+                    height: 100%;
+                    background: linear-gradient(120deg, transparent, rgba(255,255,255,.35), transparent);
+                    transform: skewX(-20deg);
+                }
+
+                .btn-action.btn-primario:hover::after {
+                    animation: barrido .8s ease;
+                }
+
+        @keyframes barrido {
+            to {
+                left: 140%;
             }
+        }
+
+        .btn-action.btn-primario:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 30px rgba(255,77,141,.6);
+        }
+
+        .btn-action:not(.btn-primario):hover {
+            transform: translateY(-3px);
+            border-color: var(--soft-pink);
+            background: rgba(255,255,255,.16);
+        }
+
+        .btn-action:active {
+            transform: translateY(0);
+        }
 
         .ripple {
             position: absolute;
@@ -627,23 +886,61 @@
 
         .footer-note {
             margin-top: 18px;
-            font-size: .75rem;
-            color: rgba(255,255,255,.6);
+            font-size: .8rem;
+            color: rgba(255,255,255,.72);
             position: relative;
             z-index: 1;
+            text-align: center;
         }
 
-        @media (max-width: 720px) {
+        @media (max-width: 980px) {
             .navbar {
                 padding: 0 16px;
             }
 
-            .nav-menu {
-                display: none;
+            .nav-toggle {
+                display: block;
             }
 
+            .nav-menu {
+                display: none;
+                position: absolute;
+                top: 75px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                padding: 12px 16px 16px;
+                background: rgba(16,0,43,.98);
+                border-bottom: 1px solid var(--card-border);
+                max-height: calc(100vh - 75px);
+                overflow-y: auto;
+            }
+
+                .nav-menu.abierto {
+                    display: flex;
+                }
+
+            .dropdown {
+                display: block;
+            }
+
+            .dropdown-content {
+                display: block !important;
+                position: static;
+                max-height: none;
+                box-shadow: none;
+                border: 1px solid rgba(255,255,255,0.12);
+                background: rgba(255,255,255,0.04);
+                margin-top: 4px;
+                padding: 6px 8px !important;
+            }
+        }
+
+        @media (max-width: 720px) {
             .about-card {
-                padding: 30px 18px;
+                padding: 32px 20px 24px;
             }
 
             .stats, .tech-grid {
@@ -660,7 +957,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            *, *::before {
+            *, *::before, *::after {
                 animation: none !important;
                 transition: none !important;
             }
@@ -668,14 +965,21 @@
     </style>
 </head>
 <body>
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="huellas">
+        <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+        <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+    </div>
     <div class="glow" id="glow"></div>
+
     <nav class="navbar">
         <a href="index.html" class="brand-logo"><i class="fa-solid fa-cat"></i> ADOPTA AMOR</a>
         <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú">
             <i class="fa-solid fa-bars"></i>
         </button>
         <ul class="nav-menu" id="navMenu">
-            <li class="nav-item"><a href="index.html" class="active"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li class="nav-item"><a href="index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
             <li class="nav-item"><a href="gatos.html"><i class="fa-solid fa-paw"></i> Catálogo</a></li>
             <li class="nav-item"><a href="adopcion.html"><i class="fa-solid fa-heart-circle-check"></i> Adopciones</a></li>
             <li class="nav-item"><a href="ubicacion.html"><i class="fa-solid fa-location-dot"></i> Ubicación</a></li>
@@ -719,62 +1023,65 @@
                     <li><a href="Login.html"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></li>
                 </ul>
             </li>
-            <li class="nav-item"><a href="acercade.html"><i class="fa-solid fa-circle-question"></i> Ayuda</a></li>
+            <li class="nav-item"><a href="acercade.html" class="active"><i class="fa-solid fa-circle-question"></i> Ayuda</a></li>
         </ul>
     </nav>
 
-    <main class="about-card" id="card">
-        <div class="cat-avatar" id="avatar" title="¡Acarícialo!"><i class="fa-solid fa-cat"></i></div>
-        <h1 class="title-mishi">MISHI</h1>
-        <p class="subtitle-mishi">Sistema de gestión y adopción de gatitos</p>
-        <p class="tagline">Cada gatito merece un hogar, y cada hogar merece al gatito indicado.</p>
-        <div class="version-chip"><span class="dot"></span> Versión 1.0 · 2026</div>
+    <div class="tarjeta-wrap">
+        <main class="about-card" id="card">
+            <div class="cat-avatar" id="avatar" title="¡Acarícialo!"><i class="fa-solid fa-cat"></i></div>
+            <h1 class="title-mishi">MISHI</h1>
+            <p class="subtitle-mishi">ADOPTA AMOR</p>
+            <p class="tagline">Sistema de gestión y adopción de gatitos. Cada gatito merece un hogar, y cada hogar merece al gatito indicado.</p>
+            <div class="version-chip"><span class="dot"></span> Versión 1.0 · 2026</div>
 
-        <div class="tabs" role="tablist">
-            <div class="tab-indicator" id="indicator"></div>
-            <button class="tab-btn active" role="tab" data-tab="sobre"><i class="fa-solid fa-circle-info"></i><span>Sobre Mishi</span></button>
-            <button class="tab-btn" role="tab" data-tab="funciones"><i class="fa-solid fa-list-check"></i><span>Funciones</span></button>
-            <button class="tab-btn" role="tab" data-tab="tecnologia"><i class="fa-solid fa-microchip"></i><span>Tecnología</span></button>
-        </div>
+            <div class="tabs" role="tablist">
+                <div class="tab-indicator" id="indicator"></div>
+                <button class="tab-btn active" role="tab" data-tab="sobre"><i class="fa-solid fa-circle-info"></i><span>Sobre Mishi</span></button>
+                <button class="tab-btn" role="tab" data-tab="funciones"><i class="fa-solid fa-list-check"></i><span>Funciones</span></button>
+                <button class="tab-btn" role="tab" data-tab="tecnologia"><i class="fa-solid fa-microchip"></i><span>Tecnología</span></button>
+            </div>
 
-        <div class="info-box">
-            <section class="panel show" id="sobre">
-                <h3>Adopción responsable, de principio a fin</h3>
-                <p>Mishi es una plataforma que conecta a gatitos rescatados con familias que quieren adoptarlos. Centraliza el registro de los gatitos, revisa cada solicitud de adopción y organiza el rescate de gatitos en situación de calle.</p>
-                <p>Nuestro objetivo es que cada adopción sea informada, segura y con seguimiento.</p>
-                <div class="stats">
-                    <div class="stat"><b data-count="3">0</b><span>Módulos de gestión</span></div>
-                    <div class="stat"><b data-count="3">0</b><span>Capas tecnológicas</span></div>
-                    <div class="stat"><b data-count="100" data-suffix="%">0</b><span>Compromiso animal</span></div>
-                </div>
-            </section>
-            <section class="panel" id="funciones">
-                <div class="feature-list">
-                    <div class="feature"><div class="ico"><i class="fa-solid fa-paw"></i></div><div><strong>Catálogo de gatitos</strong><small>Consulta los gatitos disponibles con su información y estado.</small></div></div>
-                    <div class="feature"><div class="ico"><i class="fa-solid fa-file-lines"></i></div><div><strong>Solicitudes de adopción</strong><small>Envía, revisa y da seguimiento a cada solicitud.</small></div></div>
-                    <div class="feature"><div class="ico"><i class="fa-solid fa-users"></i></div><div><strong>Gestión de usuarios</strong><small>Administra cuentas y permisos según el rol de cada persona.</small></div></div>
-                    <div class="feature"><div class="ico"><i class="fa-solid fa-house-chimney"></i></div><div><strong>Rescate y refugio</strong><small>Registra a los gatitos rescatados y ubica el punto de atención.</small></div></div>
-                </div>
-            </section>
-            <section class="panel" id="tecnologia">
-                <div class="tech-grid">
-                    <div class="tech"><i class="fa-solid fa-window-maximize"></i><strong>WinForms</strong><small>Aplicación de escritorio</small></div>
-                    <div class="tech"><i class="fa-solid fa-server"></i><strong>ASP.NET Core</strong><small>Web API</small></div>
-                    <div class="tech"><i class="fa-solid fa-database"></i><strong>SQL Server</strong><small>Base de datos</small></div>
-                </div>
-                <p class="tech-note">La aplicación y la web se conectan a la misma API, así que la información siempre está sincronizada.</p>
-                <div class="dev-line"><strong><i class="fa-solid fa-code" style="color:var(--soft-pink)"></i> Desarrollado por Kimberly Jaimes</strong><span>© 2026</span></div>
-            </section>
-        </div>
+            <div class="info-box">
+                <section class="panel show" id="sobre">
+                    <h3>Adopción responsable, de principio a fin</h3>
+                    <p>Mishi es una plataforma que conecta a gatitos rescatados con familias que quieren adoptarlos. Centraliza el registro de los gatitos, revisa cada solicitud de adopción y organiza el rescate de gatitos en situación de calle.</p>
+                    <p>Nuestro objetivo es que cada adopción sea informada, segura y con seguimiento.</p>
+                    <div class="stats">
+                        <div class="stat"><b data-count="3">0</b><span>Módulos de gestión</span></div>
+                        <div class="stat"><b data-count="3">0</b><span>Capas tecnológicas</span></div>
+                        <div class="stat"><b data-count="100" data-suffix="%">0</b><span>Compromiso animal</span></div>
+                    </div>
+                </section>
+                <section class="panel" id="funciones">
+                    <div class="feature-list">
+                        <div class="feature"><div class="ico"><i class="fa-solid fa-paw"></i></div><div><strong>Catálogo de gatitos</strong><small>Consulta los gatitos disponibles con su información y estado.</small></div></div>
+                        <div class="feature"><div class="ico"><i class="fa-solid fa-file-lines"></i></div><div><strong>Solicitudes de adopción</strong><small>Envía, revisa y da seguimiento a cada solicitud.</small></div></div>
+                        <div class="feature"><div class="ico"><i class="fa-solid fa-users"></i></div><div><strong>Gestión de usuarios</strong><small>Administra cuentas y permisos según el rol de cada persona.</small></div></div>
+                        <div class="feature"><div class="ico"><i class="fa-solid fa-house-chimney"></i></div><div><strong>Rescate y refugio</strong><small>Registra a los gatitos rescatados y ubica el punto de atención.</small></div></div>
+                    </div>
+                </section>
+                <section class="panel" id="tecnologia">
+                    <div class="tech-grid">
+                        <div class="tech"><i class="fa-solid fa-window-maximize"></i><strong>WinForms</strong><small>Aplicación de escritorio</small></div>
+                        <div class="tech"><i class="fa-solid fa-server"></i><strong>ASP.NET Core</strong><small>Web API</small></div>
+                        <div class="tech"><i class="fa-solid fa-database"></i><strong>SQL Server</strong><small>Base de datos</small></div>
+                    </div>
+                    <p class="tech-note">La aplicación y la web se conectan a la misma API, así que la información siempre está sincronizada.</p>
+                    <div class="dev-line"><strong><i class="fa-solid fa-code" style="color:var(--soft-pink)"></i> Desarrollado por Kimberly Jaimes</strong><span>© 2026</span></div>
+                </section>
+            </div>
 
-        <div class="btn-row">
-            <button id="btnCerrar" class="btn-action"><i class="fa-solid fa-xmark"></i> Cerrar</button>
-            <a href="gatos.html" class="btn-action"><i class="fa-solid fa-arrow-left"></i> Volver al catálogo</a>
-        </div>
-    </main>
+            <div class="btn-row">
+                <button id="btnCerrar" class="btn-action"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+                <a href="gatos.html" class="btn-action btn-primario"><i class="fa-solid fa-arrow-left"></i> Volver al catálogo</a>
+            </div>
+        </main>
+    </div>
 
     <p class="footer-note">Mishi · Sistema de gestión y adopción de gatitos</p>
 
     <script src="acercade.js"></script>
+    <script src="historial-navegacion.js"></script>
 </body>
 </html>

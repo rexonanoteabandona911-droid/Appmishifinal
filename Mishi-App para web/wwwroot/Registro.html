@@ -160,63 +160,83 @@
             left: 0;
             width: 100%;
             height: 75px;
-            background: rgba(16, 0, 43, 0.85);
-            backdrop-filter: blur(15px);
+            background: rgba(18, 3, 46, 0.90);
+            backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--card-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 40px;
+            padding: 0 36px;
             z-index: 1000;
         }
 
         .brand-logo {
             color: #fff;
             text-decoration: none;
-            font-weight: 700;
-            font-size: 1.3rem;
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 0.4px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 11px;
         }
 
             .brand-logo i {
-                color: var(--accent-pink);
+                width: 36px;
+                height: 36px;
+                border-radius: 11px;
+                display: grid;
+                place-items: center;
+                background: linear-gradient(135deg, var(--pink), #b5179e);
+                color: #fff;
+                font-size: 1rem;
+                box-shadow: 0 6px 16px rgba(255, 77, 141, 0.35);
                 transition: transform .4s;
             }
 
             .brand-logo:hover i {
-                transform: rotate(-15deg) scale(1.2);
+                transform: rotate(-15deg) scale(1.12);
             }
 
         .nav-menu {
             display: flex;
             list-style: none !important;
-            gap: 15px;
+            gap: 8px;
             margin: 0;
             padding: 0;
+            align-items: center;
         }
 
         .nav-item a {
-            color: rgba(255,255,255,0.85);
+            color: rgba(255,255,255,0.88);
             text-decoration: none;
-            font-size: 0.9rem;
-            padding: 8px 14px;
-            border-radius: 20px;
-            transition: 0.3s;
+            font-size: 0.86rem;
+            font-weight: 500;
+            padding: 9px 14px;
+            border-radius: 22px;
+            border: 1px solid transparent;
+            transition: 0.25s;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
+            .nav-item a i:not(.chevron) {
+                color: var(--soft-pink);
+                font-size: 0.84rem;
+            }
+
             .nav-item a:hover, .nav-item a.active {
                 color: #fff;
-                background: rgba(255,255,255,0.18);
+                background: rgba(255,255,255,0.14);
+                border-color: rgba(255,255,255,0.18);
+                transform: translateY(-1px);
             }
 
         .nav-toggle {
             display: none;
-            background: none;
+            background: rgba(255,255,255,0.08);
             border: 1px solid var(--card-border);
             color: #fff;
             width: 42px;
@@ -234,45 +254,78 @@
         .dropdown-content {
             display: none !important;
             position: absolute;
-            background: rgba(16, 0, 43, 0.95);
-            backdrop-filter: blur(15px);
-            min-width: 210px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            background: rgba(20, 4, 52, 0.98);
+            backdrop-filter: blur(18px);
+            min-width: 275px;
+            max-height: calc(100vh - 95px);
+            overflow-y: auto;
+            box-shadow: 0 18px 42px rgba(0,0,0,0.55);
             border: 1px solid var(--card-border);
-            border-radius: 16px;
+            border-radius: 18px;
             z-index: 1000;
             list-style: none !important;
-            padding: 8px 0 !important;
+            padding: 8px !important;
             margin: 0 !important;
-            top: 100%;
-            left: 0;
+            top: calc(100% + 8px);
+            right: 0;
         }
 
-            .dropdown-content li {
-                list-style: none !important;
+            .dropdown-content.perfil-menu {
+                min-width: 195px;
             }
 
-                .dropdown-content li a {
-                    color: rgba(255,255,255,0.85);
-                    padding: 10px 16px;
-                    text-decoration: none;
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    font-size: 0.85rem;
-                    transition: 0.3s;
-                    border-radius: 10px;
-                    margin: 0 6px;
+        .dropdown-seccion {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--soft-pink);
+            padding: 8px 12px 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none !important;
+        }
+
+        .dropdown-divisor {
+            height: 1px;
+            background: rgba(255,255,255,0.12);
+            margin: 6px 8px;
+            list-style: none !important;
+        }
+
+        .dropdown-content li {
+            list-style: none !important;
+        }
+
+            .dropdown-content li a {
+                color: rgba(255,255,255,0.88);
+                padding: 9px 12px;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                font-size: 0.82rem;
+                transition: 0.2s;
+                border-radius: 11px;
+                margin: 1px 0;
+            }
+
+                .dropdown-content li a i {
+                    width: 16px;
+                    text-align: center;
+                    color: var(--soft-pink);
                 }
 
-                    .dropdown-content li a:hover, .dropdown-content li a.active {
-                        background: rgba(255,255,255,0.18);
-                        color: #fff;
-                    }
+                .dropdown-content li a:hover, .dropdown-content li a.active {
+                    background: linear-gradient(135deg, rgba(255,77,141,0.24), rgba(124,58,237,0.28));
+                    color: #fff;
+                    padding-left: 15px;
+                }
 
         .dropdown:hover > .dropdown-content {
             display: block !important;
-            animation: drop .25s ease;
+            animation: drop .22s ease;
         }
 
         @keyframes drop {
@@ -286,6 +339,7 @@
                 transform: none;
             }
         }
+
         .tarjeta-wrap {
             position: relative;
             z-index: 1;
@@ -412,6 +466,7 @@
             color: rgba(255,255,255,.7);
             margin-bottom: 22px;
         }
+
         .campo {
             position: relative;
             margin-bottom: 14px;
@@ -505,6 +560,7 @@
         .campo.invalido .error-campo {
             display: block;
         }
+
         .fuerza {
             display: flex;
             gap: 5px;
@@ -542,6 +598,7 @@
             min-height: 16px;
             text-align: left;
         }
+
         .opciones {
             display: flex;
             margin: 2px 0 18px 6px;
@@ -607,6 +664,7 @@
             width: 16px;
             text-align: center;
         }
+
         .btn {
             position: relative;
             overflow: hidden;
@@ -737,6 +795,7 @@
             outline: 2px solid #fff;
             outline-offset: 3px;
         }
+
         .overlay {
             position: fixed;
             inset: 0;
@@ -937,7 +996,7 @@
                     filter: brightness(1.15);
                 }
 
-        @media (max-width: 860px) {
+        @media (max-width: 980px) {
             .navbar {
                 padding: 0 16px;
             }
@@ -953,9 +1012,10 @@
                 left: 0;
                 right: 0;
                 flex-direction: column;
+                align-items: stretch;
                 gap: 4px;
                 padding: 12px 16px 16px;
-                background: rgba(16,0,43,.97);
+                background: rgba(16,0,43,.98);
                 border-bottom: 1px solid var(--card-border);
                 max-height: calc(100vh - 75px);
                 overflow-y: auto;
@@ -972,10 +1032,12 @@
             .dropdown-content {
                 display: block !important;
                 position: static;
+                max-height: none;
                 box-shadow: none;
-                border: 0;
-                background: transparent;
-                padding: 0 0 0 14px !important;
+                border: 1px solid rgba(255,255,255,0.12);
+                background: rgba(255,255,255,0.04);
+                margin-top: 4px;
+                padding: 6px 8px !important;
             }
         }
 
@@ -1010,7 +1072,7 @@
             <i class="fa-solid fa-bars"></i>
         </button>
         <ul class="nav-menu" id="navMenu">
-            <li class="nav-item"><a href="index.html" class="active"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li class="nav-item"><a href="index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
             <li class="nav-item"><a href="gatos.html"><i class="fa-solid fa-paw"></i> Catálogo</a></li>
             <li class="nav-item"><a href="adopcion.html"><i class="fa-solid fa-heart-circle-check"></i> Adopciones</a></li>
             <li class="nav-item"><a href="ubicacion.html"><i class="fa-solid fa-location-dot"></i> Ubicación</a></li>
@@ -1045,11 +1107,11 @@
                 </ul>
             </li>
             <li class="nav-item dropdown">
-                <a href="#" class="dropbtn"><i class="fa-solid fa-user-circle"></i> Mi Perfil <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
+                <a href="#" class="dropbtn active"><i class="fa-solid fa-user-circle"></i> Mi Perfil <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
                 <ul class="dropdown-content perfil-menu">
                     <li><a href="perfil.html"><i class="fa-solid fa-id-card"></i> Perfil</a></li>
                     <li><a href="Login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
-                    <li><a href="Registro.html"><i class="fa-solid fa-user-plus"></i> Registro</a></li>
+                    <li><a href="Registro.html" class="active"><i class="fa-solid fa-user-plus"></i> Registro</a></li>
                     <li class="dropdown-divisor"></li>
                     <li><a href="Login.html"><i class="fa-solid fa-right-from-bracket"></i> Salir</a></li>
                 </ul>
@@ -1124,155 +1186,156 @@
     </div>
 
     <script>
-        // @ts-nocheck
-        window.addEventListener('load', function () {
-            function $(id) { return document.getElementById(id); }
-            function on(el, evento, fn) { if (el) el.addEventListener(evento, fn); }   // si falta un elemento, no se rompe nada
+                        // @ts-nocheck
+                        window.addEventListener('load', function () {
+                            function $(id) { return document.getElementById(id); }
+                            function on(el, evento, fn) { if (el) el.addEventListener(evento, fn); }
 
-            var form = $('frmRegistro');
-            var inNombre = $('nombre');
-            var inCorreo = $('correo');
-            var inTelefono = $('telefono');
-            var inClave = $('clave');
-            var verClave = $('verClave');
-            var btn = $('btn');
-            var btnTexto = $('btnTexto');
-            var overlay = $('overlay');
-            var modal = $('modal');
-            var timer = null;
+                            var form = $('frmRegistro');
+                            var inNombre = $('nombre');
+                            var inCorreo = $('correo');
+                            var inTelefono = $('telefono');
+                            var inClave = $('clave');
+                            var verClave = $('verClave');
+                            var btn = $('btn');
+                            var btnTexto = $('btnTexto');
+                            var overlay = $('overlay');
+                            var modal = $('modal');
+                            var timer = null;
 
-            var ICONO_OK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>';
-            var ICONO_ERR = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+                            var ICONO_OK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>';
+                            var ICONO_ERR = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
-            function ir(url) { window.location.href = url; }
+                            function ir(url) { window.location.href = url; }
 
-            on($('navToggle'), 'click', function () { $('navMenu').classList.toggle('abierto'); });
+                            on($('navToggle'), 'click', function () { $('navMenu').classList.toggle('abierto'); });
 
-            on(verClave, 'change', function () {
-                var ver = verClave.checked;
-                inClave.type = ver ? 'text' : 'password';
-                $('iconoOjo').className = ver ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
-                $('txtOjo').textContent = ver ? 'Ocultar contraseña' : 'Mostrar contraseña';
-            });
+                            on(verClave, 'change', function () {
+                                var ver = verClave.checked;
+                                inClave.type = ver ? 'text' : 'password';
+                                $('iconoOjo').className = ver ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+                                $('txtOjo').textContent = ver ? 'Ocultar contraseña' : 'Mostrar contraseña';
+                            });
 
-            on(inClave, 'input', function () {
-                var v = inClave.value, n = 0;
-                if (v.length >= 4) n = 1;
-                if (v.length >= 6 && /[A-Za-z]/.test(v) && /\d/.test(v)) n = 2;
-                if (v.length >= 8 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v)) n = 3;
-                if (v.length >= 10 && /[^A-Za-z0-9]/.test(v) && n === 3) n = 4;
-                if ($('fuerza')) $('fuerza').className = 'fuerza' + (n ? ' n' + n : '');
-                if ($('fuerzaTxt')) $('fuerzaTxt').textContent = !v ? '' : ['Muy corta', 'Débil', 'Aceptable', 'Buena', 'Excelente'][n];
-                marcar('campoClave', false);
-            });
+                            on(inClave, 'input', function () {
+                                var v = inClave.value, n = 0;
+                                if (v.length >= 4) n = 1;
+                                if (v.length >= 6 && /[A-Za-z]/.test(v) && /\d/.test(v)) n = 2;
+                                if (v.length >= 8 && /[A-Z]/.test(v) && /[a-z]/.test(v) && /\d/.test(v)) n = 3;
+                                if (v.length >= 10 && /[^A-Za-z0-9]/.test(v) && n === 3) n = 4;
+                                if ($('fuerza')) $('fuerza').className = 'fuerza' + (n ? ' n' + n : '');
+                                if ($('fuerzaTxt')) $('fuerzaTxt').textContent = !v ? '' : ['Muy corta', 'Débil', 'Aceptable', 'Buena', 'Excelente'][n];
+                                marcar('campoClave', false);
+                            });
 
-            function setCargando(si) {
-                btn.disabled = si;
-                btn.classList.toggle('cargando', si);
-                btnTexto.textContent = si ? 'Creando cuenta...' : 'Registrarme';
-            }
-
-            function cerrarModal() {
-                overlay.classList.remove('abierto');
-                clearTimeout(timer);
-                setCargando(false);
-            }
-            on(document, 'keydown', function (e) { if (e.key === 'Escape' && overlay.classList.contains('abierto')) cerrarModal(); });
-
-            function abrirModal(tipo, titulo, texto, botones, conBarra) {
-                modal.className = 'modal ' + tipo;
-                $('modalIcono').innerHTML = tipo === 'ok' ? ICONO_OK : ICONO_ERR;
-                $('modalTitulo').textContent = titulo;
-                $('modalTexto').textContent = texto;
-                modal.querySelector('.barra').style.display = conBarra ? 'block' : 'none';
-
-                var barra = modal.querySelector('.barra i');
-                barra.style.animation = 'none'; void barra.offsetWidth; barra.style.animation = '';
-
-                var cont = $('modalBotones');
-                cont.innerHTML = '';
-                botones.forEach(function (b) {
-                    var el = document.createElement('button');
-                    el.type = 'button';
-                    el.textContent = b.texto;
-                    if (b.principal) el.className = 'principal';
-                    el.addEventListener('click', b.accion);
-                    cont.appendChild(el);
-                });
-
-                overlay.classList.add('abierto');
-                var primero = cont.querySelector('button.principal') || cont.querySelector('button');
-                if (primero) primero.focus();
-            }
-
-            function marcar(idCampo, invalido) {
-                var c = $(idCampo);
-                if (!c) return;
-                c.classList.remove('invalido');
-                if (invalido) { void c.offsetWidth; c.classList.add('invalido'); }
-            }
-            on(inNombre, 'input', function () { marcar('campoNombre', false); });
-            on(inCorreo, 'input', function () { marcar('campoCorreo', false); });
-            function textoDeError(c, status) {
-                var t = '';
-                if (c && c.mensaje) t = c.mensaje;
-                else if (c && c.errors) {
-                    var m = [];
-                    Object.keys(c.errors).forEach(function (k) { m.push([].concat(c.errors[k]).join(' ')); });
-                    t = m.join(' ');
-                }
-                else if (c && c.title) t = c.title;
-                else t = 'Revisa tus datos e inténtalo de nuevo.';
-                return t + ' (error ' + status + ')';
-            }
-
-            on(form, 'submit', function (e) {
-                e.preventDefault();
-
-                var d = {
-                    nombre: inNombre.value.trim(),
-                    correo: inCorreo.value.trim(),
-                    telefono: inTelefono.value.trim(),
-                    clave: inClave.value
-                };
-
-                var nombreMal = !d.nombre;
-                var correoMal = !d.correo || d.correo.indexOf('@') < 1;
-                var claveMal = d.clave.length < 4;
-                marcar('campoNombre', nombreMal);
-                marcar('campoCorreo', correoMal);
-                marcar('campoClave', claveMal);
-                if (nombreMal || correoMal || claveMal) return;
-
-                setCargando(true);
-
-                fetch('/api/usuarios', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(d)
-                })
-                    .then(function (resp) {
-                        return resp.json().catch(function () { return {}; }).then(function (c) {
-                            if (resp.ok) {
-                                abrirModal('ok', '¡Cuenta creada!',
-                                    'Tu cuenta se registró correctamente. Te llevamos a iniciar sesión...',
-                                    [{ texto: 'Iniciar sesión', principal: true, accion: function () { ir('Login.html'); } }], true);
-                                timer = setTimeout(function () { ir('Login.html'); }, 2200);
-                            } else {
-                                console.error('Registro falló:', resp.status, c);
-                                abrirModal('error', 'No se pudo crear la cuenta', textoDeError(c, resp.status),
-                                    [{ texto: 'Cerrar', principal: true, accion: cerrarModal }], false);
+                            function setCargando(si) {
+                                btn.disabled = si;
+                                btn.classList.toggle('cargando', si);
+                                btnTexto.textContent = si ? 'Creando cuenta...' : 'Registrarme';
                             }
+
+                            function cerrarModal() {
+                                overlay.classList.remove('abierto');
+                                clearTimeout(timer);
+                                setCargando(false);
+                            }
+                            on(document, 'keydown', function (e) { if (e.key === 'Escape' && overlay.classList.contains('abierto')) cerrarModal(); });
+
+                            function abrirModal(tipo, titulo, texto, botones, conBarra) {
+                                modal.className = 'modal ' + tipo;
+                                $('modalIcono').innerHTML = tipo === 'ok' ? ICONO_OK : ICONO_ERR;
+                                $('modalTitulo').textContent = titulo;
+                                $('modalTexto').textContent = texto;
+                                modal.querySelector('.barra').style.display = conBarra ? 'block' : 'none';
+
+                                var barra = modal.querySelector('.barra i');
+                                barra.style.animation = 'none'; void barra.offsetWidth; barra.style.animation = '';
+
+                                var cont = $('modalBotones');
+                                cont.innerHTML = '';
+                                botones.forEach(function (b) {
+                                    var el = document.createElement('button');
+                                    el.type = 'button';
+                                    el.textContent = b.texto;
+                                    if (b.principal) el.className = 'principal';
+                                    el.addEventListener('click', b.accion);
+                                    cont.appendChild(el);
+                                });
+
+                                overlay.classList.add('abierto');
+                                var primero = cont.querySelector('button.principal') || cont.querySelector('button');
+                                if (primero) primero.focus();
+                            }
+
+                            function marcar(idCampo, invalido) {
+                                var c = $(idCampo);
+                                if (!c) return;
+                                c.classList.remove('invalido');
+                                if (invalido) { void c.offsetWidth; c.classList.add('invalido'); }
+                            }
+                            on(inNombre, 'input', function () { marcar('campoNombre', false); });
+                            on(inCorreo, 'input', function () { marcar('campoCorreo', false); });
+                            function textoDeError(c, status) {
+                                var t = '';
+                                if (c && c.mensaje) t = c.mensaje;
+                                else if (c && c.errors) {
+                                    var m = [];
+                                    Object.keys(c.errors).forEach(function (k) { m.push([].concat(c.errors[k]).join(' ')); });
+                                    t = m.join(' ');
+                                }
+                                else if (c && c.title) t = c.title;
+                                else t = 'Revisa tus datos e inténtalo de nuevo.';
+                                return t + ' (error ' + status + ')';
+                            }
+
+                            on(form, 'submit', function (e) {
+                                e.preventDefault();
+
+                                var d = {
+                                    nombre: inNombre.value.trim(),
+                                    correo: inCorreo.value.trim(),
+                                    telefono: inTelefono.value.trim(),
+                                    clave: inClave.value
+                                };
+
+                                var nombreMal = !d.nombre;
+                                var correoMal = !d.correo || d.correo.indexOf('@') < 1;
+                                var claveMal = d.clave.length < 4;
+                                marcar('campoNombre', nombreMal);
+                                marcar('campoCorreo', correoMal);
+                                marcar('campoClave', claveMal);
+                                if (nombreMal || correoMal || claveMal) return;
+
+                                setCargando(true);
+
+                                fetch('/api/usuarios', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify(d)
+                                })
+                                    .then(function (resp) {
+                                        return resp.json().catch(function () { return {}; }).then(function (c) {
+                                            if (resp.ok) {
+                                                abrirModal('ok', '¡Cuenta creada!',
+                                                    'Tu cuenta se registró correctamente. Te llevamos a iniciar sesión...',
+                                                    [{ texto: 'Iniciar sesión', principal: true, accion: function () { ir('Login.html'); } }], true);
+                                                timer = setTimeout(function () { ir('Login.html'); }, 2200);
+                                            } else {
+                                                console.error('Registro falló:', resp.status, c);
+                                                abrirModal('error', 'No se pudo crear la cuenta', textoDeError(c, resp.status),
+                                                    [{ texto: 'Cerrar', principal: true, accion: cerrarModal }], false);
+                                            }
+                                        });
+                                    })
+                                    .catch(function (err) {
+                                        console.error('Registro sin conexión:', err);
+                                        abrirModal('error', 'Sin conexión',
+                                            'No se pudo conectar con el servidor. Abre esta página desde la dirección de tu proyecto (por ejemplo https://localhost:5001/Registro.html) y verifica que la API esté en ejecución.',
+                                            [{ texto: 'Cerrar', principal: true, accion: cerrarModal }], false);
+                                    });
+                            });
                         });
-                    })
-                    .catch(function (err) {
-                        console.error('Registro sin conexión:', err);
-                        abrirModal('error', 'Sin conexión',
-                            'No se pudo conectar con el servidor. Abre esta página desde la dirección de tu proyecto (por ejemplo https://localhost:5001/Registro.html) y verifica que la API esté en ejecución.',
-                            [{ texto: 'Cerrar', principal: true, accion: cerrarModal }], false);
-                    });
-            });
-        });
     </script>
+    <script src="historial-navegacion.js"></script>
 </body>
 </html>

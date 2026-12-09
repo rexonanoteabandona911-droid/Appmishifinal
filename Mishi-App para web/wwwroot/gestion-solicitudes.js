@@ -1,5 +1,5 @@
 ﻿// @ts-nocheck
-// gestion-solicitudes.js -> CRUD de Solicitudes (/api/solicitudes), PDF, Excel y compartir archivo en WhatsApp
+// gestion-solicitudes.js -> CRUD de Solicitudes (/api/solicitudes), vistas (Tabla, Tarjetas, Línea de tiempo), PDF, Excel y WhatsApp
 document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
@@ -18,7 +18,6 @@ document.addEventListener('DOMContentLoaded', function () {
         { nombre: 'Rubén', raza: 'Mestizo' },
         { nombre: 'Panchito', raza: 'Mestizo' },
         { nombre: 'Pantalones', raza: 'Mestizo' },
-        { nombre: 'Linda', raza: 'Siamés' },
         { nombre: 'Capuchino', raza: 'Siamés' },
         { nombre: 'Despeinado', raza: 'Angora' },
         { nombre: 'Mishi', raza: 'Angora' },
@@ -28,6 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var lista = [];
     var seleccionado = null;
     var filtro = 'todos';
+    var vistaActual = 'tabla';
     var ocupado = false;
 
     function esc(t) {
@@ -170,9 +170,26 @@ document.addEventListener('DOMContentLoaded', function () {
     $('modalOverlay').addEventListener('click', function (e) {
         if (e.target === $('modalOverlay')) cerrarModal();
     });
+
     if ($('navToggle')) {
         $('navToggle').addEventListener('click', function () { $('navMenu').classList.toggle('abierto'); });
     }
+    document.querySelectorAll('.dropbtn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var parent = btn.closest('.dropdown');
+            document.querySelectorAll('.dropdown.abierto').forEach(function (otro) {
+                if (otro !== parent) otro.classList.remove('abierto');
+            });
+            if (parent) parent.classList.toggle('abierto');
+        });
+    });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.navbar')) {
+            document.querySelectorAll('.dropdown.abierto').forEach(function (d) { d.classList.remove('abierto'); });
+            if ($('navMenu')) $('navMenu').classList.remove('abierto');
+        }
+    });
 
     var GRUPOS = ['grpUsuario', 'grpGato', 'grpFecha', 'grpEstado'];
     function marcar(g, invalido) {
@@ -318,6 +335,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function dibujar() {
         var tbody = $('tbodySolicitudes');
+        var cards = $('vistaTarjetas');
+        var timeline = $('vistaTimeline');
         var buscado = $('txtBuscar').value;
         var palabras = norm(buscado).split(/\s+/).filter(Boolean);
         $('btnBorrarBusqueda').classList.toggle('visible', buscado.length > 0);
@@ -351,26 +370,64 @@ document.addEventListener('DOMContentLoaded', function () {
                 titulo = 'Sin coincidencias';
                 detalle = 'Prueba con otra búsqueda o cambia el filtro.';
             }
-            tbody.innerHTML = '<tr><td colspan="5"><div class="vacio"><i class="fa-solid fa-file-lines"></i><h3>' + esc(titulo) + '</h3><p>' + esc(detalle) + '</p></div></td></tr>';
+            var vacioHtml = '<div class="vacio"><i class="fa-solid fa-file-lines"></i><h3>' + esc(titulo) + '</h3><p>' + esc(detalle) + '</p></div>';
+            tbody.innerHTML = '<tr><td colspan="5">' + vacioHtml + '</td></tr>';
+            if (cards) cards.innerHTML = vacioHtml;
+            if (timeline) timeline.innerHTML = vacioHtml;
             return;
         }
 
-        var h = '';
+        var hTabla = '';
+        var hCards = '';
+        var hTimeline = '';
+
         f.forEach(function (r, i) {
             var sel = seleccionado !== null && String(seleccionado) === String(r.id);
-            h += '<tr class="fila' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms">' +
+            var usuario = r.usuario || 'Sin nombre';
+            var gato = r.gato || 'Sin gato';
+            var fechaTexto = bonita(r.fecha) || 'Sin fecha';
+
+            hTabla += '<tr class="fila' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '" style="animation-delay:' + Math.min(i, 12) * 30 + 'ms">' +
                 '<td class="id-num">#' + esc(r.id) + '</td>' +
-                '<td><div class="celda-usuario"><span class="av">' + esc((r.usuario || '?').charAt(0).toUpperCase()) + '</span><b>' + esc(r.usuario || 'Sin nombre') + '</b></div></td>' +
-                '<td><span class="etq"><i class="fa-solid fa-cat"></i> ' + esc(r.gato || 'Sin gato') + '</span></td>' +
-                '<td class="suave">' + bonita(r.fecha) + '</td>' +
+                '<td><div class="celda-usuario"><span class="av">' + esc(usuario.charAt(0).toUpperCase()) + '</span><b>' + esc(usuario) + '</b></div></td>' +
+                '<td><span class="etq"><i class="fa-solid fa-cat"></i> ' + esc(gato) + '</span></td>' +
+                '<td class="suave">' + esc(fechaTexto) + '</td>' +
                 '<td>' + badgeEstado(r.estado) + '</td></tr>';
+
+            hCards += '<article class="card-sol' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '">' +
+                '<div class="card-sol-top"><strong>#' + esc(r.id) + ' · ' + esc(usuario) + '</strong>' + badgeEstado(r.estado) + '</div>' +
+                '<div class="card-sol-body"><span class="etq"><i class="fa-solid fa-cat"></i> ' + esc(gato) + '</span><span class="suave"><i class="fa-solid fa-calendar-days"></i> ' + esc(fechaTexto) + '</span></div>' +
+                '<div class="card-sol-foot"><span>Solicitante: ' + esc(usuario) + '</span><span>ID #' + esc(r.id) + '</span></div>' +
+                '</article>';
+
+            hTimeline += '<article class="tl-item' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '">' +
+                '<div class="tl-head"><span class="etq">#' + esc(r.id) + ' · ' + esc(usuario) + ' → ' + esc(gato) + '</span><span class="tl-fecha">' + esc(fechaTexto) + '</span></div>' +
+                '<div class="card-sol-body">' + badgeEstado(r.estado) + '<span class="suave">Gato solicitado: <b>' + esc(gato) + '</b></span></div>' +
+                '</article>';
         });
-        tbody.innerHTML = h;
+
+        tbody.innerHTML = hTabla;
+        if (cards) cards.innerHTML = hCards;
+        if (timeline) timeline.innerHTML = hTimeline;
     }
 
-    $('tbodySolicitudes').addEventListener('click', function (e) {
-        var f = e.target.closest('tr.fila');
-        if (f) seleccionar(f.getAttribute('data-id'));
+    function manejarClickItem(e) {
+        var el = e.target.closest('[data-id]');
+        if (el) seleccionar(el.getAttribute('data-id'));
+    }
+
+    $('tbodySolicitudes').addEventListener('click', manejarClickItem);
+    if ($('vistaTarjetas')) $('vistaTarjetas').addEventListener('click', manejarClickItem);
+    if ($('vistaTimeline')) $('vistaTimeline').addEventListener('click', manejarClickItem);
+
+    document.querySelectorAll('[data-vista]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            vistaActual = btn.getAttribute('data-vista') || 'tabla';
+            document.querySelectorAll('.btn-vista').forEach(function (b) { b.classList.toggle('activo', b === btn); });
+            if ($('vistaTabla')) $('vistaTabla').classList.toggle('oculto', vistaActual !== 'tabla');
+            if ($('vistaTarjetas')) $('vistaTarjetas').classList.toggle('oculto', vistaActual !== 'tarjetas');
+            if ($('vistaTimeline')) $('vistaTimeline').classList.toggle('oculto', vistaActual !== 'timeline');
+        });
     });
 
     $('txtBuscar').addEventListener('input', dibujar);
@@ -427,9 +484,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function errorTabla(msg) {
-        $('tbodySolicitudes').innerHTML = '<tr><td colspan="5"><div class="vacio"><i class="fa-solid fa-plug-circle-xmark"></i><h3>No se pudo cargar la lista</h3><p>' + esc(msg) +
-            '</p><button type="button" class="chip" id="btnReintentar"><i class="fa-solid fa-rotate-right"></i> Reintentar</button></div></td></tr>';
-        if ($('btnReintentar')) $('btnReintentar').addEventListener('click', cargar);
+        var vacioErr = '<div class="vacio"><i class="fa-solid fa-plug-circle-xmark"></i><h3>No se pudo cargar la lista</h3><p>' + esc(msg) +
+            '</p><button type="button" class="chip" id="btnReintentar"><i class="fa-solid fa-rotate-right"></i> Reintentar</button></div>';
+        $('tbodySolicitudes').innerHTML = '<tr><td colspan="5">' + vacioErr + '</td></tr>';
+        if ($('vistaTarjetas')) $('vistaTarjetas').innerHTML = vacioErr;
+        if ($('vistaTimeline')) $('vistaTimeline').innerHTML = vacioErr;
+        document.querySelectorAll('#btnReintentar').forEach(function (btn) {
+            btn.addEventListener('click', cargar);
+        });
     }
 
     function agregar() {

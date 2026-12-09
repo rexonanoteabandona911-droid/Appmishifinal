@@ -1,5 +1,5 @@
 ﻿// @ts-nocheck
-// gestion-vacunas.js -> CRUD de Gato_Vacuna + PDF, Excel, Documento WhatsApp y 3 innovaciones
+// gestion-vacunas.js -> CRUD de Gato_Vacuna + PDF, Excel, Documento WhatsApp, acción rápida y vistas Tabla/Tarjetas/Línea de tiempo
 document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var lista = [];
     var seleccionado = null;
     var filtro = 'todos';
+    var vistaActual = 'tabla';
     var ocupado = false;
 
     function esc(t) {
@@ -165,6 +166,22 @@ document.addEventListener('DOMContentLoaded', function () {
     if ($('navToggle')) {
         $('navToggle').addEventListener('click', function () { $('navMenu').classList.toggle('abierto'); });
     }
+    document.querySelectorAll('.dropbtn').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var parent = btn.closest('.dropdown');
+            document.querySelectorAll('.dropdown.abierto').forEach(function (otro) {
+                if (otro !== parent) otro.classList.remove('abierto');
+            });
+            if (parent) parent.classList.toggle('abierto');
+        });
+    });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.navbar')) {
+            document.querySelectorAll('.dropdown.abierto').forEach(function (d) { d.classList.remove('abierto'); });
+            if ($('navMenu')) $('navMenu').classList.remove('abierto');
+        }
+    });
 
     function llenar(selectId, ayudaId, datos, vacio) {
         var h = '<option value="">' + esc(vacio) + '</option>';
@@ -382,8 +399,37 @@ document.addEventListener('DOMContentLoaded', function () {
         return bonita(r.proximaDosis);
     }
 
+    async function accionRapidaVacuna(r, ev) {
+        ev.stopPropagation();
+        if (ocupado) return;
+        var d = dias(r.proximaDosis);
+        var nuevaProxima = sumarDiasISO(hoy(), 30);
+        var payload = {
+            idGato: Number(r.idGato),
+            idVacuna: Number(r.idVacuna),
+            fechaAplicacion: (d !== null && d < 0) ? hoy() : r.fechaAplicacion,
+            proximaDosis: nuevaProxima
+        };
+
+        cargando(true);
+        try {
+            var res = await llamar('PUT', API + '/' + r.id, payload);
+            if (res.ok) {
+                modal('ok', 'Dosis actualizada', 'Próxima dosis programada para el ' + bonita(nuevaProxima) + '.');
+                await cargar();
+            } else {
+                modal('error', 'No se pudo actualizar', mensajeError(res));
+            }
+        } catch (e) {
+            sinConexion();
+        }
+        cargando(false);
+    }
+
     function dibujar() {
         var tbody = $('tbodyVacunas');
+        var cards = $('vistaTarjetas');
+        var timeline = $('vistaTimeline');
         var buscado = $('txtBuscar').value;
         var palabras = norm(buscado).split(/\s+/).filter(Boolean);
         $('btnBorrarBusqueda').classList.toggle('visible', buscado.length > 0);
@@ -412,34 +458,105 @@ document.addEventListener('DOMContentLoaded', function () {
                 titulo = 'Sin coincidencias';
                 detalle = 'Prueba con otra búsqueda o cambia el filtro.';
             }
-            tbody.innerHTML = '<tr><td colspan="5"><div class="vacio"><i class="fa-solid fa-syringe"></i><h3>' + esc(titulo) + '</h3><p>' + esc(detalle) + '</p></div></td></tr>';
+            var vacioHtml = '<div class="vacio"><i class="fa-solid fa-syringe"></i><h3>' + esc(titulo) + '</h3><p>' + esc(detalle) + '</p></div>';
+            tbody.innerHTML = '<tr><td colspan="6">' + vacioHtml + '</td></tr>';
+            if (cards) cards.innerHTML = vacioHtml;
+            if (timeline) timeline.innerHTML = vacioHtml;
             return;
         }
 
-        var h = '';
+        tbody.replaceChildren();
+        var hCards = '';
+        var hTimeline = '';
+
         f.forEach(function (r, i) {
             var sel = seleccionado !== null && String(seleccionado) === String(r.id);
             var nroOrden = i + 1;
-            var d = dias(r.proximaDosis), prox;
-            if (d === null) prox = '<span class="nd">Sin próxima dosis</span>';
-            else if (d < 0) prox = '<span class="estado venc"><i class="fa-solid fa-triangle-exclamation"></i> Vencida · ' + bonita(r.proximaDosis) + '</span>';
-            else if (d <= 30) prox = '<span class="estado prox"><i class="fa-solid fa-clock"></i> ' + bonita(r.proximaDosis) + '</span>';
-            else prox = '<span class="suave">' + bonita(r.proximaDosis) + '</span>';
+            var nombreGato = r.gato || ('Gato #' + r.idGato);
+            var nombreVacuna = r.vacuna || ('Vacuna #' + r.idVacuna);
+            var dosisNum = numeroDosis(r);
+            var d = dias(r.proximaDosis), prox, proxBadge;
+            if (d === null) {
+                prox = '<span class="nd">Sin próxima dosis</span>';
+                proxBadge = '<span class="nd">Sin próxima dosis</span>';
+            } else if (d < 0) {
+                prox = '<span class="estado venc"><i class="fa-solid fa-triangle-exclamation"></i> Vencida · ' + bonita(r.proximaDosis) + '</span>';
+                proxBadge = prox;
+            } else if (d <= 30) {
+                prox = '<span class="estado prox"><i class="fa-solid fa-clock"></i> ' + bonita(r.proximaDosis) + '</span>';
+                proxBadge = prox;
+            } else {
+                prox = '<span class="suave">' + bonita(r.proximaDosis) + '</span>';
+                proxBadge = '<span class="suave">Próxima: ' + bonita(r.proximaDosis) + '</span>';
+            }
 
-            h += '<tr class="fila' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '">' +
-                '<td class="id-num">#' + esc(nroOrden) + '</td>' +
-                '<td><div class="celda-usuario"><span class="av">' + esc((r.gato || '?').charAt(0).toUpperCase()) + '</span><b>' + esc(r.gato || ('Gato #' + r.idGato)) + '</b></div></td>' +
-                '<td><span class="etq"><i class="fa-solid fa-syringe"></i> ' + esc(r.vacuna || ('Vacuna #' + r.idVacuna)) + '</span><small class="desc">Dosis nº ' + numeroDosis(r) + '</small></td>' +
-                '<td class="suave">' + bonita(r.fechaAplicacion) + '</td>' +
-                '<td>' + prox + '</td></tr>';
+            var tr = document.createElement('tr');
+            tr.className = 'fila' + (sel ? ' sel' : '');
+            tr.setAttribute('data-id', r.id);
+            tr.addEventListener('click', function () { seleccionar(r.id); });
+
+            var tdId = document.createElement('td');
+            tdId.className = 'id-num';
+            tdId.textContent = '#' + nroOrden;
+
+            var tdGato = document.createElement('td');
+            tdGato.innerHTML = '<div class="celda-usuario"><span class="av">' + esc(nombreGato.charAt(0).toUpperCase()) + '</span><b>' + esc(nombreGato) + '</b></div>';
+
+            var tdVac = document.createElement('td');
+            tdVac.innerHTML = '<span class="etq"><i class="fa-solid fa-syringe"></i> ' + esc(nombreVacuna) + '</span><small class="desc">Dosis nº ' + dosisNum + '</small>';
+
+            var tdFec = document.createElement('td');
+            tdFec.className = 'suave';
+            tdFec.textContent = bonita(r.fechaAplicacion);
+
+            var tdProx = document.createElement('td');
+            tdProx.innerHTML = prox;
+
+            var tdAcc = document.createElement('td');
+            var btnAcc = document.createElement('button');
+            btnAcc.type = 'button';
+            btnAcc.className = 'btn-accion-rapida';
+            btnAcc.textContent = (d !== null && d < 0) ? 'Aplicar hoy +30d' : 'Refuerzo +30d';
+            btnAcc.addEventListener('click', function (ev) { accionRapidaVacuna(r, ev); });
+            tdAcc.appendChild(btnAcc);
+
+            tr.append(tdId, tdGato, tdVac, tdFec, tdProx, tdAcc);
+            tbody.appendChild(tr);
+
+            hCards += '<article class="card-vac' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '">' +
+                '<div class="card-vac-top"><strong>#' + esc(nroOrden) + ' · ' + esc(nombreGato) + '</strong><span class="etq"><i class="fa-solid fa-syringe"></i> ' + esc(nombreVacuna) + '</span></div>' +
+                '<div class="card-vac-desc"><b>Dosis nº ' + dosisNum + '</b> · Aplicada el <b>' + esc(bonita(r.fechaAplicacion)) + '</b></div>' +
+                '<div class="card-vac-foot">' + proxBadge + '<span>Registro #' + esc(nroOrden) + '</span></div>' +
+                '</article>';
+
+            hTimeline += '<article class="tl-item' + (sel ? ' sel' : '') + '" data-id="' + esc(r.id) + '">' +
+                '<div class="tl-head"><span class="etq">#' + esc(nroOrden) + ' · ' + esc(nombreGato) + ' — ' + esc(nombreVacuna) + ' (Dosis nº ' + dosisNum + ')</span><span class="tl-fecha">' + esc(bonita(r.fechaAplicacion)) + '</span></div>' +
+                '<div class="card-vac-desc"><b>Próxima dosis:</b> ' + esc(textoProximaPlano(r)) + '</div>' +
+                '</article>';
         });
-        tbody.innerHTML = h;
+
+        if (cards) cards.innerHTML = hCards;
+        if (timeline) timeline.innerHTML = hTimeline;
     }
 
-    $('tbodyVacunas').addEventListener('click', function (e) {
-        var f = e.target.closest('tr.fila');
-        if (f) seleccionar(f.getAttribute('data-id'));
+    function manejarClickVistaItem(e) {
+        var el = e.target.closest('[data-id]');
+        if (el) seleccionar(el.getAttribute('data-id'));
+    }
+
+    if ($('vistaTarjetas')) $('vistaTarjetas').addEventListener('click', manejarClickVistaItem);
+    if ($('vistaTimeline')) $('vistaTimeline').addEventListener('click', manejarClickVistaItem);
+
+    document.querySelectorAll('[data-vista]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            vistaActual = btn.getAttribute('data-vista') || 'tabla';
+            document.querySelectorAll('.btn-vista').forEach(function (b) { b.classList.toggle('activo', b === btn); });
+            if ($('vistaTabla')) $('vistaTabla').classList.toggle('oculto', vistaActual !== 'tabla');
+            if ($('vistaTarjetas')) $('vistaTarjetas').classList.toggle('oculto', vistaActual !== 'tarjetas');
+            if ($('vistaTimeline')) $('vistaTimeline').classList.toggle('oculto', vistaActual !== 'timeline');
+        });
     });
+
     $('txtBuscar').addEventListener('input', dibujar);
     $('btnBorrarBusqueda').addEventListener('click', function () {
         $('txtBuscar').value = '';
@@ -469,7 +586,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     async function cargar() {
-        $('tbodyVacunas').innerHTML = '<tr><td colspan="5"><div class="vacio"><i class="fa-solid fa-spinner fa-spin"></i><h3>Cargando vacunas...</h3></div></td></tr>';
+        $('tbodyVacunas').innerHTML = '<tr><td colspan="6"><div class="vacio"><i class="fa-solid fa-spinner fa-spin"></i><h3>Cargando vacunas...</h3></div></td></tr>';
         try {
             var r = await llamar('GET', API);
             if (r.ok && Array.isArray(r.datos)) {
@@ -488,7 +605,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function errorTabla(msg) {
-        $('tbodyVacunas').innerHTML = '<tr><td colspan="5"><div class="vacio"><i class="fa-solid fa-plug-circle-xmark"></i><h3>No se pudo cargar la lista</h3><p>' + esc(msg) +
+        $('tbodyVacunas').innerHTML = '<tr><td colspan="6"><div class="vacio"><i class="fa-solid fa-plug-circle-xmark"></i><h3>No se pudo cargar la lista</h3><p>' + esc(msg) +
             '</p><button type="button" class="chip" id="btnReintentar"><i class="fa-solid fa-rotate-right"></i> Reintentar</button></div></td></tr>';
         if ($('btnReintentar')) $('btnReintentar').addEventListener('click', function () { cargarListas().then(cargar); });
     }

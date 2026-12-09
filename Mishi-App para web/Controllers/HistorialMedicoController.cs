@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Common;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
@@ -22,266 +19,204 @@ namespace Mishi_App_para_web.Controllers
             _context = context;
         }
 
-        private sealed class AdopcionRow
-        {
-            public int IdAdopcion { get; set; }
-            public string NombreAdoptante { get; set; } = string.Empty;
-            public string NombreGato { get; set; } = string.Empty;
-            public DateTime? FechaAdopcion { get; set; }
-        }
-
-        private async Task<List<AdopcionRow>> ObtenerAdopcionesAsync()
-        {
-            var lista = new List<AdopcionRow>();
-            DbConnection conn = _context.Database.GetDbConnection();
-            bool abrirAqui = conn.State != ConnectionState.Open;
-
-            if (abrirAqui)
-                await conn.OpenAsync();
-
-            try
-            {
-                using DbCommand cmd = conn.CreateCommand();
-                cmd.CommandText = "SELECT id_adopcion, Nombre_Adoptante, Nombre_Gato, Fecha_Adopcion FROM dbo.Adopciones";
-
-                using DbDataReader reader = await cmd.ExecuteReaderAsync();
-                while (await reader.ReadAsync())
-                {
-                    lista.Add(new AdopcionRow
-                    {
-                        IdAdopcion = reader.GetInt32(0),
-                        NombreAdoptante = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
-                        NombreGato = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
-                        FechaAdopcion = reader.IsDBNull(3) ? null : reader.GetDateTime(3)
-                    });
-                }
-            }
-            finally
-            {
-                if (abrirAqui && conn.State == ConnectionState.Open)
-                    await conn.CloseAsync();
-            }
-
-            return lista;
-        }
-
-        // GET: api/HistorialMedico
+        // LISTAR TODOS LOS HISTORIALES (PARA LA TABLA / FORMULARIO)
         [HttpGet]
         public async Task<IActionResult> ObtenerTodos()
         {
-            var adopciones = await ObtenerAdopcionesAsync();
-            var usuarios = await _context.Usuarios
-                .AsNoTracking()
-                .OrderBy(u => u.Id)
-                .Select(u => new { u.Id, u.Nombre, u.Rol })
-                .ToListAsync();
-
-            var historialesGatos = await (
-                from h in _context.Set<HistorialMedico>().AsNoTracking()
-                join g in _context.Gatos.AsNoTracking()
-                    on h.IdGato equals g.Id
-                orderby h.IdHistorial ascending
+            var registros = await (
+                from h in _context.HistorialesMedicos.AsNoTracking()
+                join g in _context.Gatos.AsNoTracking() on h.IdGato equals g.Id into gj
+                from gato in gj.DefaultIfEmpty()
+                orderby h.IdHistorial
                 select new
                 {
-                    h.IdHistorial,
-                    h.IdGato,
-                    Gato = g.Nombre,
-                    EstadoGato = g.Estado,
-                    SexoGato = g.Sexo,
-                    h.Fecha,
-                    h.TipoRegistro,
-                    h.Descripcion,
-                    h.Veterinario
+                    idHistorial = h.IdHistorial,
+                    idGato = h.IdGato,
+                    nombreGato = gato != null ? gato.Nombre : ("Gato #" + h.IdGato),
+                    estadoGato = gato != null ? gato.Estado : null,
+                    fecha = h.Fecha,
+                    tipoRegistro = !string.IsNullOrWhiteSpace(h.TipoRegistro) ? h.TipoRegistro : h.TipoEvento,
+                    descripcion = h.Descripcion,
+                    veterinario = h.Veterinario,
+                    tipoEvento = h.TipoEvento,
+                    fechaAplicacion = h.FechaAplicacion,
+                    fechaProximoRefuerzo = h.FechaProximoRefuerzo
                 }
             ).ToListAsync();
 
-            var resultado = historialesGatos.Select(h =>
-            {
-                var adop = adopciones.FirstOrDefault(a =>
-                    string.Equals(a.NombreGato.Trim(), h.Gato.Trim(), StringComparison.OrdinalIgnoreCase));
-
-                string vetTexto = (h.Veterinario ?? string.Empty).Trim();
-                var usuarioMatch = usuarios.FirstOrDefault(u =>
-                    !string.IsNullOrWhiteSpace(vetTexto) &&
-                    string.Equals(u.Nombre.Trim(), vetTexto, StringComparison.OrdinalIgnoreCase));
-
-                return new HistorialMedicoDto
-                {
-                    IdHistorial = h.IdHistorial,
-                    IdGato = h.IdGato,
-                    Gato = h.Gato,
-                    EstadoGato = h.EstadoGato,
-                    SexoGato = h.SexoGato ?? string.Empty,
-                    IdAdopcion = adop?.IdAdopcion,
-                    NombreAdoptante = adop != null && !string.IsNullOrWhiteSpace(adop.NombreAdoptante)
-                        ? adop.NombreAdoptante
-                        : "Sin adopción",
-                    IdUsuario = usuarioMatch?.Id,
-                    NombreUsuario = usuarioMatch?.Nombre ?? string.Empty,
-                    Fecha = h.Fecha,
-                    TipoRegistro = h.TipoRegistro,
-                    Descripcion = h.Descripcion,
-                    Veterinario = vetTexto
-                };
-            });
-
-            return Ok(resultado);
+            return Ok(registros);
         }
 
-        // GET: api/HistorialMedico/gatos
-        [HttpGet("gatos")]
-        public async Task<IActionResult> ObtenerGatos()
+        // CONSULTAR HISTORIAL DE UN GATO
+        [HttpGet("gato/{idGato}")]
+        public async Task<IActionResult> ObtenerPorGato(int idGato)
         {
-            var gatos = await _context.Gatos
+            var registros = await _context.HistorialesMedicos
                 .AsNoTracking()
-                .OrderBy(g => g.Id)
-                .Select(g => new
+                .Where(h => h.IdGato == idGato)
+                .OrderByDescending(h => h.FechaAplicacion)
+                .Select(h => new
                 {
-                    id = g.Id,
-                    nombre = g.Nombre,
-                    estado = g.Estado,
-                    sexo = g.Sexo
+                    idHistorial = h.IdHistorial,
+                    idGato = h.IdGato,
+                    fecha = h.Fecha,
+                    tipoRegistro = !string.IsNullOrWhiteSpace(h.TipoRegistro) ? h.TipoRegistro : h.TipoEvento,
+                    descripcion = h.Descripcion,
+                    veterinario = h.Veterinario,
+                    tipoEvento = h.TipoEvento,
+                    fechaAplicacion = h.FechaAplicacion,
+                    fechaProximoRefuerzo = h.FechaProximoRefuerzo
                 })
                 .ToListAsync();
 
-            return Ok(gatos);
+            return Ok(registros);
         }
 
-        // GET: api/HistorialMedico/usuarios
-        [HttpGet("usuarios")]
-        public async Task<IActionResult> ObtenerUsuarios()
-        {
-            var listaUsuarios = await _context.Usuarios
-                .AsNoTracking()
-                .OrderBy(u => u.Nombre)
-                .Select(u => new
-                {
-                    id = u.Id,
-                    nombre = u.Nombre,
-                    rol = u.Rol
-                })
-                .ToListAsync();
-
-            return Ok(listaUsuarios);
-        }
-
-        // POST: api/HistorialMedico
+        // GUARDAR
         [HttpPost]
-        public async Task<IActionResult> Crear([FromBody] HistorialMedicoEntrada entrada)
+        public async Task<IActionResult> Guardar([FromBody] HistorialMedicoEntrada datos)
         {
-            var error = await Validar(entrada);
-            if (error != null)
-                return BadRequest(new { mensaje = error });
+            if (datos == null)
+                return BadRequest(new { mensaje = "Datos incorrectos." });
+
+            if (!await _context.Gatos.AnyAsync(g => g.Id == datos.IdGato))
+                return BadRequest(new { mensaje = "El gato no existe." });
+
+            DateTime fecha = datos.Fecha != default
+                ? datos.Fecha
+                : datos.FechaAplicacion;
+
+            if (fecha == default)
+                return BadRequest(new { mensaje = "Debes indicar la fecha." });
+
+            string tipoRegistro = !string.IsNullOrWhiteSpace(datos.TipoRegistro)
+                ? datos.TipoRegistro.Trim()
+                : (datos.TipoEvento ?? string.Empty).Trim();
+
+            if (string.IsNullOrWhiteSpace(tipoRegistro))
+                return BadRequest(new { mensaje = "Indica el tipo de registro." });
+
+            if (tipoRegistro.Length > 30)
+                return BadRequest(new { mensaje = "El tipo de registro supera los 30 caracteres." });
+
+            if (string.IsNullOrWhiteSpace(datos.Descripcion))
+                return BadRequest(new { mensaje = "Escribe una descripción." });
+
+            if (datos.Descripcion.Trim().Length > 300)
+                return BadRequest(new { mensaje = "La descripción supera los 300 caracteres." });
+
+            if (!string.IsNullOrWhiteSpace(datos.Veterinario) && datos.Veterinario.Trim().Length > 100)
+                return BadRequest(new { mensaje = "El nombre del veterinario supera los 100 caracteres." });
+
+            DateTime fechaAplicacion = datos.FechaAplicacion != default
+                ? datos.FechaAplicacion
+                : fecha;
+
+            if (datos.FechaProximoRefuerzo.HasValue &&
+                datos.FechaProximoRefuerzo.Value.Date < fechaAplicacion.Date)
+                return BadRequest(new { mensaje = "El refuerzo no puede ser anterior a la aplicación." });
+
+            string tipoEvento = !string.IsNullOrWhiteSpace(datos.TipoEvento)
+                ? datos.TipoEvento.Trim()
+                : tipoRegistro;
 
             var registro = new HistorialMedico
             {
-                IdGato = entrada.IdGato,
-                Fecha = entrada.Fecha.Date,
-                TipoRegistro = entrada.TipoRegistro.Trim(),
-                Descripcion = entrada.Descripcion.Trim(),
-                Veterinario = string.IsNullOrWhiteSpace(entrada.Veterinario)
+                IdGato = datos.IdGato,
+                Fecha = fecha.Date,
+                FechaAplicacion = fechaAplicacion.Date,
+                FechaProximoRefuerzo = datos.FechaProximoRefuerzo?.Date,
+                TipoRegistro = tipoRegistro,
+                TipoEvento = tipoEvento.Length > 30 ? tipoEvento.Substring(0, 30) : tipoEvento,
+                Descripcion = datos.Descripcion.Trim(),
+                Veterinario = string.IsNullOrWhiteSpace(datos.Veterinario)
                     ? null
-                    : entrada.Veterinario.Trim()
+                    : datos.Veterinario.Trim()
             };
 
-            try
-            {
-                _context.Set<HistorialMedico>().Add(registro);
-                await _context.SaveChangesAsync();
+            _context.HistorialesMedicos.Add(registro);
+            await _context.SaveChangesAsync();
 
-                return Ok(new
-                {
-                    mensaje = "Historial médico registrado correctamente.",
-                    id = registro.IdHistorial
-                });
-            }
-            catch (DbUpdateException ex)
+            return Ok(new
             {
-                return BadRequest(new { mensaje = ex.InnerException?.Message ?? ex.Message });
-            }
+                mensaje = "Registro guardado correctamente.",
+                id = registro.IdHistorial
+            });
         }
 
-        // PUT: api/HistorialMedico/5
-        [HttpPut("{id:int}")]
-        public async Task<IActionResult> Modificar(int id, [FromBody] HistorialMedicoEntrada entrada)
+        // MODIFICAR
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Modificar(int id, [FromBody] HistorialMedicoEntrada datos)
         {
-            var registro = await _context.Set<HistorialMedico>().FindAsync(id);
+            var registro = await _context.HistorialesMedicos.FindAsync(id);
+
             if (registro == null)
-                return NotFound(new { mensaje = "No se encontró el historial médico." });
+                return NotFound(new { mensaje = "Registro no encontrado." });
 
-            var error = await Validar(entrada);
-            if (error != null)
-                return BadRequest(new { mensaje = error });
+            if (datos == null || !await _context.Gatos.AnyAsync(g => g.Id == datos.IdGato))
+                return BadRequest(new { mensaje = "Selecciona un gato válido." });
 
-            registro.IdGato = entrada.IdGato;
-            registro.Fecha = entrada.Fecha.Date;
-            registro.TipoRegistro = entrada.TipoRegistro.Trim();
-            registro.Descripcion = entrada.Descripcion.Trim();
-            registro.Veterinario = string.IsNullOrWhiteSpace(entrada.Veterinario)
+            DateTime fecha = datos.Fecha != default
+                ? datos.Fecha
+                : datos.FechaAplicacion;
+
+            if (fecha == default)
+                return BadRequest(new { mensaje = "Completa la fecha del registro." });
+
+            string tipoRegistro = !string.IsNullOrWhiteSpace(datos.TipoRegistro)
+                ? datos.TipoRegistro.Trim()
+                : (datos.TipoEvento ?? string.Empty).Trim();
+
+            if (string.IsNullOrWhiteSpace(tipoRegistro))
+                return BadRequest(new { mensaje = "Completa el tipo de registro." });
+
+            if (tipoRegistro.Length > 30 ||
+                string.IsNullOrWhiteSpace(datos.Descripcion) ||
+                datos.Descripcion.Trim().Length > 300 ||
+                (!string.IsNullOrWhiteSpace(datos.Veterinario) && datos.Veterinario.Trim().Length > 100))
+                return BadRequest(new { mensaje = "Revisa la longitud de los campos." });
+
+            DateTime fechaAplicacion = datos.FechaAplicacion != default
+                ? datos.FechaAplicacion
+                : fecha;
+
+            if (datos.FechaProximoRefuerzo.HasValue &&
+                datos.FechaProximoRefuerzo.Value.Date < fechaAplicacion.Date)
+                return BadRequest(new { mensaje = "El refuerzo no puede ser anterior a la aplicación." });
+
+            string tipoEvento = !string.IsNullOrWhiteSpace(datos.TipoEvento)
+                ? datos.TipoEvento.Trim()
+                : tipoRegistro;
+
+            registro.IdGato = datos.IdGato;
+            registro.Fecha = fecha.Date;
+            registro.FechaAplicacion = fechaAplicacion.Date;
+            registro.FechaProximoRefuerzo = datos.FechaProximoRefuerzo?.Date;
+            registro.TipoRegistro = tipoRegistro;
+            registro.TipoEvento = tipoEvento.Length > 30 ? tipoEvento.Substring(0, 30) : tipoEvento;
+            registro.Descripcion = datos.Descripcion.Trim();
+            registro.Veterinario = string.IsNullOrWhiteSpace(datos.Veterinario)
                 ? null
-                : entrada.Veterinario.Trim();
+                : datos.Veterinario.Trim();
 
-            try
-            {
-                await _context.SaveChangesAsync();
-                return Ok(new { mensaje = "Historial médico actualizado correctamente." });
-            }
-            catch (DbUpdateException ex)
-            {
-                return BadRequest(new { mensaje = ex.InnerException?.Message ?? ex.Message });
-            }
+            await _context.SaveChangesAsync();
+
+            return Ok(new { mensaje = "Registro actualizado correctamente." });
         }
 
-        // DELETE: api/HistorialMedico/5
-        [HttpDelete("{id:int}")]
+        // ELIMINAR
+        [HttpDelete("{id}")]
         public async Task<IActionResult> Eliminar(int id)
         {
-            var registro = await _context.Set<HistorialMedico>().FindAsync(id);
+            var registro = await _context.HistorialesMedicos.FindAsync(id);
+
             if (registro == null)
-                return NotFound(new { mensaje = "No se encontró el historial médico." });
+                return NotFound(new { mensaje = "Registro no encontrado." });
 
-            try
-            {
-                _context.Set<HistorialMedico>().Remove(registro);
-                await _context.SaveChangesAsync();
-                return Ok(new { mensaje = "Historial médico eliminado correctamente." });
-            }
-            catch (DbUpdateException ex)
-            {
-                return BadRequest(new { mensaje = ex.InnerException?.Message ?? ex.Message });
-            }
-        }
+            _context.HistorialesMedicos.Remove(registro);
+            await _context.SaveChangesAsync();
 
-        private async Task<string?> Validar(HistorialMedicoEntrada entrada)
-        {
-            if (entrada == null)
-                return "No se recibieron datos del formulario.";
-
-            if (entrada.IdGato <= 0)
-                return "Selecciona un gato válido.";
-
-            if (!await _context.Gatos.AnyAsync(g => g.Id == entrada.IdGato))
-                return "El gato seleccionado no existe en dbo.Gatos.";
-
-            if (entrada.Fecha == default)
-                return "Selecciona la fecha del registro.";
-
-            if (string.IsNullOrWhiteSpace(entrada.TipoRegistro))
-                return "Escribe el tipo de registro.";
-
-            if (entrada.TipoRegistro.Trim().Length > 30)
-                return "El tipo de registro no puede superar 30 caracteres.";
-
-            if (string.IsNullOrWhiteSpace(entrada.Descripcion))
-                return "Escribe la descripción del historial.";
-
-            if (entrada.Descripcion.Trim().Length > 300)
-                return "La descripción no puede superar 300 caracteres.";
-
-            if (entrada.Veterinario?.Trim().Length > 100)
-                return "El veterinario no puede superar 100 caracteres.";
-
-            return null;
+            return Ok(new { mensaje = "Registro eliminado correctamente." });
         }
     }
 
@@ -289,24 +224,10 @@ namespace Mishi_App_para_web.Controllers
     {
         public int IdGato { get; set; }
         public DateTime Fecha { get; set; }
-        public string TipoRegistro { get; set; } = string.Empty;
-        public string Descripcion { get; set; } = string.Empty;
-        public string? Veterinario { get; set; }
-    }
-
-    public class HistorialMedicoDto
-    {
-        public int IdHistorial { get; set; }
-        public int IdGato { get; set; }
-        public string Gato { get; set; } = string.Empty;
-        public string EstadoGato { get; set; } = string.Empty;
-        public string SexoGato { get; set; } = string.Empty;
-        public int? IdAdopcion { get; set; }
-        public string NombreAdoptante { get; set; } = "Sin adopción";
-        public int? IdUsuario { get; set; }
-        public string NombreUsuario { get; set; } = string.Empty;
-        public DateTime Fecha { get; set; }
-        public string TipoRegistro { get; set; } = string.Empty;
+        public DateTime FechaAplicacion { get; set; }
+        public DateTime? FechaProximoRefuerzo { get; set; }
+        public string? TipoRegistro { get; set; }
+        public string? TipoEvento { get; set; }
         public string Descripcion { get; set; } = string.Empty;
         public string? Veterinario { get; set; }
     }

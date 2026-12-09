@@ -9,7 +9,7 @@ var GATOS = [
     { nombre: 'Minnie', raza: 'Mestizo', img: 'img/minnie.png' },
     { nombre: 'Sorbete', raza: 'Mestizo', img: 'img/sorbete.png' },
     { nombre: 'Kimby', raza: 'Persa', img: 'img/kimby.png' },
-    { nombre: 'Rubén', raza: 'Mestizo', img: 'img/ruben.png' },
+    { nombre: 'Rubén', raza: 'Mestizo', img: 'img/Rúben.png' },
     { nombre: 'Panchito', raza: 'Mestizo', img: 'img/panchito.png' },
     { nombre: 'Pantalones', raza: 'Mestizo', img: 'img/pantalones.png' },
     { nombre: 'Linda', raza: 'Siamés', img: 'img/linda.png' },
@@ -68,26 +68,6 @@ function guardarFavoritos() {
     } catch (e) { }
 }
 
-function normalizarItemApi(g, idx) {
-    var nombre = g.Nombre || g.nombre || ('Gatito #' + (idx + 1));
-    var raza = g.Raza || g.raza || 'Mestizo';
-    var imgBruta =
-        g.Url_Foto || g.url_foto || g.urlFoto ||
-        g.Foto_Url || g.foto_url || g.fotoUrl ||
-        g.Ruta_Foto || g.ruta_foto || g.rutaFoto ||
-        g.Foto || g.foto || g.Imagen || g.imagen || '';
-
-    var baseLocal = GATOS.find(function (item) {
-        return normalizar(item.nombre) === normalizar(nombre);
-    });
-
-    return {
-        nombre: nombre,
-        raza: raza,
-        img: resolverImg(imgBruta || (baseLocal && baseLocal.img) || '', nombre)
-    };
-}
-
 function crearTarjetas() {
     var grid = document.getElementById('grid');
     if (!grid) return;
@@ -115,7 +95,7 @@ function crearTarjetas() {
             '<h3>' + escapar(g.nombre) + '</h3>' +
             '</div>' +
             '<a href="Adopcion.html?gato=' + encodeURIComponent(g.nombre) + '" class="btn-adopt">' +
-            '<i class="fa-solid fa-heart"></i> Adoptar</a>' +
+            '<i class="fa-solid fa-heart"></i> Adopta</a>' +
             '</article>';
     });
 
@@ -242,25 +222,6 @@ function configurarMenu() {
     });
 }
 
-function intentarCargarApi() {
-    fetch('/api/Gatos')
-        .then(function (r) {
-            if (!r.ok) throw new Error();
-            return r.json();
-        })
-        .then(function (data) {
-            if (Array.isArray(data) && data.length > 0) {
-                catalogo = data.map(normalizarItemApi);
-                crearTarjetas();
-                crearFiltros();
-                filtrarGatos();
-            }
-        })
-        .catch(function () {
-            // Mantiene el arreglo local GATOS sin interrumpir la vista
-        });
-}
-
 document.addEventListener('DOMContentLoaded', function () {
     configurarMenu();
     cargarFavoritos();
@@ -334,5 +295,4 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     filtrarGatos();
-    intentarCargarApi();
 });

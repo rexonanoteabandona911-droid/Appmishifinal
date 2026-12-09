@@ -9,6 +9,7 @@
     <style>
         :root {
             --pink: #ff4d8d;
+            --accent-pink: #ff4d8d;
             --soft-pink: #ff9ec4;
             --purple: #7c3aed;
             --card-border: rgba(255,255,255,.22);
@@ -23,7 +24,9 @@
 
         body {
             min-height: 100vh;
-            padding: 100px 18px 40px;
+            display: grid;
+            place-items: center;
+            padding: 100px 16px 36px;
             background: linear-gradient(135deg, #7b2cbf, #3c096c, #10002b, #5b1a9c);
             background-size: 300% 300%;
             animation: fondo 16s ease infinite;
@@ -51,6 +54,104 @@
             background-size: 32px 32px;
         }
 
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: .38;
+            pointer-events: none;
+            animation: flotar 9s ease-in-out infinite;
+        }
+
+            .orb.a {
+                width: 340px;
+                height: 340px;
+                background: var(--pink);
+                top: -90px;
+                left: -90px;
+            }
+
+            .orb.b {
+                width: 400px;
+                height: 400px;
+                background: #6d28d9;
+                bottom: -130px;
+                right: -110px;
+                animation-delay: -4s;
+            }
+
+        @keyframes flotar {
+            50% {
+                transform: translate(30px, 25px);
+            }
+        }
+
+        .huellas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+            .huellas i {
+                position: absolute;
+                bottom: -60px;
+                color: rgba(255,255,255,.12);
+                font-size: 28px;
+                animation: subir linear infinite;
+            }
+
+                .huellas i:nth-child(1) {
+                    left: 8%;
+                    font-size: 26px;
+                    animation-duration: 18s;
+                }
+
+                .huellas i:nth-child(2) {
+                    left: 22%;
+                    font-size: 40px;
+                    animation-duration: 24s;
+                    animation-delay: -6s;
+                }
+
+                .huellas i:nth-child(3) {
+                    left: 40%;
+                    font-size: 22px;
+                    animation-duration: 20s;
+                    animation-delay: -12s;
+                }
+
+                .huellas i:nth-child(4) {
+                    left: 60%;
+                    font-size: 36px;
+                    animation-duration: 26s;
+                    animation-delay: -3s;
+                }
+
+                .huellas i:nth-child(5) {
+                    left: 78%;
+                    font-size: 28px;
+                    animation-duration: 19s;
+                    animation-delay: -9s;
+                }
+
+                .huellas i:nth-child(6) {
+                    left: 92%;
+                    font-size: 34px;
+                    animation-duration: 23s;
+                    animation-delay: -15s;
+                }
+
+        @keyframes subir {
+            from {
+                transform: translateY(0) rotate(0);
+            }
+
+            to {
+                transform: translateY(-115vh) rotate(40deg);
+            }
+        }
         .navbar {
             position: fixed;
             top: 0;
@@ -60,6 +161,7 @@
             background: rgba(18, 3, 46, 0.90);
             backdrop-filter: blur(18px);
             border-bottom: 1px solid var(--card-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -72,6 +174,7 @@
             text-decoration: none;
             font-weight: 800;
             font-size: 1.25rem;
+            letter-spacing: 0.4px;
             display: flex;
             align-items: center;
             gap: 11px;
@@ -86,12 +189,20 @@
                 background: linear-gradient(135deg, var(--pink), #b5179e);
                 color: #fff;
                 font-size: 1rem;
+                box-shadow: 0 6px 16px rgba(255, 77, 141, 0.35);
+                transition: transform .4s;
+            }
+
+            .brand-logo:hover i {
+                transform: rotate(-15deg) scale(1.12);
             }
 
         .nav-menu {
             display: flex;
-            list-style: none;
+            list-style: none !important;
             gap: 8px;
+            margin: 0;
+            padding: 0;
             align-items: center;
         }
 
@@ -99,8 +210,11 @@
             color: rgba(255,255,255,0.88);
             text-decoration: none;
             font-size: 0.86rem;
+            font-weight: 500;
             padding: 9px 14px;
             border-radius: 22px;
+            border: 1px solid transparent;
+            transition: 0.25s;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -108,11 +222,14 @@
 
             .nav-item a i:not(.chevron) {
                 color: var(--soft-pink);
+                font-size: 0.84rem;
             }
 
             .nav-item a:hover, .nav-item a.active {
                 color: #fff;
                 background: rgba(255,255,255,0.14);
+                border-color: rgba(255,255,255,0.18);
+                transform: translateY(-1px);
             }
 
         .nav-toggle {
@@ -123,25 +240,32 @@
             width: 42px;
             height: 42px;
             border-radius: 12px;
+            font-size: 1.1rem;
             cursor: pointer;
         }
 
         .dropdown {
             position: relative;
+            display: inline-block;
         }
 
         .dropdown-content {
-            display: none;
+            display: none !important;
             position: absolute;
             background: rgba(20, 4, 52, 0.98);
-            min-width: 265px;
+            backdrop-filter: blur(18px);
+            min-width: 275px;
+            max-height: calc(100vh - 95px);
+            overflow-y: auto;
+            box-shadow: 0 18px 42px rgba(0,0,0,0.55);
             border: 1px solid var(--card-border);
             border-radius: 18px;
-            list-style: none;
-            padding: 8px;
+            z-index: 1000;
+            list-style: none !important;
+            padding: 8px !important;
+            margin: 0 !important;
             top: calc(100% + 8px);
             right: 0;
-            z-index: 1000;
         }
 
             .dropdown-content.perfil-menu {
@@ -155,12 +279,17 @@
             letter-spacing: 1px;
             color: var(--soft-pink);
             padding: 8px 12px 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none !important;
         }
 
         .dropdown-divisor {
             height: 1px;
             background: rgba(255,255,255,0.12);
             margin: 6px 8px;
+            list-style: none !important;
         }
 
         .dropdown-content li a {
@@ -171,7 +300,9 @@
             align-items: center;
             gap: 10px;
             font-size: 0.82rem;
+            transition: 0.2s;
             border-radius: 11px;
+            margin: 1px 0;
         }
 
             .dropdown-content li a i {
@@ -180,32 +311,59 @@
                 color: var(--soft-pink);
             }
 
-            .dropdown-content li a:hover {
-                background: rgba(255,77,141,0.24);
+            .dropdown-content li a:hover, .dropdown-content li a.active {
+                background: linear-gradient(135deg, rgba(255,77,141,0.24), rgba(124,58,237,0.28));
                 color: #fff;
+                padding-left: 15px;
             }
 
-        .dropdown:hover > .dropdown-content {
-            display: block;
+        .dropdown:hover > .dropdown-content,
+        .dropdown.abierto > .dropdown-content {
+            display: block !important;
+            animation: drop .22s ease;
         }
 
+        @keyframes drop {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
         .tarjeta-wrap {
             position: relative;
             z-index: 1;
-            max-width: 780px;
-            margin: 0 auto;
-            border-radius: 30px;
+            width: 100%;
+            max-width: 760px;
+            animation: entrar .8s cubic-bezier(.2,.8,.2,1) both;
         }
 
-            .tarjeta-wrap::before {
-                content: '';
-                position: absolute;
-                inset: -2px;
-                border-radius: 30px;
-                z-index: -1;
-                background: conic-gradient(from var(--ang, 0deg), transparent 0 60%, var(--pink), #b57bff, transparent 95%);
-                animation: borde 5s linear infinite;
+        @keyframes entrar {
+            from {
+                opacity: 0;
+                transform: translateY(32px) scale(.96);
             }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        .tarjeta-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 30px;
+            z-index: -1;
+            background: conic-gradient(from var(--ang, 0deg), transparent 0 60%, var(--pink), #b57bff, transparent 95%);
+            animation: borde 5s linear infinite;
+            opacity: .9;
+        }
 
         @property --ang {
             syntax: '<angle>';
@@ -220,23 +378,54 @@
         }
 
         .tarjeta {
-            padding: 32px 28px;
+            padding: 36px 32px 30px;
             border-radius: 28px;
-            background: linear-gradient(160deg, rgba(60,9,108,.88), rgba(16,0,43,.94));
+            background: linear-gradient(160deg, rgba(60,9,108,.88), rgba(16,0,43,.92));
             backdrop-filter: blur(18px);
-            border: 1px solid var(--card-border);
             box-shadow: 0 30px 60px rgba(0,0,0,.5);
         }
 
+        .icono-cabecera {
+            width: 74px;
+            height: 74px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 10px 24px rgba(0,0,0,.4);
+            animation: respirar 4s ease-in-out infinite;
+        }
+
+            .icono-cabecera i {
+                font-size: 2rem;
+                color: var(--pink);
+            }
+
+        @keyframes respirar {
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
         h1 {
-            font-size: 1.75rem;
+            font-size: 1.85rem;
             font-weight: 800;
+            letter-spacing: .5px;
+            line-height: 1.2;
             text-align: center;
             background: linear-gradient(90deg, #fff, var(--soft-pink), #fff);
             background-size: 200% auto;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
+            animation: brillo 4s linear infinite;
+        }
+
+        @keyframes brillo {
+            to {
+                background-position: 200% center;
+            }
         }
 
         .lema {
@@ -245,7 +434,7 @@
             letter-spacing: 5px;
             color: var(--soft-pink);
             text-align: center;
-            margin: 4px 0 22px;
+            margin: 6px 0 22px;
         }
 
         .grid-2 {
@@ -268,14 +457,21 @@
 
             .campo input, .campo select {
                 width: 100%;
-                padding: 10px 13px;
-                border-radius: 14px;
+                padding: 11px 14px;
+                border-radius: 16px;
                 border: 1px solid rgba(255,255,255,.22);
                 background: rgba(255,255,255,.08);
                 color: #fff;
                 font-size: .84rem;
                 outline: none;
+                transition: .25s;
             }
+
+                .campo input:focus, .campo select:focus {
+                    border-color: var(--pink);
+                    background: rgba(255,255,255,.14);
+                    box-shadow: 0 0 0 3px rgba(255,77,141,.22);
+                }
 
                 .campo select option {
                     background: #1b053d;
@@ -284,8 +480,8 @@
         .checks-fila {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
-            margin: 6px 0 16px;
+            gap: 10px;
+            margin: 6px 0 18px;
         }
 
         .check-item {
@@ -294,17 +490,24 @@
             gap: 8px;
             font-size: .82rem;
             background: rgba(255,255,255,.07);
-            padding: 8px 12px;
-            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,.12);
+            padding: 9px 14px;
+            border-radius: 16px;
             cursor: pointer;
+            transition: .25s;
         }
+
+            .check-item:hover {
+                background: rgba(255,77,141,.16);
+                border-color: var(--pink);
+            }
 
             .check-item input {
                 accent-color: var(--pink);
             }
 
         .match-box {
-            padding: 16px;
+            padding: 18px;
             border-radius: 18px;
             background: rgba(255,255,255,.07);
             border: 1px solid rgba(255,255,255,.16);
@@ -314,9 +517,15 @@
         .match-header {
             display: flex;
             justify-content: space-between;
+            align-items: center;
             font-weight: 700;
-            font-size: .9rem;
-            margin-bottom: 8px;
+            font-size: .92rem;
+            margin-bottom: 10px;
+        }
+
+        #porcentajeMatch {
+            font-size: 1.15rem;
+            color: var(--soft-pink);
         }
 
         .barra-progreso {
@@ -336,10 +545,12 @@
         }
 
         .btn {
+            position: relative;
+            overflow: hidden;
             width: 100%;
-            height: 50px;
+            height: 52px;
             border: 0;
-            border-radius: 28px;
+            border-radius: 30px;
             cursor: pointer;
             font-weight: 700;
             font-size: .88rem;
@@ -347,11 +558,38 @@
             text-transform: uppercase;
             color: #fff;
             background: linear-gradient(135deg, var(--pink), #b5179e);
-            box-shadow: 0 10px 24px rgba(255,77,141,.42);
+            box-shadow: 0 10px 24px rgba(255,77,141,.45);
+            transition: .3s;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 10px;
+        }
+
+            .btn::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -80%;
+                width: 50%;
+                height: 100%;
+                background: linear-gradient(120deg, transparent, rgba(255,255,255,.35), transparent);
+                transform: skewX(-20deg);
+            }
+
+            .btn:hover::after {
+                animation: barrido .8s ease;
+            }
+
+        @keyframes barrido {
+            to {
+                left: 140%;
+            }
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 30px rgba(255,77,141,.6);
         }
 
         .estado {
@@ -363,6 +601,10 @@
         }
 
         @media (max-width: 980px) {
+            .navbar {
+                padding: 0 16px;
+            }
+
             .nav-toggle {
                 display: block;
             }
@@ -375,19 +617,31 @@
                 right: 0;
                 flex-direction: column;
                 align-items: stretch;
-                padding: 14px;
+                gap: 4px;
+                padding: 12px 16px 16px;
                 background: rgba(16,0,43,.98);
                 border-bottom: 1px solid var(--card-border);
+                max-height: calc(100vh - 75px);
+                overflow-y: auto;
             }
 
                 .nav-menu.abierto {
                     display: flex;
                 }
 
-            .dropdown-content {
-                position: static;
+            .dropdown {
                 display: block;
-                margin-top: 6px;
+            }
+
+            .dropdown-content {
+                display: block !important;
+                position: static;
+                max-height: none;
+                box-shadow: none;
+                border: 1px solid rgba(255,255,255,0.12);
+                background: rgba(255,255,255,0.04);
+                margin-top: 4px;
+                padding: 6px 8px !important;
             }
         }
 
@@ -397,42 +651,61 @@
             }
 
             .tarjeta {
-                padding: 24px 18px;
+                padding: 26px 20px 24px;
             }
         }
     </style>
 </head>
 <body>
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="huellas">
+        <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+        <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+    </div>
+
     <nav class="navbar">
         <a href="index.html" class="brand-logo"><i class="fa-solid fa-cat"></i> ADOPTA AMOR</a>
-        <button class="nav-toggle" id="navToggle" type="button"><i class="fa-solid fa-bars"></i></button>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú">
+            <i class="fa-solid fa-bars"></i>
+        </button>
         <ul class="nav-menu" id="navMenu">
             <li class="nav-item"><a href="index.html"><i class="fa-solid fa-house"></i> Inicio</a></li>
             <li class="nav-item"><a href="gatos.html"><i class="fa-solid fa-paw"></i> Catálogo</a></li>
             <li class="nav-item"><a href="adopcion.html"><i class="fa-solid fa-heart-circle-check"></i> Adopciones</a></li>
+            <li class="nav-item"><a href="ubicacion.html"><i class="fa-solid fa-location-dot"></i> Ubicación</a></li>
+            <li class="nav-item"><a href="detalles.html"><i class="fa-solid fa-circle-info"></i> Información</a></li>
             <li class="nav-item dropdown">
-                <a href="#" class="dropbtn active"><i class="fa-solid fa-sliders"></i> Gestión <i class="fa-solid fa-chevron-down chevron" style="font-size:.7rem;"></i></a>
+                <a href="#" class="dropbtn active"><i class="fa-solid fa-sliders"></i> Gestión <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
                 <ul class="dropdown-content">
-                    <li class="dropdown-seccion">Básicos (CRUD)</li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-layer-group"></i> Básicos (CRUD)</li>
                     <li><a href="Adopcion.html"><i class="fa-solid fa-heart"></i> Adopción</a></li>
                     <li><a href="gestion-gatos.html"><i class="fa-solid fa-cat"></i> Gestión Gatos</a></li>
                     <li><a href="donaciones.html"><i class="fa-solid fa-hand-holding-heart"></i> Donaciones</a></li>
                     <li><a href="gestion-usuarios.html"><i class="fa-solid fa-users"></i> Gestión Usuarios</a></li>
                     <li><a href="gestion-solicitudes.html"><i class="fa-solid fa-clipboard-list"></i> Gestión Solicitudes</a></li>
+
                     <li class="dropdown-divisor"></li>
-                    <li class="dropdown-seccion">Intermedios (CRUD)</li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-code-branch"></i> Intermedios (CRUD)</li>
                     <li><a href="gestion-Adopciones.html"><i class="fa-solid fa-house-chimney-heart"></i> Gestión Adopciones</a></li>
                     <li><a href="gestion-reportes.html"><i class="fa-solid fa-map-location-dot"></i> Gestión Reportes</a></li>
                     <li><a href="gestion-vacunas.html"><i class="fa-solid fa-syringe"></i> Gestión Vacunas</a></li>
+
                     <li class="dropdown-divisor"></li>
-                    <li class="dropdown-seccion">Avanzados</li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-microchip"></i> Avanzados</li>
                     <li><a href="gestion-historiales.html"><i class="fa-solid fa-notes-medical"></i> Historial Médico</a></li>
                     <li><a href="seguimientos.html"><i class="fa-solid fa-clipboard-check"></i> Seguimientos Post-Adopción</a></li>
                     <li><a href="estadistica-clasificacion.html"><i class="fa-solid fa-chart-pie"></i> Estadística y Control Felino</a></li>
+
+                    <li class="dropdown-divisor"></li>
+                    <li class="dropdown-seccion"><i class="fa-solid fa-wand-magic-sparkles"></i> Experiencia &amp; Trazabilidad</li>
+                    <li><a href="purrfect-match.html" class="active"><i class="fa-solid fa-heart-pulse"></i> Purr-fect Match</a></li>
+                    <li><a href="pasaporte-medico.html"><i class="fa-solid fa-qrcode"></i> Pasaporte Digital Médico</a></li>
+                    <li><a href="historial-navegacion.html"><i class="fa-solid fa-clock-rotate-left"></i> Visto Recientemente</a></li>
                 </ul>
             </li>
             <li class="nav-item dropdown">
-                <a href="#" class="dropbtn"><i class="fa-solid fa-user-circle"></i> Mi Perfil <i class="fa-solid fa-chevron-down chevron" style="font-size:.7rem;"></i></a>
+                <a href="#" class="dropbtn"><i class="fa-solid fa-user-circle"></i> Mi Perfil <i class="fa-solid fa-chevron-down chevron" style="font-size: 0.7rem; margin-left: 2px;"></i></a>
                 <ul class="dropdown-content perfil-menu">
                     <li><a href="perfil.html"><i class="fa-solid fa-id-card"></i> Perfil</a></li>
                     <li><a href="Login.html"><i class="fa-solid fa-right-to-bracket"></i> Login</a></li>
@@ -447,6 +720,7 @@
 
     <div class="tarjeta-wrap">
         <main class="tarjeta">
+            <div class="icono-cabecera"><i class="fa-solid fa-heart-pulse"></i></div>
             <h1>Purr-fect Match</h1>
             <p class="lema">COMPATIBILIDAD ADOPTANTE Y GATO</p>
 
@@ -496,7 +770,7 @@
                         <span id="porcentajeMatch">0%</span>
                     </div>
                     <div class="barra-progreso"><div class="barra-relleno" id="barraMatch"></div></div>
-                    <p id="detalleMatch" style="font-size:.78rem; color:rgba(255,255,255,.8); margin-top:8px;"></p>
+                    <p id="detalleMatch" style="font-size:.78rem; color:rgba(255,255,255,.82); margin-top:8px;"></p>
                 </div>
 
                 <button type="submit" class="btn"><i class="fa-solid fa-heart-pulse"></i> Calcular y guardar preferencia</button>
@@ -506,5 +780,6 @@
     </div>
 
     <script src="purrfect-match.js"></script>
+    <script src="historial-navegacion.js"></script>
 </body>
 </html>

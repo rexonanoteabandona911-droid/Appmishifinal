@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Globalization;
+﻿using System.Globalization;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
@@ -39,6 +39,24 @@ namespace Mishi_App_para_web.Controllers
             "Adoptado",
             "En tratamiento"
         };
+
+        private static int? CalcularEdadAnios(DateTime? fechaNacimiento, int? edadFallback = null)
+        {
+            if (fechaNacimiento.HasValue)
+            {
+                var hoy = DateTime.Today;
+                var edad = hoy.Year - fechaNacimiento.Value.Year;
+                if (fechaNacimiento.Value.Date > hoy.AddYears(-edad)) edad--;
+                return edad >= 0 ? edad : 0;
+            }
+
+            if (edadFallback.HasValue && edadFallback.Value >= 0)
+            {
+                return edadFallback.Value;
+            }
+
+            return null;
+        }
 
         private static string NormalizarEstado(string? estado)
         {
@@ -241,15 +259,106 @@ namespace Mishi_App_para_web.Controllers
             return dict;
         }
 
+        private static int? LeerEnteroPropiedad(object entidad, params string[] nombres)
+        {
+            var tipo = entidad.GetType();
+            foreach (var nombre in nombres)
+            {
+                var prop = tipo.GetProperty(nombre, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+                if (prop == null) continue;
+                var val = prop.GetValue(entidad);
+                if (val == null || val == DBNull.Value) continue;
+                if (int.TryParse(Convert.ToString(val, CultureInfo.InvariantCulture), out int num) && num > 0)
+                    return num;
+            }
+            return null;
+        }
+
+        private static string? LeerTextoPropiedad(object entidad, params string[] nombres)
+        {
+            var tipo = entidad.GetType();
+            foreach (var nombre in nombres)
+            {
+                var prop = tipo.GetProperty(nombre, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+                if (prop == null) continue;
+                var val = prop.GetValue(entidad);
+                if (val == null || val == DBNull.Value) continue;
+                var texto = Convert.ToString(val)?.Trim();
+                if (!string.IsNullOrWhiteSpace(texto))
+                    return texto;
+            }
+            return null;
+        }
+
+        private async Task<Dictionary<int, string?>> ObtenerDiccionarioDireccionesAsync(IEnumerable<int> idsReportes)
+        {
+            var dict = new Dictionary<int, string?>();
+            var ids = idsReportes.Where(id => id > 0).Distinct().ToList();
+            if (!ids.Any())
+                return dict;
+
+            try
+            {
+                var todosReportes = await _context.Reportes_Calle.AsNoTracking().ToListAsync();
+                foreach (var rep in todosReportes)
+                {
+                    if (rep == null) continue;
+                    var idRep = LeerEnteroPropiedad(rep, "IdReporte", "Id_Reporte", "id_reporte", "Id", "id");
+                    if (!idRep.HasValue || !ids.Contains(idRep.Value)) continue;
+
+                    var dir = LeerTextoPropiedad(rep, "Direccion", "direccion", "DireccionReporte", "Direccion_Reporte", "Ubicacion", "ubicacion", "Lugar", "lugar");
+                    dict[idRep.Value] = dir;
+                }
+            }
+            catch
+            {
+                // Si no se puede consultar Reportes_Calle, devolvemos vacio para no romper GET /api/gatos
+            }
+
+            return dict;
+        }
+
         private async Task<int?> ValidarIdReporteAsync(int? idReporte)
         {
             if (!idReporte.HasValue || idReporte.Value <= 0)
                 return null;
 
-            var existe = await _context.Reportes_Calle
-                .AnyAsync(r => r.IdReporte == idReporte.Value);
+            try
+            {
+                var todosReportes = await _context.Reportes_Calle.AsNoTracking().ToListAsync();
+                foreach (var rep in todosReportes)
+                {
+                    if (rep == null) continue;
+                    var idRep = LeerEnteroPropiedad(rep, "IdReporte", "Id_Reporte", "id_reporte", "Id", "id");
+                    if (idRep.HasValue && idRep.Value == idReporte.Value)
+                        return idReporte.Value;
+                }
+            }
+            catch
+            {
+                return null;
+            }
 
-            return existe ? idReporte.Value : null;
+            return null;
+        }
+
+        private static object MapearSalida(Gato gato, string nombreRaza, string? direccionReporte)
+        {
+            var edadCalculada = CalcularEdadAnios(gato.FechaNacimiento, gato.Edad);
+            return new
+            {
+                id = gato.Id,
+                nombre = gato.Nombre,
+                estado = NormalizarEstado(gato.Estado),
+                idRaza = gato.IdRaza,
+                raza = nombreRaza,
+                nombreRaza = nombreRaza,
+                idReporte = gato.IdReporte,
+                direccionReporte = direccionReporte,
+                fechaNacimiento = gato.FechaNacimiento?.ToString("yyyy-MM-dd"),
+                edad = edadCalculada,
+                sexo = FormatearSexoSalida(gato.Sexo)
+            };
         }
 
         // GET: api/gatos/razas
@@ -294,6 +403,10 @@ namespace Mishi_App_para_web.Controllers
                 .ToListAsync();
 
             var razas = await ObtenerDiccionarioRazasAsync();
+            var idsReportes = gatos
+                .Where(g => g.IdReporte.HasValue && g.IdReporte.Value > 0)
+                .Select(g => g.IdReporte!.Value);
+            var direcciones = await ObtenerDiccionarioDireccionesAsync(idsReportes);
 
             var resultado = gatos.Select(g =>
             {
@@ -303,19 +416,13 @@ namespace Mishi_App_para_web.Controllers
                     nombreRaza = string.IsNullOrWhiteSpace(nom) ? "No especificada" : nom;
                 }
 
-                return new
+                string? direccionReporte = null;
+                if (g.IdReporte.HasValue && direcciones.TryGetValue(g.IdReporte.Value, out var dir))
                 {
-                    id = g.Id,
-                    nombre = g.Nombre,
-                    estado = NormalizarEstado(g.Estado),
-                    idRaza = g.IdRaza,
-                    raza = nombreRaza,
-                    nombreRaza = nombreRaza,
-                    idReporte = g.IdReporte,
-                    fechaNacimiento = g.FechaNacimiento,
-                    edad = g.Edad,
-                    sexo = FormatearSexoSalida(g.Sexo)
-                };
+                    direccionReporte = dir;
+                }
+
+                return MapearSalida(g, nombreRaza, direccionReporte);
             });
 
             return Ok(resultado);
@@ -332,20 +439,12 @@ namespace Mishi_App_para_web.Controllers
             }
 
             var nombreRaza = await ObtenerNombreRazaAsync(gato.IdRaza) ?? "No especificada";
+            var direcciones = gato.IdReporte.HasValue
+                ? await ObtenerDiccionarioDireccionesAsync(new[] { gato.IdReporte.Value })
+                : new Dictionary<int, string?>();
+            direcciones.TryGetValue(gato.IdReporte ?? 0, out var direccionReporte);
 
-            return Ok(new
-            {
-                id = gato.Id,
-                nombre = gato.Nombre,
-                estado = NormalizarEstado(gato.Estado),
-                idRaza = gato.IdRaza,
-                raza = nombreRaza,
-                nombreRaza = nombreRaza,
-                idReporte = gato.IdReporte,
-                fechaNacimiento = gato.FechaNacimiento,
-                edad = gato.Edad,
-                sexo = FormatearSexoSalida(gato.Sexo)
-            });
+            return Ok(MapearSalida(gato, nombreRaza, direccionReporte));
         }
 
         // POST: api/gatos
@@ -381,19 +480,12 @@ namespace Mishi_App_para_web.Controllers
                 return BadRequest(new { mensaje = $"No se pudo guardar en la base de datos: {detalle}" });
             }
 
-            return CreatedAtAction(nameof(ObtenerPorId), new { id = nuevoGato.Id }, new
-            {
-                id = nuevoGato.Id,
-                nombre = nuevoGato.Nombre,
-                estado = nuevoGato.Estado,
-                idRaza = nuevoGato.IdRaza,
-                raza = nombreRaza,
-                nombreRaza = nombreRaza,
-                idReporte = nuevoGato.IdReporte,
-                fechaNacimiento = nuevoGato.FechaNacimiento,
-                edad = nuevoGato.Edad,
-                sexo = FormatearSexoSalida(nuevoGato.Sexo)
-            });
+            var direcciones = nuevoGato.IdReporte.HasValue
+                ? await ObtenerDiccionarioDireccionesAsync(new[] { nuevoGato.IdReporte.Value })
+                : new Dictionary<int, string?>();
+            direcciones.TryGetValue(nuevoGato.IdReporte ?? 0, out var direccionReporte);
+
+            return CreatedAtAction(nameof(ObtenerPorId), new { id = nuevoGato.Id }, MapearSalida(nuevoGato, nombreRaza, direccionReporte));
         }
 
         // PUT: api/gatos/5
@@ -412,9 +504,7 @@ namespace Mishi_App_para_web.Controllers
             }
 
             var (idRazaValido, nombreRaza) = await ResolverRazaAsync(req, gatoExistente.IdRaza);
-            var idReporteValido = req.IdReporte.HasValue
-                ? await ValidarIdReporteAsync(req.IdReporte)
-                : gatoExistente.IdReporte;
+            var idReporteValido = await ValidarIdReporteAsync(req.IdReporte);
 
             gatoExistente.Nombre = req.Nombre.Trim();
             gatoExistente.Estado = NormalizarEstado(req.Estado);
@@ -433,19 +523,12 @@ namespace Mishi_App_para_web.Controllers
                 return BadRequest(new { mensaje = $"No se pudo actualizar en la base de datos: {detalle}" });
             }
 
-            return Ok(new
-            {
-                id = gatoExistente.Id,
-                nombre = gatoExistente.Nombre,
-                estado = gatoExistente.Estado,
-                idRaza = gatoExistente.IdRaza,
-                raza = nombreRaza,
-                nombreRaza = nombreRaza,
-                idReporte = gatoExistente.IdReporte,
-                fechaNacimiento = gatoExistente.FechaNacimiento,
-                edad = gatoExistente.Edad,
-                sexo = FormatearSexoSalida(gatoExistente.Sexo)
-            });
+            var direcciones = gatoExistente.IdReporte.HasValue
+                ? await ObtenerDiccionarioDireccionesAsync(new[] { gatoExistente.IdReporte.Value })
+                : new Dictionary<int, string?>();
+            direcciones.TryGetValue(gatoExistente.IdReporte ?? 0, out var direccionReporte);
+
+            return Ok(MapearSalida(gatoExistente, nombreRaza, direccionReporte));
         }
 
         // DELETE: api/gatos/5

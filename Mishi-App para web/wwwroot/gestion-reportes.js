@@ -15,7 +15,7 @@ function iniciarGestionReportes() {
     const btnAgregar = $('btnAgregar'), btnModificar = $('btnModificar');
     const btnEliminar = $('btnEliminar'), btnLimpiar = $('btnLimpiar');
     const tbody = $('tbodyReportes');
-    let reportes = [], seleccionado = null, filtro = 'todos', ocupado = false;
+    let reportes = [], seleccionado = null, filtro = 'todos', vistaActual = 'tabla', ocupado = false;
 
     function hoyISO() {
         const d = new Date();
@@ -32,7 +32,7 @@ function iniciarGestionReportes() {
         return dt.getFullYear() === y && (dt.getMonth() + 1) === m && dt.getDate() === d;
     }
 
-    // INNOVACIÓN: CLASIFICADOR AUTOMÁTICO DE URGENCIA DE RESCATE
+    // CLASIFICADOR AUTOMÁTICO DE URGENCIA DE RESCATE
     function calcularUrgencia(descripcion = '', direccion = '', cantidad = 1) {
         const texto = `${descripcion} ${direccion}`.toLowerCase();
         const criticas = ['herid', 'atropell', 'sangr', 'fractur', 'agoniz', 'peligro', 'carretera', 'quemad', 'venen', 'grave'];
@@ -188,7 +188,7 @@ function iniciarGestionReportes() {
         });
     }
 
-    // INNOVACIÓN: RESCATE RÁPIDO EN 1 CLIC
+    // RESCATE RÁPIDO EN 1 CLIC
     async function rescateRapido(r, e) {
         e.stopPropagation();
         if (ocupado) return;
@@ -221,6 +221,17 @@ function iniciarGestionReportes() {
         }
     }
 
+    function escaparHTML(v) {
+        return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[c]);
+    }
+
+    function claseEstado(estLower) {
+        return estLower === 'pendiente' ? 'pend' :
+            estLower === 'atendido' ? 'aten' :
+                estLower === 'en proceso' ? 'proc' :
+                    estLower === 'cancelado' ? 'canc' : 'otro';
+    }
+
     function actualizarTabla() {
         $('statTotal').textContent = reportes.length;
         $('statUrg').textContent = reportes.filter(r => calcularUrgencia(r.descripcion, r.direccion, r.cantidadGatos).clase === 'critico').length;
@@ -228,57 +239,71 @@ function iniciarGestionReportes() {
         $('statAtend').textContent = reportes.filter(r => (r.estado || '').toLowerCase() === 'atendido').length;
 
         const lista = listaFiltrada();
+        const cards = $('vistaTarjetas');
+        const timeline = $('vistaTimeline');
         $('lblCantMostrada').textContent = lista.length;
         tbody.replaceChildren();
 
         if (!lista.length) {
+            const msg = reportes.length ? 'No hay reportes que coincidan con la búsqueda.' : 'Todavía no hay reportes registrados.';
             const tr = document.createElement('tr'), td = document.createElement('td');
-            td.colSpan = 7; td.className = 'vacio';
-            td.textContent = reportes.length ? 'No hay reportes que coincidan con la búsqueda.' : 'Todavía no hay reportes registrados.';
-            tr.appendChild(td); tbody.appendChild(tr); return;
+            td.colSpan = 8; td.className = 'vacio';
+            td.textContent = msg;
+            tr.appendChild(td); tbody.appendChild(tr);
+            const vacioHtml = `<div class="vacio"><p>${escaparHTML(msg)}</p></div>`;
+            if (cards) cards.innerHTML = vacioHtml;
+            if (timeline) timeline.innerHTML = vacioHtml;
+            return;
         }
 
+        let hCards = '';
+        let hTimeline = '';
+
         lista.forEach((r, idx) => {
+            const esSel = Number(seleccionado) === Number(r.id);
             const tr = document.createElement('tr');
-            tr.className = 'fila' + (Number(seleccionado) === Number(r.id) ? ' sel' : '');
+            tr.className = 'fila' + (esSel ? ' sel' : '');
             tr.addEventListener('click', () => seleccionar(r.id));
 
             const urg = calcularUrgencia(r.descripcion, r.direccion, r.cantidadGatos);
             const estLower = String(r.estado || '').toLowerCase();
+            const estClase = claseEstado(estLower);
+            const rescatistaTxt = r.rescatista || 'Sin asignar';
+            const direccionTxt = r.direccion || 'Sin dirección';
+            const fechaTxt = r.fechaReporte || '';
+            const gatosNum = r.cantidadGatos ?? 0;
+            const descTxt = r.descripcion || 'Sin descripción registrada.';
 
-            // #
             const tdNum = document.createElement('td');
             tdNum.className = 'id-num';
             tdNum.textContent = idx + 1;
 
-            // Urgencia
             const tdUrg = document.createElement('td');
             const spUrg = document.createElement('span');
             spUrg.className = `badge-urgencia ${urg.clase}`;
             spUrg.textContent = urg.nivel;
             tdUrg.appendChild(spUrg);
 
-            // Dirección / Fecha
             const tdDir = document.createElement('td');
-            tdDir.innerHTML = `<strong>${escaparHTML(r.direccion || 'Sin dirección')}</strong><br><small style="opacity:.7">${escaparHTML(r.fechaReporte || '')}</small>`;
+            tdDir.innerHTML = `<strong>${escaparHTML(direccionTxt)}</strong><br><small style="opacity:.7">${escaparHTML(fechaTxt)}</small>`;
 
-            // Rescatista
+            const tdDesc = document.createElement('td');
+            tdDesc.className = 'td-desc';
+            tdDesc.textContent = descTxt;
+
             const tdRes = document.createElement('td');
-            tdRes.textContent = r.rescatista || 'Sin asignar';
+            tdRes.textContent = rescatistaTxt;
 
-            // Gatos
             const tdCat = document.createElement('td');
             tdCat.className = 'gatos';
-            tdCat.textContent = r.cantidadGatos ?? 0;
+            tdCat.textContent = gatosNum;
 
-            // Estado
             const tdEst = document.createElement('td');
             const spEst = document.createElement('span');
-            spEst.className = 'estado ' + (estLower === 'pendiente' ? 'pend' : estLower === 'atendido' ? 'aten' : estLower === 'en proceso' ? 'proc' : 'otro');
+            spEst.className = 'estado ' + estClase;
             spEst.textContent = r.estado || 'Sin estado';
             tdEst.appendChild(spEst);
 
-            // Acción rápida
             const tdAcc = document.createElement('td');
             if (estLower === 'pendiente' || estLower === 'en proceso') {
                 const btnR = document.createElement('button');
@@ -292,13 +317,23 @@ function iniciarGestionReportes() {
                 tdAcc.style.opacity = '.6';
             }
 
-            tr.append(tdNum, tdUrg, tdDir, tdRes, tdCat, tdEst, tdAcc);
+            tr.append(tdNum, tdUrg, tdDir, tdDesc, tdRes, tdCat, tdEst, tdAcc);
             tbody.appendChild(tr);
-        });
-    }
 
-    function escaparHTML(v) {
-        return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[c]);
+            hCards += `<article class="card-rep${esSel ? ' sel' : ''}" data-id="${escaparHTML(r.id)}">` +
+                `<div class="card-rep-top"><strong>#${idx + 1} · ${escaparHTML(direccionTxt)}</strong><span class="badge-urgencia ${urg.clase}">${escaparHTML(urg.nivel)}</span></div>` +
+                `<div class="card-rep-desc">${escaparHTML(descTxt)}</div>` +
+                `<div class="card-rep-foot"><span><i class="fa-solid fa-hand-holding-heart"></i> ${escaparHTML(rescatistaTxt)} · <b class="gatos">${escaparHTML(gatosNum)}</b> gato(s)</span><span class="estado ${estClase}">${escaparHTML(r.estado || 'Sin estado')}</span></div>` +
+                `</article>`;
+
+            hTimeline += `<article class="tl-item${esSel ? ' sel' : ''}" data-id="${escaparHTML(r.id)}">` +
+                `<div class="tl-head"><span class="badge-urgencia ${urg.clase}">#${idx + 1} · ${escaparHTML(urg.nivel)} · ${escaparHTML(direccionTxt)}</span><span class="tl-fecha">${escaparHTML(fechaTxt)}</span></div>` +
+                `<div class="card-rep-desc">${escaparHTML(descTxt)} · <b>Rescatista:</b> ${escaparHTML(rescatistaTxt)} · <b>Estado:</b> ${escaparHTML(r.estado || 'Sin estado')}</div>` +
+                `</article>`;
+        });
+
+        if (cards) cards.innerHTML = hCards;
+        if (timeline) timeline.innerHTML = hTimeline;
     }
 
     function seleccionar(id) {
@@ -494,7 +529,6 @@ function iniciarGestionReportes() {
 
         const textoMensaje = `*Reporte de Rescates - Adopta Amor*\nTotal: ${lista.length} reporte(s)\n\n${resumen}`;
 
-        // 1. Si el navegador/móvil soporta compartir archivos directamente (Web Share API)
         if (pdfBlob && navigator.canShare) {
             const archivo = new File([pdfBlob], nombreDoc, { type: 'application/pdf' });
             if (navigator.canShare({ files: [archivo] })) {
@@ -511,7 +545,6 @@ function iniciarGestionReportes() {
             }
         }
 
-        // 2. En PC: descarga el documento PDF automáticamente y abre WhatsApp con el resumen listo
         if (pdfBlob) {
             descargarBlob(pdfBlob, nombreDoc);
         }
@@ -535,6 +568,24 @@ function iniciarGestionReportes() {
     $('btnExportPDF')?.addEventListener('click', descargarPDF);
     $('btnExportExcel')?.addEventListener('click', descargarExcel);
     $('btnExportWhatsApp')?.addEventListener('click', enviarDocumentoWhatsApp);
+
+    function manejarClickVistaItem(e) {
+        const el = e.target.closest('[data-id]');
+        if (el) seleccionar(el.getAttribute('data-id'));
+    }
+
+    if ($('vistaTarjetas')) $('vistaTarjetas').addEventListener('click', manejarClickVistaItem);
+    if ($('vistaTimeline')) $('vistaTimeline').addEventListener('click', manejarClickVistaItem);
+
+    document.querySelectorAll('[data-vista]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            vistaActual = btn.dataset.vista || 'tabla';
+            document.querySelectorAll('.btn-vista').forEach(b => b.classList.toggle('activo', b === btn));
+            if ($('vistaTabla')) $('vistaTabla').classList.toggle('oculto', vistaActual !== 'tabla');
+            if ($('vistaTarjetas')) $('vistaTarjetas').classList.toggle('oculto', vistaActual !== 'tarjetas');
+            if ($('vistaTimeline')) $('vistaTimeline').classList.toggle('oculto', vistaActual !== 'timeline');
+        });
+    });
 
     ['txtDireccion', 'txtDescripcion', 'txtCantidad'].forEach(id => {
         $(id)?.addEventListener('input', actualizarTriajeFormulario);
@@ -564,6 +615,22 @@ function iniciarGestionReportes() {
     }));
 
     $('navToggle')?.addEventListener('click', () => $('navMenu')?.classList.toggle('abierto'));
+    document.querySelectorAll('.dropbtn').forEach(btn => {
+        btn.addEventListener('click', e => {
+            e.preventDefault();
+            const parent = btn.closest('.dropdown');
+            document.querySelectorAll('.dropdown.abierto').forEach(otro => {
+                if (otro !== parent) otro.classList.remove('abierto');
+            });
+            if (parent) parent.classList.toggle('abierto');
+        });
+    });
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.navbar')) {
+            document.querySelectorAll('.dropdown.abierto').forEach(d => d.classList.remove('abierto'));
+            if ($('navMenu')) $('navMenu').classList.remove('abierto');
+        }
+    });
 
     (async () => {
         try {
@@ -571,7 +638,7 @@ function iniciarGestionReportes() {
             await cargarReportes();
             limpiarFormulario();
         } catch (ex) {
-            tbody.innerHTML = `<tr><td colspan="7" class="vacio">No se pudieron cargar los datos.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" class="vacio">No se pudieron cargar los datos.</td></tr>`;
             error(ex.message);
         }
     })();

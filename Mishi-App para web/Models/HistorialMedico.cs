@@ -1,10 +1,12 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc;
+using Mishi_App_para_web.Models;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Mishi_App_para_web.Models
 {
-    [Table("Historial_medico")]
+    [Table("Historial_medico", Schema = "dbo")]
     public class HistorialMedico
     {
         [Key]
@@ -32,5 +34,18 @@ namespace Mishi_App_para_web.Models
         [StringLength(100)]
         [Column("Veterinario")]
         public string? Veterinario { get; set; }
+
+        [Required]
+        [StringLength(30)]
+        [Column("TipoEvento")]
+        public string TipoEvento { get; set; } = "Consulta";
+
+        [Required]
+        [Column("FechaAplicacion", TypeName = "date")]
+        public DateTime FechaAplicacion { get; set; }
+
+        [Column("FechaProximoRefuerzo", TypeName = "date")]
+        public DateTime? FechaProximoRefuerzo { get; set; }
     }
 }
+       
